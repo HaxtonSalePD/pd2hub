@@ -281,8 +281,6 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .form-help { color: var(--muted); font-size: 0.95rem; margin-top: 0.4rem; }
 .metal-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
 .form-group .metal-fields label { font-weight: 400; margin: 0; }
-.calc-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
-.calc-result { font-size: 1.15rem; font-weight: 600; }
 .form-group label.toggle-row, .toggle-row { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; cursor: pointer; margin: 0; }
 
 /* --- MARKET --- */
@@ -500,6 +498,62 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .winner-meta { color: var(--muted); font-size: 0.95rem; }
 .report-actions { display: flex; gap: 0.5rem; }
 
+/* --- TRADING: THE METAL CALCULATOR --- */
+/* A trading room: amounts on the left, and on the table the metal to hand over */
+.gate.calc { --tone: var(--tone-green); grid-template-columns: 1.1fr 1fr; }
+.calc .gate-text h2 { font-size: clamp(2rem, 3.8vw, 2.9rem); }
+.calc .gate-text > p { margin: 0.8rem 0 1.5rem; }
+.calc-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.calc-tile { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 0.9rem 0.5rem 0.55rem; background: var(--raised); border-bottom: 3px solid var(--action); border-radius: 3px; color: var(--muted); cursor: text; transition: background-color 0.15s; }
+.calc-tile:hover { background: color-mix(in srgb, var(--raised) 88%, var(--text)); }
+.calc-tile:focus-within { outline: 3px solid var(--link); }
+.calc-tile .metal { width: 68px; }
+.calc-tile input, .calc-amount { font: 800 2.9rem/1.15 var(--display); color: var(--text); }
+.calc-tile input:not([type="checkbox"]) { height: 3.35rem; min-height: 0; padding: 0; background: none; border: 0; text-align: center; }
+.calc-tile input:not([type="checkbox"]):focus { outline: none; }
+.calc-tile input::placeholder { color: var(--line); }
+.calc-equals { display: flex; align-items: center; gap: 0.9rem; margin: 0.35rem 0; font: 800 1.9rem/1.1 var(--display); color: var(--muted); }
+.calc-equals::before, .calc-equals::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.calc-money { border-bottom-color: var(--tone); }
+.calc-amount { display: flex; justify-content: center; align-items: center; gap: 0.35rem; max-width: 100%; }
+.calc-amount input:not([type="checkbox"]) { width: 4ch; text-align: left; }
+
+/* Metal colours: broken grey scrap, bronze bars, polished steel */
+.metal { --m: #8b8893; display: block; aspect-ratio: 76 / 44; overflow: visible; }
+.metal-reclaimed { --m: #c98a4b; }
+.metal-refined { --m: #c3cfdd; }
+.m-top { fill: color-mix(in srgb, var(--m) 62%, #ffffff); }
+.m-front { fill: var(--m); }
+.m-side { fill: color-mix(in srgb, var(--m) 58%, #000000); }
+.m-top, .m-front, .m-side { stroke: #1c1b21; stroke-width: 0.8; stroke-linejoin: round; }
+.key-drawing { fill: none; stroke: var(--action); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+
+.calc-room { grid-template-rows: auto 1fr auto; gap: 1.2rem; }
+.calc-live { justify-self: end; display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; font-weight: 600; }
+.calc-live::before { content: ''; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--muted); }
+.calc-live[data-state="live"]::before { background: var(--good); animation: live-pulse 2.4s ease-out infinite; }
+@keyframes live-pulse { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 65%, transparent); } 70%, to { box-shadow: 0 0 0 0.6rem transparent; } }
+/* The table and its two chairs, seen from above like the drawing at the top of the page */
+.calc-table { position: relative; align-self: stretch; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0.5rem 0.4rem; container-type: inline-size; width: calc(100% - 7rem); min-height: 12rem; padding: 1.1rem 0.8rem; border: 3px solid var(--tone); background: color-mix(in srgb, var(--ground) 82%, var(--tone)); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28); }
+.calc-table::before, .calc-table::after { content: ''; position: absolute; top: calc(50% - 2.1rem); width: 1.9rem; height: 4.2rem; border: 3px solid var(--tone); }
+.calc-table::before { right: calc(100% + 0.8rem); border-radius: 0.8rem 0 0 0.8rem; }
+.calc-table::after { left: calc(100% + 0.8rem); border-radius: 0 0.8rem 0.8rem 0; }
+.calc-piece { position: relative; width: clamp(62px, 30cqw, 108px); filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.4)); animation: put-down 0.28s cubic-bezier(0.2, 1.3, 0.5, 1) backwards; }
+@keyframes put-down { from { translate: 0 -1.2rem; scale: 1.25; opacity: 0; } }
+.calc-piece b { position: absolute; right: -0.35rem; bottom: -0.35rem; padding: 0.1rem 0.45rem; background: var(--action); color: var(--action-ink); border-radius: 3px; font-size: 1.05rem; line-height: 1.3; }
+.calc-says { min-height: 5.2rem; text-align: center; }
+.calc-result { font: 800 clamp(1.6rem, 2.6vw, 2.1rem)/1.05 var(--display); text-transform: uppercase; text-wrap: balance; margin-bottom: 0.3rem; }
+
+.calc-rates { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); border-top: var(--wall-w) solid var(--wall); }
+.calc-rate { display: grid; grid-template-columns: auto 1fr; align-items: center; align-content: center; gap: 0 0.9rem; padding: 0.9rem 1.1rem; background: none; border: 0; border-left: 1px solid var(--line); text-align: left; cursor: pointer; transition: background-color 0.15s; }
+.calc-rate:first-child { border-left: 0; }
+.calc-rate:hover { background: var(--raised); }
+.calc-rate:focus-visible { outline-offset: -3px; }
+.calc-rate .metal { grid-row: span 2; width: 54px; }
+.rate-name { color: var(--muted); font-size: 0.95rem; line-height: 1.3; }
+.rate-value { font: 800 1.55rem/1.1 var(--display); }
+.calc-note { max-width: 50rem; margin-top: 1rem; }
+
 /* --- VISITOR STATISTICS (admin page) --- */
 .traffic h3 { font-size: 1.1rem; }
 .traffic-filters { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0 0.6rem; }
@@ -582,6 +636,9 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .gate { grid-template-columns: minmax(0, 1fr); }
     .gate-room, .gate-small .gate-room { order: -1; min-height: 0; padding: 2.2rem 1.25rem 1.25rem; border-left: 0; border-bottom: var(--wall-w) solid var(--wall); }
     .gate .vault-room { border-right: 0; }
+    .gate.calc { grid-template-columns: minmax(0, 1fr); }
+    .gate .calc-room { order: 0; border-top: var(--wall-w) solid var(--wall); border-bottom: 0; }
+    .calc-table { min-height: 10rem; width: calc(100% - 6rem); }
     .vault-door { width: min(82%, 300px); }
     .vault-door.open { translate: 6% 0; }
     .gate-room .drawing { width: min(60%, 220px); }
@@ -617,7 +674,10 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .room-market, .room-trade { grid-column: 1 / -1; }
     .room-thumbs img:nth-child(n + 5) { display: none; }
     .places li { grid-template-columns: minmax(0, 1fr); }
-    .calc-fields { grid-template-columns: 1fr 1fr; }
+    .calc-rates { grid-template-columns: 1fr 1fr; }
+    .calc-rate:nth-child(odd) { border-left: 0; }
+    .calc-rate:nth-child(n + 3) { border-top: 1px solid var(--line); }
+    .calc-tile input, .calc-amount { font-size: 2.3rem; }
     .places .btn { justify-self: start; }
     .toolbar { grid-template-columns: 1fr 1fr; }
     .toolbar #sortSelect, .toolbar #payFilter, .toolbar .price-range, .toolbar #clearFiltersBtn { grid-column: 1 / -1; }

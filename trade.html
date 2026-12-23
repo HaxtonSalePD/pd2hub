@@ -14,7 +14,7 @@
     <meta property="og:url" content="https://haxtonsalepd.github.io/pd2hub/trade.html">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="site.css?v=8">
+    <link rel="stylesheet" href="site.css?v=9">
     <script src="theme.js"></script>
 </head>
 <body>
@@ -87,23 +87,76 @@
         </section>
 
         <section class="wrap section" id="metal">
-            <h2>TF2 metal calculator</h2>
-            <p class="lead">Some sellers ask for metal from Team Fortress 2 (TF2). Type in any box and the others follow.</p>
-            <div class="panel prose">
-                <div class="calc-fields form-group" id="metalCalc">
-                    <div><label for="calcRefined">Refined</label><input type="number" id="calcRefined" value="1" min="0" step="any" inputmode="decimal" autocomplete="off"></div>
-                    <div><label for="calcReclaimed">Reclaimed</label><input type="number" id="calcReclaimed" value="3" min="0" step="any" inputmode="decimal" autocomplete="off"></div>
-                    <div><label for="calcScrap">Scrap</label><input type="number" id="calcScrap" value="9" min="0" step="any" inputmode="decimal" autocomplete="off"></div>
-                    <div><label for="calcDollars">US dollars</label><input type="number" id="calcDollars" min="0" step="any" inputmode="decimal" autocomplete="off" disabled></div>
+            <!-- One bar is a reclaimed, a broken piece is a scrap, and three bars are a refined -->
+            <svg class="sr-only" aria-hidden="true">
+                <symbol id="metal-bar" viewBox="0 0 42 22"><path class="m-front" d="M1 21L6 9H30L35 21Z"/><path class="m-top" d="M6 9L12 2H36L30 9Z"/><path class="m-side" d="M30 9L36 2L41 14L35 21Z"/></symbol>
+                <symbol id="metal-scrap" viewBox="0 0 76 44"><g transform="translate(24 12) scale(1.15)"><path class="m-front" d="M1 21L6 9H15L12 14L17 17L15 21Z"/><path class="m-top" d="M6 9L12 2H22L19 5L15 9Z"/><path class="m-side" d="M15 9L19 5L22 2L25 8L22 12L24 15L15 21L17 17L12 14Z"/></g></symbol>
+                <symbol id="metal-reclaimed" viewBox="0 0 76 44"><use href="#metal-bar" x="14" y="10" width="48" height="25"/></symbol>
+                <symbol id="metal-refined" viewBox="0 0 76 44"><use href="#metal-bar" x="0" y="22" width="42" height="22"/><use href="#metal-bar" x="34" y="22" width="42" height="22"/><use href="#metal-bar" x="17" y="8" width="42" height="22"/></symbol>
+            </svg>
+            <div class="gate calc">
+                <div class="gate-text">
+                    <h2>TF2 metal calculator</h2>
+                    <p>Some sellers ask for metal from Team Fortress 2 (TF2). Type in any box and the others follow.</p>
+                    <div class="calc-tiles">
+                        <label class="calc-tile">
+                            <svg class="metal metal-refined" viewBox="0 0 76 44" aria-hidden="true"><use href="#metal-refined"/></svg>
+                            <input type="text" id="calcRefined" value="1" inputmode="decimal" autocomplete="off" maxlength="12">
+                            <span>Refined</span>
+                        </label>
+                        <label class="calc-tile">
+                            <svg class="metal metal-reclaimed" viewBox="0 0 76 44" aria-hidden="true"><use href="#metal-reclaimed"/></svg>
+                            <input type="text" id="calcReclaimed" value="3" inputmode="decimal" autocomplete="off" maxlength="12">
+                            <span>Reclaimed</span>
+                        </label>
+                        <label class="calc-tile">
+                            <svg class="metal metal-scrap" viewBox="0 0 76 44" aria-hidden="true"><use href="#metal-scrap"/></svg>
+                            <input type="text" id="calcScrap" value="9" inputmode="decimal" autocomplete="off" maxlength="12">
+                            <span>Scrap</span>
+                        </label>
+                    </div>
+                    <div class="calc-equals" aria-hidden="true">=</div>
+                    <label class="calc-tile calc-money">
+                        <span class="calc-amount">$<input type="text" id="calcDollars" inputmode="decimal" autocomplete="off" maxlength="12" disabled></span>
+                        <span>US dollars</span>
+                    </label>
                 </div>
-                <p class="calc-result" id="calcResult" role="status"></p>
-                <p class="form-help" id="calcRate">Getting the current rate. If the server was asleep, this can take up to a minute.</p>
-                <p class="form-help">
-                    3 scrap make 1 reclaimed, and 3 reclaimed make 1 refined. That never changes; only the dollar value does.
-                    It is an estimate: the Steam Community Market price of a TF2 key, divided by what a key costs in
-                    refined according to <a href="https://pricedb.io" target="_blank" rel="noopener noreferrer">PriceDB</a>.
-                </p>
+                <div class="gate-room calc-room">
+                    <p class="calc-live" id="calcLive" data-state="loading">Getting the current rate…</p>
+                    <div class="calc-table" id="calcTable" aria-hidden="true"></div>
+                    <div class="calc-says" role="status">
+                        <p class="calc-result" id="calcResult"></p>
+                        <p id="calcWorth"></p>
+                    </div>
+                </div>
+                <div class="calc-rates" role="group" aria-label="Current rates. Press one to put it in the calculator.">
+                    <button type="button" class="calc-rate" data-metal="Scrap">
+                        <svg class="metal metal-scrap" viewBox="0 0 76 44" aria-hidden="true"><use href="#metal-scrap"/></svg>
+                        <span class="rate-name">1 scrap</span>
+                        <span class="rate-value" id="rateScrap">…</span>
+                    </button>
+                    <button type="button" class="calc-rate" data-metal="Reclaimed">
+                        <svg class="metal metal-reclaimed" viewBox="0 0 76 44" aria-hidden="true"><use href="#metal-reclaimed"/></svg>
+                        <span class="rate-name">1 reclaimed</span>
+                        <span class="rate-value" id="rateReclaimed">…</span>
+                    </button>
+                    <button type="button" class="calc-rate" data-metal="Refined">
+                        <svg class="metal metal-refined" viewBox="0 0 76 44" aria-hidden="true"><use href="#metal-refined"/></svg>
+                        <span class="rate-name">1 refined</span>
+                        <span class="rate-value" id="rateRefined">…</span>
+                    </button>
+                    <button type="button" class="calc-rate" data-metal="Key">
+                        <svg class="metal" viewBox="0 0 76 44" aria-hidden="true"><path class="key-drawing" d="M33 22a10 10 0 1 0-20 0a10 10 0 1 0 20 0M33 22H64V32M54 22V29"/></svg>
+                        <span class="rate-name" id="keyName">1 TF2 key</span>
+                        <span class="rate-value" id="rateKey">…</span>
+                    </button>
+                </div>
             </div>
+            <p class="form-help calc-note">
+                3 scrap make 1 reclaimed, and 3 reclaimed make 1 refined. That never changes; only the dollar value does.
+                It is an estimate: the Steam Community Market price of a TF2 key, divided by what a key costs in
+                refined according to <a href="https://pricedb.io" target="_blank" rel="noopener noreferrer">PriceDB</a>.
+            </p>
         </section>
 
         <section class="wrap section page-end">
@@ -132,7 +185,7 @@
     </footer>
 
     <script src="main.js?v=7"></script>
-    <script src="metal.js"></script>
+    <script src="metal.js?v=2"></script>
 
 </body>
 </html>
