@@ -549,22 +549,25 @@ function onSkinsToggle() {
 }
 
 // --- MARKET TABS ---
-const TAB_SECTIONS = { browse: 'listings', sell: 'sell', mine: 'mylistings' };
+// No section may have the same id as its tab's #hash: the browser would scroll down to it
+// when the page opens. So the section is looked up through the tab button instead.
+const TABS = ['browse', 'sell', 'mine'];
+const tabSection = tab => document.getElementById(document.getElementById(`tab-${tab}`).getAttribute('aria-controls'));
 let myListingsLoaded = false;
 
 function initialTab() {
     const fromHash = window.location.hash.replace('#', '');
-    if (TAB_SECTIONS[fromHash]) return fromHash;
+    if (TABS.includes(fromHash)) return fromHash;
     try {
         const saved = localStorage.getItem('pd2_market_tab');
-        if (TAB_SECTIONS[saved]) return saved;
+        if (TABS.includes(saved)) return saved;
     } catch {}
     return 'browse';
 }
 
 function switchTab(tab) {
-    for (const [key, sectionId] of Object.entries(TAB_SECTIONS)) {
-        document.getElementById(sectionId).hidden = key !== tab;
+    for (const key of TABS) {
+        tabSection(key).hidden = key !== tab;
         const tabBtn = document.querySelector(`.market-tab[data-tab="${key}"]`);
         tabBtn.classList.toggle('active', key === tab);
         tabBtn.setAttribute('aria-selected', String(key === tab));
@@ -676,7 +679,7 @@ async function sendRemoval(path) {
         if (!document.getElementById('mylistings').hidden) {
             loadMyListings();
         }
-        if (document.getElementById('showSkinsToggle').checked && !document.getElementById('sell').hidden) {
+        if (document.getElementById('showSkinsToggle').checked && !tabSection('sell').hidden) {
             importInventory();
         }
     } catch (err) {

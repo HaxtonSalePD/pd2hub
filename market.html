@@ -72,7 +72,7 @@
 
             <div class="market-tabs" role="tablist" aria-label="Market">
                 <button type="button" class="market-tab active" data-tab="browse" role="tab" id="tab-browse" aria-controls="listings" aria-selected="true">Browse</button>
-                <button type="button" class="market-tab" data-tab="sell" role="tab" id="tab-sell" aria-controls="sell" aria-selected="false">List a skin</button>
+                <button type="button" class="market-tab" data-tab="sell" role="tab" id="tab-sell" aria-controls="sellpanel" aria-selected="false">List a skin</button>
                 <button type="button" class="market-tab" data-tab="mine" role="tab" id="tab-mine" aria-controls="mylistings" aria-selected="false">My listings</button>
             </div>
 
@@ -135,7 +135,7 @@
                 </div>
             </section>
 
-            <section id="sell" role="tabpanel" aria-labelledby="tab-sell" hidden>
+            <section id="sellpanel" role="tabpanel" aria-labelledby="tab-sell" hidden>
                 <p class="login-hint" id="sellLoginHint">Sign in with Steam at the top of the page to list a skin.</p>
 
                 <div class="panel prose">
@@ -263,7 +263,7 @@
     </footer>
 
     <script src="main.js"></script>
-    <script src="market.js"></script>
+    <script src="market.js?v=2"></script>
     <script src="market-bulk.js"></script>
 
 </body>
