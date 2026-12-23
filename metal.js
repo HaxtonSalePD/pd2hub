@@ -117,7 +117,7 @@ function showRate() {
     }
     document.querySelector('[data-metal="Key"]').hidden = !keyRefined;
     if (keyRefined) {
-        calc('keyName').textContent = `1 key = ${keyRefined} ref`;
+        calc('keyName').textContent = `1 key = ${keyRefined}\u00a0ref`;
         calc('rateKey').textContent = `$${(keyCents / 100).toFixed(2)}`;
     }
 

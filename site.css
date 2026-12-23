@@ -504,10 +504,10 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .calc .gate-text h2 { font-size: clamp(2rem, 3.8vw, 2.9rem); }
 .calc .gate-text > p { margin: 0.8rem 0 1.5rem; }
 .calc-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
-.calc-tile { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 0.9rem 0.5rem 0.55rem; background: var(--raised); border-bottom: 3px solid var(--action); border-radius: 3px; color: var(--muted); cursor: text; transition: background-color 0.15s; }
+.calc-tile { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 0.6rem 0.5rem 0.55rem; background: var(--raised); border-bottom: 3px solid var(--action); border-radius: 3px; color: var(--muted); cursor: text; transition: background-color 0.15s; }
 .calc-tile:hover { background: color-mix(in srgb, var(--raised) 88%, var(--text)); }
 .calc-tile:focus-within { outline: 3px solid var(--link); }
-.calc-tile .metal { width: 68px; }
+.calc-tile .metal { width: 96px; }
 .calc-tile input, .calc-amount { font: 800 2.9rem/1.15 var(--display); color: var(--text); }
 .calc-tile input:not([type="checkbox"]) { height: 3.35rem; min-height: 0; padding: 0; background: none; border: 0; text-align: center; }
 .calc-tile input:not([type="checkbox"]):focus { outline: none; }
@@ -518,15 +518,10 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .calc-amount { display: flex; justify-content: center; align-items: center; gap: 0.35rem; max-width: 100%; }
 .calc-amount input:not([type="checkbox"]) { width: 4ch; text-align: left; }
 
-/* Metal colours: broken grey scrap, bronze bars, polished steel */
-.metal { --m: #8b8893; display: block; aspect-ratio: 76 / 44; overflow: visible; }
-.metal-reclaimed { --m: #c98a4b; }
-.metal-refined { --m: #c3cfdd; }
-.m-top { fill: color-mix(in srgb, var(--m) 62%, #ffffff); }
-.m-front { fill: var(--m); }
-.m-side { fill: color-mix(in srgb, var(--m) 58%, #000000); }
-.m-top, .m-front, .m-side { stroke: #1c1b21; stroke-width: 0.8; stroke-linejoin: round; }
-.key-drawing { fill: none; stroke: var(--action); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+/* Steam's pictures are square with empty space above and below, which is cut off here. The glow
+   keeps the dark brown scrap and reclaimed visible on a dark page. */
+.metal { display: block; height: auto; aspect-ratio: 3 / 2; object-fit: cover; background: radial-gradient(closest-side, rgba(255, 236, 214, 0.2), transparent); }
+:root:not([data-theme="light"]) .metal { filter: brightness(1.4); }
 
 .calc-room { grid-template-rows: auto 1fr auto; gap: 1.2rem; }
 .calc-live { justify-self: end; display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; font-weight: 600; }
@@ -545,11 +540,11 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .calc-result { font: 800 clamp(1.6rem, 2.6vw, 2.1rem)/1.05 var(--display); text-transform: uppercase; text-wrap: balance; margin-bottom: 0.3rem; }
 
 .calc-rates { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); border-top: var(--wall-w) solid var(--wall); }
-.calc-rate { display: grid; grid-template-columns: auto 1fr; align-items: center; align-content: center; gap: 0 0.9rem; padding: 0.9rem 1.1rem; background: none; border: 0; border-left: 1px solid var(--line); text-align: left; cursor: pointer; transition: background-color 0.15s; }
+.calc-rate { display: grid; grid-template-columns: auto 1fr; align-items: center; align-content: center; gap: 0 0.8rem; padding: 0.8rem 1rem; background: none; border: 0; border-left: 1px solid var(--line); text-align: left; cursor: pointer; transition: background-color 0.15s; }
 .calc-rate:first-child { border-left: 0; }
 .calc-rate:hover { background: var(--raised); }
 .calc-rate:focus-visible { outline-offset: -3px; }
-.calc-rate .metal { grid-row: span 2; width: 54px; }
+.calc-rate .metal { grid-row: span 2; width: 72px; }
 .rate-name { color: var(--muted); font-size: 0.95rem; line-height: 1.3; }
 .rate-value { font: 800 1.55rem/1.1 var(--display); }
 .calc-note { max-width: 50rem; margin-top: 1rem; }
@@ -676,6 +671,7 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .places li { grid-template-columns: minmax(0, 1fr); }
     .calc-rates { grid-template-columns: 1fr 1fr; }
     .calc-rate:nth-child(odd) { border-left: 0; }
+    .calc-rate .metal { width: 60px; }
     .calc-rate:nth-child(n + 3) { border-top: 1px solid var(--line); }
     .calc-tile input, .calc-amount { font-size: 2.3rem; }
     .places .btn { justify-self: start; }
