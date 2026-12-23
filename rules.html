@@ -58,7 +58,7 @@
             <h2>The short version</h2>
                 <ul>
                     <li>PD2Hub is a <strong>free fan project</strong> run by one person. No ads, no tracking cookies, no money.</li>
-                    <li>We store the minimum Steam gives us: your <strong>public profile</strong> and your <strong>trade URL</strong>. Never your password, never your items.</li>
+                    <li>We store the minimum Steam gives us: your <strong>public profile</strong>, plus your <strong>trade URL</strong> and the skins you list. Never your password.</li>
                     <li>The giveaway is <strong>free to enter</strong>, one entry per account, winners drawn at random.</li>
                     <li>On the market, <strong>skins trade for skins or TF2 metal through Steam</strong>. Anyone asking you for money or codes is a scammer — report them.</li>
                     <li>Want your data gone? Ask, and it's deleted.</li>
@@ -68,7 +68,14 @@
         <section class="section" id="privacy">
             <h2>What we store about you</h2>
                 <p>
-                    Nothing about you is collected until you sign in through Steam or submit something.
+                    PD2Hub is run by one person, the site admin
+                    (<a href="https://steamcommunity.com/profiles/76561198251865874" target="_blank" rel="noopener noreferrer">Haxton Sale</a> on Steam),
+                    who decides what is stored and answers questions about it.
+                </p>
+                <p>
+                    We save nothing about you until you sign in through Steam or submit something. As with any
+                    website, the companies that deliver the pages and pictures do see your IP address (your
+                    internet connection’s address): see <a href="#companies">who else handles your data</a>.
                     The site counts its visits, but only as totals that can’t be traced to anyone:
                     see <a href="#visit-count">how visits are counted</a>.
                 </p>
@@ -82,31 +89,57 @@
                     </tr>
                     <tr>
                         <th scope="row">Your Steam trade URL</th>
-                        <td data-label="Why">So buyers can send you offers, and winners can receive prizes. Saved as soon as you enter it while signed in, so you don't have to paste it every time.</td>
+                        <td data-label="Why">So buyers can send you offers, and winners can receive prizes. <strong>If you list a skin, everyone who visits the market can see it</strong>, signed in or not. Saved as soon as you enter it while signed in, so you don't have to paste it every time.</td>
                         <td data-label="Kept until">You ask for removal</td>
                     </tr>
                     <tr>
                         <th scope="row">Giveaway entries and past winners</th>
-                        <td data-label="Why">Running the drawing fairly and keeping a record of who won</td>
+                        <td data-label="Why">Running the drawing fairly and keeping a record of who won. The latest winner’s Steam name and avatar are shown on the site.</td>
                         <td data-label="Kept until">Archived when a giveaway ends; deleted on request</td>
                     </tr>
                     <tr>
                         <th scope="row">Market listings</th>
-                        <td data-label="Why">Showing your offer to other players</td>
+                        <td data-label="Why">Showing your offer to other players: the skin’s name, condition and picture, your price and note, and your Steam profile</td>
                         <td data-label="Kept until">You remove them, or they expire after 30 days</td>
                     </tr>
                     <tr>
                         <th scope="row">Reports you file</th>
-                        <td data-label="Why">Moderating the market</td>
-                        <td data-label="Kept until">The report is handled</td>
+                        <td data-label="Why">Moderating the market. If you report while signed out, only the text you write is stored, with nothing about you.</td>
+                        <td data-label="Kept until">The report is handled or the listing is gone</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Sign-in and server records with your SteamID</th>
+                        <td data-label="Why">Stopping a sign-in from being used twice, and finding faults. When you list or remove skins, the server log notes it.</td>
+                        <td data-label="Kept until">Sign-in records: one day. Server log: a limited time set by our hosting company</td>
                     </tr>
                     </tbody>
                 </table>
 
-                <h3>What we never see or store</h3>
+                <h3>Why we are allowed to</h3>
+                <p>
+                    The EU’s privacy law (the GDPR) asks every site to name its legal reason. For your profile,
+                    trade URL, listings and giveaway entries, it is that you asked for a service that can’t work
+                    without them (Article 6(1)(b)). For reports, server records, visit totals, backups and the
+                    list of past winners, it is our legitimate interest in a safe, working and fair site
+                    (Article 6(1)(f)).
+                </p>
+
+                <h3 id="companies">Who else handles your data</h3>
+                <ul>
+                    <li><strong>Render</strong> runs our server, in Frankfurt, Germany.</li>
+                    <li><strong>MongoDB Atlas</strong> stores our database, in Frankfurt, Germany.</li>
+                    <li><strong>GitHub</strong> delivers these pages and keeps a private backup of the database. Its servers may be in the United States.</li>
+                    <li><strong>Valve</strong> (Steam) handles sign-in and delivers item pictures, avatars and the sign-in button.</li>
+                </ul>
+                <p>
+                    These are American companies, so some data may reach the United States. A second backup is on
+                    the site admin’s own computer. We don’t sell your data or use it for advertising.
+                </p>
+
+                <h3>What we never see, store or control</h3>
                 <ul>
                     <li><strong>Your Steam password.</strong> Signing in happens entirely on Steam's own page. Steam only tells us who you are.</li>
-                    <li><strong>Your items.</strong> We read your public inventory to verify listings, but the site can never move, hold or trade anything. Every trade is a normal Steam trade offer between two players.</li>
+                    <li><strong>Your items themselves.</strong> We read your public inventory to verify listings and save only the skins you list, but the site can never move, hold or trade anything. Every trade is a normal Steam trade offer between two players.</li>
                     <li><strong>Payment details.</strong> There is nothing to buy here.</li>
                 </ul>
 
@@ -133,6 +166,14 @@
                 </p>
                 <p>Logging out (next to your name) removes the login from your browser.</p>
 
+                <h3>Your rights</h3>
+                <p>
+                    You can ask to see the data we hold about you, get a copy, have it corrected or deleted, or
+                    limit how it is used. You can also object to anything we do for our own legitimate interest.
+                    Message the site admin for any of these. If you think we handle your data wrongly, you can
+                    complain to the data protection authority where you live.
+                </p>
+
                 <h3>Getting your data removed</h3>
                 <p>
                     Message the site admin on Steam
@@ -143,32 +184,45 @@
                 <p>
                     <strong>About backups:</strong> the site keeps a weekly backup copy of its database in case
                     something breaks. Those copies are kept for about a month, so deleted data leaves the
-                    backups within roughly four weeks, as the old copies are replaced.
+                    backups within roughly four weeks, as the old copies are replaced. The copies on the admin’s
+                    computer can take longer if that computer has been switched off.
                 </p>
         </section>
 
         <section class="section" id="giveaway-rules">
             <h2>Giveaway rules</h2>
+                <p>
+                    Giveaways are organised by the PD2Hub site admin,
+                    <a href="https://steamcommunity.com/profiles/76561198251865874" target="_blank" rel="noopener noreferrer">Haxton Sale</a>
+                    on Steam, who also supplies the prizes.
+                </p>
                 <ol>
+                    <li><strong>Who can enter.</strong> Anyone aged 13 or older with a Steam account that can trade. If you are under 18, a parent or guardian must agree. Don’t enter if the law where you live forbids it. Site admins can’t enter.</li>
                     <li><strong>Entering is always free.</strong> Sign in with Steam, drop your trade URL, done. Nobody will ever ask you to pay, deposit, or "verify" anything to enter or to claim a prize.</li>
                     <li><strong>One entry per Steam account</strong> per giveaway. Duplicate accounts get removed.</li>
                     <li><strong>Winners are drawn at random</strong> — every entry has exactly the same chance, and the site's code enforces it.</li>
+                    <li><strong>When we draw.</strong> If a round shows an end date, you can enter until then and nobody is drawn earlier. Without an end date, the admin picks the moment.</li>
+                    <li><strong>Several prizes in one round</strong> either all go to one winner or are split, one winner per prize. The admin chooses which before any name is drawn. Nobody can win twice in the same round.</li>
                     <li><strong>Prizes arrive as a normal Steam trade offer</strong> to the trade URL you entered with. Check that the offer asks for <em>nothing</em> from your side before accepting.</li>
                     <li><strong>Unclaimed prizes get redrawn.</strong> If a winner doesn't accept the trade offer within 14 days, a new winner is drawn.</li>
+                    <li>Prizes are Steam items. They can’t be swapped for money.</li>
                     <li>A giveaway can be cancelled before a draw; entries carry no cost either way.</li>
                     <li>This giveaway is run by a fan. It is <strong>not sponsored by or affiliated with</strong> Starbreeze, OVERKILL or Valve.</li>
+                    <li><strong>Social media.</strong> We may announce giveaways on YouTube, Instagram or TikTok. None of them sponsors, runs or endorses these giveaways, and by entering you release them from any liability for them. Likes, follows and comments never affect your chances. If a round takes place on YouTube, entries that break the <a href="https://support.google.com/youtube/answer/9288567" target="_blank" rel="noopener noreferrer">YouTube Community Guidelines</a> are disqualified.</li>
                 </ol>
         </section>
 
         <section class="section" id="market-rules">
             <h2>Market rules</h2>
                 <ul>
+                    <li><strong>You must be at least 13</strong>, the minimum age for a Steam account.</li>
                     <li><strong>Skins trade for skins or TF2 metal — never for money.</strong> TF2 metal means scrap, reclaimed and refined metal from Team Fortress 2. The dollar figure on a listing is a value guide, not a price tag. Never send real money, gift cards or codes.</li>
-                    <li><strong>Listings are checked against the seller's inventory</strong> when they're created and re-checked afterwards — if an item leaves the seller's inventory, its listing shrinks or disappears. Name, condition, rarity and picture come from Steam and can't be edited.</li>
+                    <li><strong>Listings are checked against the seller's inventory</strong> when they're created and re-checked afterwards — if an item leaves the seller's inventory, its listing shrinks or disappears. Name, condition, rarity and picture come from Steam and can't be edited. This check covers the item only. It is <strong>not a promise that the seller is honest</strong>.</li>
                     <li><strong>PD2Hub never holds items.</strong> Trades happen directly between players through Steam trade offers. Read every trade offer carefully before accepting.</li>
                     <li><strong>Listings expire after 30 days</strong>, and each player can have at most 100 at a time.</li>
-                    <li><strong>See something shady?</strong> Use the report button on the listing. Reported listings are reviewed and scams are removed.</li>
-                    <li>The admin can remove any listing that breaks these rules.</li>
+                    <li><strong>See something shady?</strong> Use the report button on the listing. You don’t need to sign in. Reports go to the site admin, who reviews them.</li>
+                    <li><strong>What gets removed.</strong> The admin can remove any listing that breaks these rules or the law, such as scams, requests for money, or insulting or illegal notes. The site itself only removes listings that expire or whose item is gone.</li>
+                    <li><strong>Think a removal was wrong?</strong> Message the admin on Steam and ask for the reason or a second look.</li>
                 </ul>
         </section>
 
@@ -177,10 +231,20 @@
                 <p>
                     PD2Hub is a hobby project, provided as-is, with no warranty of any kind. It can go
                     down, change or shut off. Trade sensibly: the site verifies what it can, but the
-                    final check before you accept any trade offer is always yours. PAYDAY 2 and all
-                    related assets belong to Starbreeze Studios AB; Steam belongs to Valve Corporation.
-                    This site is affiliated with neither.
+                    final check before you accept any trade offer is always yours.
                 </p>
+                <p>
+                    As far as the law allows, neither PD2Hub nor Valve is liable for losses from using this site,
+                    from trades between players, or from wrong prices or Steam data. This doesn’t limit any
+                    liability that the law says can’t be limited, such as for harm caused on purpose or through
+                    gross negligence.
+                </p>
+                <p>
+                    PAYDAY 2 and all related assets belong to Starbreeze Studios AB. Steam, the Steam logo and
+                    Team Fortress 2 are trademarks and/or registered trademarks of Valve Corporation in the U.S.
+                    and/or other countries. This site is affiliated with neither company, and neither endorses it.
+                </p>
+                <p>Last updated: 23 December 2026.</p>
         </section>
             </div>
         </div>

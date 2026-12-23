@@ -136,20 +136,23 @@ function openSoldPanel(actions, listing) {
 }
 
 function openReportPanel(actions, listingId) {
-    if (!getSavedUser()) {
-        showToast('Please sign in with Steam first to report a listing.');
-        return;
-    }
+    // Anyone can report. Signed out, the server needs a reason and stores nothing about the sender.
+    const signedIn = !!getSavedUser();
     toggleInlinePanel(actions, (panel, close) => {
-        const label = el('label', null, 'What\u2019s wrong with this listing? (optional)');
+        const label = el('label', null, 'What\u2019s wrong with this listing?' + (signedIn ? ' (optional)' : ''));
         const input = el('input');
         input.type = 'text';
-        input.maxLength = 140;
+        input.maxLength = 500;
         input.placeholder = 'e.g. asks for money, fake item';
         label.append(input);
         const sendBtn = el('button', 'btn-small-inline primary', 'Send report');
         sendBtn.type = 'button';
         sendBtn.addEventListener('click', () => {
+            if (!signedIn && input.value.trim().length < 3) {
+                showToast('Please say what is wrong with this listing.');
+                input.focus();
+                return;
+            }
             close();
             reportListing(listingId, input.value);
         });
@@ -403,7 +406,7 @@ async function reportListing(listingId, reason) {
     try {
         const data = await apiRequest(`/api/listings/${encodeURIComponent(listingId)}/report`, {
             method: 'POST',
-            body: JSON.stringify({ reason: reason.trim().slice(0, 140) })
+            body: JSON.stringify({ reason: reason.trim().slice(0, 500) })
         });
         showToast(data.message || 'Report received.');
     } catch (err) {
