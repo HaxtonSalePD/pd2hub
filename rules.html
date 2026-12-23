@@ -8,7 +8,7 @@
     <meta name="description" content="PD2Hub's house rules: what data the site stores, how the giveaway works, market rules, and how to get your data removed.">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="site.css?v=15">
+    <link rel="stylesheet" href="site.css?v=16">
     <script src="theme.js"></script>
 </head>
 <body>
@@ -74,11 +74,10 @@
                     who decides what is stored and answers questions about it. Email: <a href="mailto:pd2hub@gmail.com">pd2hub@gmail.com</a>.
                 </p>
                 <p>
-                    We save nothing about you until you sign in through Steam or submit something. As with any
+                    Until you sign in through Steam or submit something, all we save is a scrambled code that
+                    is deleted after about a day: see <a href="#visit-count">how visits are counted</a>. As with any
                     website, the companies that deliver the pages and pictures do see your IP address (your
                     internet connection’s address): see <a href="#companies">who else handles your data</a>.
-                    The site counts its visits, but only as totals that can’t be traced to anyone:
-                    see <a href="#visit-count">how visits are counted</a>.
                 </p>
                 <table class="stack">
                     <thead><tr><th scope="col">What</th><th scope="col">Why</th><th scope="col">Kept until</th></tr></thead>
@@ -109,6 +108,11 @@
                         <td data-label="Kept until">The report is handled or the listing is gone</td>
                     </tr>
                     <tr>
+                        <th scope="row">A scrambled visitor code</th>
+                        <td data-label="Why">Counting how many different people visit each day</td>
+                        <td data-label="Kept until">The next day, 26 hours at most</td>
+                    </tr>
+                    <tr>
                         <th scope="row">Sign-in and server records with your SteamID</th>
                         <td data-label="Why">Stopping a sign-in from being used twice, and finding faults. When you list or remove skins, the server log notes it.</td>
                         <td data-label="Kept until">Sign-in records: one day. Server log: a limited time set by our hosting company</td>
@@ -120,7 +124,7 @@
                 <p>
                     The EU’s privacy law (the GDPR) asks every site to name its legal reason. For your profile,
                     trade URL, listings and giveaway entries, it is that you asked for a service that can’t work
-                    without them (Article 6(1)(b)). For reports, server records, visit totals, backups and the
+                    without them (Article 6(1)(b)). For reports, server records, visitor counts, backups and the
                     list of past winners, it is our legitimate interest in a safe, working and fair site
                     (Article 6(1)(f)).
                 </p>
@@ -149,11 +153,18 @@
                 <p>
                     When a page opens, the server adds one to that day’s total for the page. If you came from
                     outside the site, it also adds one for the website you came from (such as Google or Reddit)
-                    and one for “phone” or “computer”. Only these totals are stored, for about 13 months.
+                    and one for “phone” or “computer”. These totals are kept for about 13 months.
+                </p>
+                <p>
+                    To count different visitors, the server makes a scrambled code from your IP address, your
+                    browser’s description of itself (such as “Chrome on Windows”) and a random key. The code only
+                    shows whether you were already counted today. The key changes every day. The old key and codes
+                    are then deleted and never go into a backup, so we can’t recognise you from one day to the next.
                 </p>
                 <p>
                     No cookie is set for this, and no IP address, SteamID or anything else that points to you is
-                    saved with the totals. They can’t show who visited or what one person did. If you’re signed in,
+                    saved with the totals. They can’t show who visited or what one person did. To stop spam, the server
+                    also remembers for 15 minutes how many requests came from an IP address. If you’re signed in,
                     the server only checks whether you are the site admin, whose own visits aren’t counted.
                 </p>
 

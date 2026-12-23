@@ -620,7 +620,8 @@ async function handleGiveawaySubmit(event) {
 // --- VISITOR COUNT ---
 // Adds one to today's totals: which page was opened and, for someone arriving from outside,
 // which website they came from and whether they use a phone or a computer. Nothing is kept
-// in the browser and nothing about the visitor is stored (see the rules page). A signed-in
+// in the browser. The server keeps totals, plus a scrambled code for about a day so it can count
+// different visitors (see the rules page). A signed-in
 // visitor's login is sent only so the server can leave out the admin's own visits.
 function countPageView() {
     const file = window.location.pathname.split('/').pop().replace('.html', '') || 'index';

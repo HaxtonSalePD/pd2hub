@@ -8,7 +8,7 @@
     <title>Giveaway Admin | PD2Hub</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="site.css?v=15">
+    <link rel="stylesheet" href="site.css?v=16">
     <script src="theme.js"></script>
 </head>
 <body>
@@ -74,7 +74,7 @@
                             <summary>Show as a table</summary>
                             <div class="skin-rows">
                                 <table class="traffic-table">
-                                    <thead><tr><th scope="col">Day</th><th scope="col">Visits</th><th scope="col">Page views</th></tr></thead>
+                                    <thead><tr><th scope="col">Day</th><th scope="col">Visitors</th><th scope="col">Visits</th><th scope="col">Page views</th></tr></thead>
                                     <tbody id="trafficTable"></tbody>
                                 </table>
                             </div>
@@ -83,7 +83,9 @@
                     <div class="rank-lists" id="trafficLists"></div>
                     <p class="draw-help">
                         A visit is one arrival from outside the site, and a page view is one page opened. Someone who comes
-                        back later counts as a new visit, so visits are not the number of different people.
+                        back later counts as a new visit, but only once a day as a visitor. Visitors are a close estimate:
+                        one person on a phone and a computer counts as two, and people who share a connection and use
+                        the same browser version count as one. “–” means visitors were not counted yet that day.
                         “Direct or unknown” means a typed address, a bookmark, or an app that doesn’t say where the link was.
                     </p>
                 </div>
@@ -179,7 +181,7 @@
 
     <script src="main.js?v=8"></script>
     <script src="admin.js?v=4"></script>
-    <script src="admin-traffic.js"></script>
+    <script src="admin-traffic.js?v=2"></script>
 
 </body>
 </html>

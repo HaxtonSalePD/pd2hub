@@ -47,6 +47,8 @@ function renderTraffic(data) {
     const length = data.days.length;
     const today = data.days.at(-1);
     document.getElementById('trafficTiles').replaceChildren(
+        statTile('Different visitors today', today.visitors === null ? '–' : count(today.visitors)),
+        statTile('Visitors per day, on average', visitorsPerDay(data.days)),
         statTile('Visits today', count(today.visits)),
         statTile(`Visits, last ${length} days`, count(data.total.visits), changeSince(data, 'visits')),
         statTile(`Page views, last ${length} days`, count(data.total.views), changeSince(data, 'views')),
@@ -60,6 +62,15 @@ function renderTraffic(data) {
         rankedList('Device', 'visits', data.devices.map(d => ({ name: DEVICE_NAMES[d.name] || d.name, count: d.count }))),
         rankedList('Website', 'visits, all addresses', data.sites.map(s => ({ name: s.host, count: s.visits })).sort((a, b) => b.count - a.count))
     );
+}
+
+// Today isn't over yet, so it only counts while there is nothing else to go by
+function visitorsPerDay(days) {
+    const known = days.filter(d => d.visitors !== null);
+    const used = known.length > 1 ? known.slice(0, -1) : known;
+    if (used.length === 0) return '–';
+    const average = used.reduce((sum, d) => sum + d.visitors, 0) / used.length;
+    return average.toLocaleString('en-US', { maximumFractionDigits: average < 10 ? 1 : 0 });
 }
 
 function statTile(label, value, change) {
@@ -177,7 +188,8 @@ function showTrafficDay(i) {
     box.querySelectorAll('.chart-bar').forEach(bar => bar.classList.toggle('dimmed', Number(bar.dataset.day) !== i));
     const visits = el('p', 'tip-main');
     visits.append(el('strong', null, count(day.visits)), day.visits === 1 ? ' visit' : ' visits');
-    tip.replaceChildren(visits, el('p', null, `${count(day.views)} page view${day.views === 1 ? '' : 's'}`), el('p', 'tip-day', fullDay(day.day)));
+    const people = day.visitors === null ? [] : [el('p', null, `${count(day.visitors)} different visitor${day.visitors === 1 ? '' : 's'}`)];
+    tip.replaceChildren(visits, ...people, el('p', null, `${count(day.views)} page view${day.views === 1 ? '' : 's'}`), el('p', 'tip-day', fullDay(day.day)));
     tip.hidden = false;
     const middle = Number(box.dataset.left) + Number(box.dataset.band) * (i + 0.5);
     tip.style.left = `${Math.min(Math.max(middle - tip.offsetWidth / 2, 0), box.clientWidth - tip.offsetWidth)}px`;
@@ -195,7 +207,7 @@ function renderTrafficTable(data) {
         const row = el('tr');
         const day = el('th', null, fullDay(d.day));
         day.scope = 'row';
-        row.append(day, el('td', null, count(d.visits)), el('td', null, count(d.views)));
+        row.append(day, el('td', null, d.visitors === null ? '–' : count(d.visitors)), el('td', null, count(d.visits)), el('td', null, count(d.views)));
         return row;
     }));
 }
