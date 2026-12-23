@@ -14,7 +14,7 @@
     <meta property="og:url" content="https://haxtonsalepd.github.io/pd2hub/market.html">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="site.css?v=6">
+    <link rel="stylesheet" href="site.css?v=7">
     <script src="theme.js"></script>
 </head>
 <body>
@@ -78,7 +78,7 @@
 
             <div class="market-tabs" role="tablist" aria-label="Market">
                 <button type="button" class="market-tab active" data-tab="browse" role="tab" id="tab-browse" aria-controls="listings" aria-selected="true">Browse</button>
-                <button type="button" class="market-tab" data-tab="sell" role="tab" id="tab-sell" aria-controls="sellpanel" aria-selected="false">List a skin</button>
+                <button type="button" class="market-tab" data-tab="sell" role="tab" id="tab-sell" aria-controls="sellpanel" aria-selected="false">List skins</button>
                 <button type="button" class="market-tab" data-tab="mine" role="tab" id="tab-mine" aria-controls="mylistings" aria-selected="false">My listings</button>
             </div>
 
@@ -138,7 +138,7 @@
                 <div class="empty" id="listingsEmpty" hidden>
                     <h2>The table’s empty</h2>
                     <p>Nobody has a skin up right now. List one of yours and it will be the first thing visitors see.</p>
-                    <button type="button" class="btn" id="emptyListBtn">List a skin</button>
+                    <button type="button" class="btn" id="emptyListBtn">List your skins</button>
                 </div>
                 <div class="grid" id="listingsGrid"></div>
                 <div class="load-more">
@@ -166,66 +166,8 @@
                 </div>
 
                 <div class="panel prose needs-login">
-                    <h2>List all my skins</h2>
-                    <p class="form-help">
-                        Puts every copy you haven’t listed yet on the market at one price.
-                        Skins worth more than $0.03 on Steam are left out, so you can price those yourself.
-                        You see the full list before anything goes up.
-                    </p>
-
-                    <form id="bulkForm" class="field">
-                        <div class="form-group">
-                            <label for="bulkTradeLink">Your Steam trade URL</label>
-                            <input type="url" id="bulkTradeLink" placeholder="https://steamcommunity.com/tradeoffer/new/..." required autocomplete="off" aria-describedby="bulkTradeLinkHelp">
-                            <p class="form-help" id="bulkTradeLinkHelp">
-                                Copy it from <a href="https://steamcommunity.com/my/tradeoffers/privacy" target="_blank" rel="noopener noreferrer">your Steam trade settings</a>.
-                                When you list, it also replaces the trade URL on the listings you already have.
-                            </p>
-                        </div>
-                        <div class="form-group">
-                            <label for="bulkPay">Paid in</label>
-                            <select id="bulkPay" autocomplete="off">
-                                <option value="skins">PAYDAY 2 skins</option>
-                                <option value="metal">TF2 metal (can be under a cent)</option>
-                            </select>
-                        </div>
-                        <div class="form-group" id="bulkPriceGroup">
-                            <label for="bulkPrice">Price for each copy (USD)</label>
-                            <input type="number" id="bulkPrice" value="0.01" min="0.01" max="5000" step="0.01" required>
-                        </div>
-                        <div class="form-group" id="bulkMetal" role="group" aria-labelledby="bulkMetalLabel" hidden>
-                            <p class="field-label" id="bulkMetalLabel">Price for each copy in TF2 metal</p>
-                            <div class="metal-fields">
-                                <label>Refined <input type="number" id="bulkRefined" placeholder="0" min="0" max="1000" step="1"></label>
-                                <label>Reclaimed <input type="number" id="bulkReclaimed" placeholder="0" min="0" max="3000" step="1"></label>
-                                <label>Scrap <input type="number" id="bulkScrap" placeholder="0" min="0" max="9000" step="1" value="1"></label>
-                            </div>
-                            <p class="form-help" id="bulkMetalTotal" aria-live="polite"></p>
-                        </div>
-                        <button type="submit" class="btn-submit" id="bulkStartBtn">List all my skins</button>
-                    </form>
-
-                    <p class="form-help" id="bulkStatus" role="status"></p>
-
-                    <div id="bulkReview" class="field" hidden>
-                        <h3 id="bulkSummary" tabindex="-1"></h3>
-                        <p id="bulkNotice" hidden></p>
-                        <div id="bulkLists"></div>
-                        <div class="bulk-actions field">
-                            <button type="button" class="btn-small-inline primary" id="bulkConfirmBtn"></button>
-                            <button type="button" class="btn-small-inline" id="bulkRetryBtn" hidden>Check prices again</button>
-                            <button type="button" class="btn-small-inline" id="bulkCancelBtn">Cancel</button>
-                        </div>
-                    </div>
-
-                    <div id="bulkResult" class="field" hidden>
-                        <h3 id="bulkResultTitle" tabindex="-1"></h3>
-                        <div id="bulkResultLists"></div>
-                    </div>
-                </div>
-
-                <div class="panel prose panel-next needs-login">
-                    <h2>List one skin</h2>
+                    <h2>List your skins</h2>
+                    <p class="form-help">Pick one skin, or as many as you like, and set one price for all of them.</p>
                     <form id="listingForm" class="field">
                         <div class="form-group">
                             <label class="toggle-row">
@@ -237,35 +179,39 @@
                                 Name, condition, rarity and picture are locked to what Steam says.
                             </p>
                             <input type="search" id="invFilter" class="is-off" placeholder="Filter your skins" aria-label="Filter your skins">
-                            <div class="inv-grid is-off" id="inventoryGrid" role="listbox" aria-label="Your PAYDAY 2 items"></div>
+                            <div class="pick-actions" id="pickActions" hidden>
+                                <button type="button" class="btn-small-inline" id="pickAllBtn">Select all</button>
+                                <button type="button" class="btn-small-inline" id="pickCheapBtn" hidden></button>
+                                <button type="button" class="btn-small-inline" id="pickNoneBtn" hidden>Clear selection</button>
+                                <button type="button" class="btn-small-inline" id="retryPricesBtn" hidden>Look up missing Steam prices again</button>
+                            </div>
+                            <div class="inv-grid is-off" id="inventoryGrid" role="listbox" aria-multiselectable="true" aria-label="Your PAYDAY 2 items"></div>
+                            <p class="form-help" id="priceStatus"></p>
                         </div>
 
-                        <div class="form-group is-off" id="selectedItemBox">
-                            <p class="field-label">Selected skin</p>
-                            <div class="selected-item" id="selectedItemPanel"></div>
+                        <div class="form-group" id="pickedBox" hidden>
+                            <p class="field-label" id="pickedTitle" aria-live="polite"></p>
+                            <div class="pick-actions" id="copyActions">
+                                <button type="button" class="btn-small-inline" id="everyCopyBtn">Select every copy</button>
+                                <button type="button" class="btn-small-inline" id="oneCopyBtn">Select 1 copy of each</button>
+                            </div>
+                            <div class="skin-rows" id="pickedRows"></div>
                         </div>
 
-                        <div class="form-row">
-                            <div class="form-group is-off" id="qtyGroup">
-                                <label for="itemQty" id="qtyLabel">Quantity</label>
-                                <input type="number" id="itemQty" min="1" value="1" step="1">
-                            </div>
-
-                            <div class="form-group">
-                                <label for="itemPay">Paid in</label>
-                                <select id="itemPay" autocomplete="off">
-                                    <option value="skins">PAYDAY 2 skins</option>
-                                    <option value="metal">TF2 metal (can be under a cent)</option>
-                                </select>
-                            </div>
+                        <div class="form-group">
+                            <label for="itemPay">Paid in</label>
+                            <select id="itemPay" autocomplete="off">
+                                <option value="skins">PAYDAY 2 skins</option>
+                                <option value="metal">TF2 metal (can be under a cent)</option>
+                            </select>
                         </div>
 
                         <div class="form-group" id="itemPriceGroup">
-                            <label for="itemPrice">Asking value (USD)</label>
+                            <label for="itemPrice">Price for each copy (USD)</label>
                             <input type="number" id="itemPrice" placeholder="4.99" min="0.01" max="5000" step="0.01" required aria-describedby="itemPriceHelp">
                             <p class="form-help" id="itemPriceHelp">
                                 Buyers pay with other skins worth about this much on the Steam Community Market.
-                                Check the market price of your skin to pick a fair value.
+                                The Steam price is shown with each skin you select.
                             </p>
                         </div>
                         <div class="form-group" id="itemMetal" role="group" aria-labelledby="itemMetalLabel" hidden>
@@ -278,8 +224,10 @@
                             <p class="form-help" id="itemMetalTotal" aria-live="polite"></p>
                         </div>
 
+                        <p class="pick-notice" id="pickNotice" role="status" hidden></p>
+
                         <div class="form-group">
-                            <label for="itemNote">Note (optional)</label>
+                            <label for="itemNote">Note (optional, shown on each listing)</label>
                             <input type="text" id="itemNote" placeholder="e.g. Stat boost: +1 Concealment, open to offers" maxlength="140" autocomplete="off" aria-describedby="noteCounter">
                             <p class="form-help" id="noteCounter">0/140</p>
                         </div>
@@ -287,11 +235,21 @@
                         <div class="form-group">
                             <label for="sellerTradeLink">Your Steam trade URL</label>
                             <input type="url" id="sellerTradeLink" placeholder="https://steamcommunity.com/tradeoffer/new/..." required autocomplete="off">
-                            <p class="form-help"><a href="https://steamcommunity.com/my/tradeoffers/privacy" target="_blank" rel="noopener noreferrer">Where do I find my trade URL?</a></p>
+                            <p class="form-help">
+                                Copy it from <a href="https://steamcommunity.com/my/tradeoffers/privacy" target="_blank" rel="noopener noreferrer">your Steam trade settings</a>.
+                                When you list, it also replaces the trade URL on the listings you already have.
+                            </p>
+                            <div class="pick-actions"><button type="button" class="btn-small-inline" id="relinkBtn" hidden></button></div>
                         </div>
 
-                        <button type="submit" class="btn-submit">List this skin</button>
+                        <button type="submit" class="btn-submit" id="listBtn">List skins</button>
                     </form>
+
+                    <div id="listResult" class="field" hidden>
+                        <h3 id="listResultTitle" tabindex="-1"></h3>
+                        <p class="form-help" id="listResultHelp"></p>
+                        <div class="skin-rows" id="listResultRows"></div>
+                    </div>
                 </div>
             </section>
 
@@ -331,9 +289,9 @@
         </div>
     </footer>
 
-    <script src="main.js?v=6"></script>
-    <script src="market.js?v=6"></script>
-    <script src="market-bulk.js?v=2"></script>
+    <script src="main.js?v=7"></script>
+    <script src="market.js?v=7"></script>
+    <script src="market-sell.js"></script>
 
 </body>
 </html>

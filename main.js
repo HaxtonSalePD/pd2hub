@@ -271,7 +271,7 @@ function loadMe() {
 
 // Steam never exposes the trade token through any API, so it must be pasted once.
 // After that, the server remembers it and we fill it in automatically.
-const TRADE_LINK_FIELDS = ['tradelink', 'sellerTradeLink', 'bulkTradeLink'];
+const TRADE_LINK_FIELDS = ['tradelink', 'sellerTradeLink'];
 const tradeLinkInputs = () => TRADE_LINK_FIELDS.map(id => document.getElementById(id)).filter(Boolean);
 let savedTradeLink = null;
 

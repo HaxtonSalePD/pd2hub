@@ -1,5 +1,6 @@
 // --- SKIN MARKET PAGE ---
-// Uses getSavedUser, apiRequest, loadMe, metalText, metalValueText and showToast from main.js
+// Uses getSavedUser, apiRequest, metalText, metalValueText and showToast from main.js.
+// The "List skins" tab is in market-sell.js.
 
 const RARITY_CLASSES = {
     Common: 'common',
@@ -348,111 +349,10 @@ async function loadListings(append = false) {
     }
 }
 
-// Tells other parts of the page (the bulk-listing menu) that the seller's listings changed
+// Tells the "List skins" tab that the seller's listings changed
 function announceListingsChange() {
+    myListingsLoaded = false;
     document.dispatchEvent(new Event('mylistingschange'));
-}
-
-// --- ASKING PRICE: SKINS OR TF2 METAL ---
-// Both listing forms have the same price fields; their ids start with "item" or "bulk"
-let refinedCents = null; // what 1 refined is worth, from the server
-const priceField = (form, name) => document.getElementById(form + name);
-const paysInMetal = form => priceField(form, 'Pay').value === 'metal';
-
-function askedScrap(form) {
-    const amount = name => Number(priceField(form, name).value) || 0;
-    return amount('Refined') * 9 + amount('Reclaimed') * 3 + amount('Scrap');
-}
-
-// The part of a listing request that says what the seller wants
-function askingPrice(form) {
-    return paysInMetal(form) ? { priceScrap: askedScrap(form) } : { price: priceField(form, 'Price').value };
-}
-
-function askingPriceText(form) {
-    return paysInMetal(form)
-        ? metalText(askedScrap(form))
-        : formatPrice(Math.round(Number(priceField(form, 'Price').value) * 100));
-}
-
-function focusPrice(form) {
-    priceField(form, paysInMetal(form) ? 'Refined' : 'Price').focus({ preventScroll: true });
-}
-
-function updatePriceFields(form) {
-    const metal = paysInMetal(form);
-    priceField(form, 'PriceGroup').hidden = metal;
-    priceField(form, 'Metal').hidden = !metal;
-    // The browser skips disabled fields when it checks the form
-    priceField(form, 'Price').disabled = metal;
-    for (const name of ['Refined', 'Reclaimed', 'Scrap']) priceField(form, name).disabled = !metal;
-
-    const scrap = askedScrap(form);
-    const problem = scrap < 1 ? 'Enter at least 1 scrap.' : scrap > 9000 ? 'The highest metal price is 1,000 refined.' : '';
-    priceField(form, 'Scrap').setCustomValidity(problem);
-    priceField(form, 'MetalTotal').textContent = problem || !Number.isInteger(scrap)
-        ? problem || 'Use whole numbers.'
-        : `Buyers pay ${metalText(scrap)} for each copy${refinedCents ? `, worth ${metalValueText(scrap * refinedCents / 9)}` : ''}.`;
-}
-
-function initPriceFields(form) {
-    for (const name of ['Pay', 'Refined', 'Reclaimed', 'Scrap']) {
-        priceField(form, name).addEventListener('input', () => updatePriceFields(form));
-    }
-    updatePriceFields(form);
-}
-
-async function handleListingSubmit(event) {
-    event.preventDefault();
-
-    if (!getSavedUser()) {
-        showToast('Please sign in with Steam first to list a skin.');
-        return;
-    }
-
-    if (!selectedInvItem) {
-        showToast('Pick a skin from your inventory first.');
-        return;
-    }
-
-    const form = event.target;
-    const submitBtn = form.querySelector('button[type="submit"]');
-    submitBtn.disabled = true;
-
-    try {
-        const data = await apiRequest('/api/listings', {
-            method: 'POST',
-            body: JSON.stringify({
-                itemName: selectedInvItem.name,
-                marketName: selectedInvItem.marketName,
-                quantity: Math.max(1, parseInt(document.getElementById('itemQty').value, 10) || 1),
-                ...askingPrice('item'),
-                note: document.getElementById('itemNote').value,
-                tradeLink: document.getElementById('sellerTradeLink').value.trim()
-            })
-        });
-        showToast(data.message || 'Your skin is now listed!');
-
-        // Clear the selection so the next listing is a conscious pick; the trade link stays
-        selectedInvItem = null;
-        document.querySelectorAll('.inv-tile.selected').forEach(t => t.classList.remove('selected'));
-        document.getElementById('selectedItemBox').style.display = 'none';
-        ['itemPrice', 'itemRefined', 'itemReclaimed', 'itemScrap', 'itemNote'].forEach(id => {
-            document.getElementById(id).value = '';
-        });
-        updatePriceFields('item');
-        document.getElementById('noteCounter').textContent = '0/140';
-        document.getElementById('qtyGroup').style.display = 'none';
-        document.getElementById('itemQty').value = 1;
-        myListingsLoaded = false;
-        loadListings();
-        importInventory(); // refresh the grid so the remaining counts are right
-        announceListingsChange();
-    } catch (err) {
-        showToast(err.message);
-    } finally {
-        submitBtn.disabled = false;
-    }
 }
 
 async function reportListing(listingId, reason) {
@@ -464,170 +364,6 @@ async function reportListing(listingId, reason) {
         showToast(data.message || 'Report received.');
     } catch (err) {
         showToast(err.message);
-    }
-}
-
-// --- STEAM INVENTORY GRID ---
-// Versions of one skin (condition, Stat Boost) share a name; the full Steam name tells them apart
-function steamName(item) {
-    return item.marketName || item.name + (item.condition ? `, ${item.condition}` : '') + (item.statBoost ? ', Stat Boost' : '');
-}
-
-let selectedInvItem = null;
-
-let invItems = [];
-
-function renderInventoryGrid(items) {
-    invItems = items;
-    const filterInput = document.getElementById('invFilter');
-    if (filterInput) {
-        filterInput.style.display = items.length > 8 ? 'block' : 'none';
-    }
-    drawInventoryTiles(items);
-}
-
-function drawInventoryTiles(items) {
-    const grid = document.getElementById('inventoryGrid');
-    grid.replaceChildren(...items.map(item => {
-        const tile = el('div', 'inv-tile');
-        tile.setAttribute('role', 'option');
-        const isSelected = !!selectedInvItem && steamName(selectedInvItem) === steamName(item);
-        tile.setAttribute('aria-selected', String(isSelected));
-        if (isSelected) tile.classList.add('selected');
-        tile.tabIndex = 0;
-
-        if (item.image) {
-            const img = el('img');
-            img.src = item.image;
-            img.alt = '';
-            img.loading = 'lazy';
-            tile.append(img);
-        }
-        const name = el('div', 'inv-name', item.name);
-        if (item.color && /^#[0-9a-f]{6}$/i.test(item.color)) tile.style.setProperty('--rarity-color', item.color);
-        tile.append(name);
-
-        const left = item.available ?? item.count;
-        const metaParts = [item.condition, item.rarity, item.statBoost ? 'Stat Boost' : null,
-            left < item.count ? `${left} of ${item.count} left` : (item.count > 1 ? `${item.count} left` : null)].filter(Boolean);
-        if (metaParts.length) tile.append(el('div', 'inv-meta', metaParts.join(' · ')));
-
-        const choose = () => selectInvItem(item, tile);
-        tile.addEventListener('click', choose);
-        tile.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); } });
-        return tile;
-    }));
-    grid.style.display = 'grid';
-}
-
-function onInvFilter() {
-    const term = document.getElementById('invFilter').value.trim().toLowerCase();
-    drawInventoryTiles(term ? invItems.filter(i => i.name.toLowerCase().includes(term)) : invItems);
-}
-
-function selectInvItem(item, tile) {
-    selectedInvItem = item;
-    document.querySelectorAll('.inv-tile.selected').forEach(t => {
-        t.classList.remove('selected');
-        t.setAttribute('aria-selected', 'false');
-    });
-    // Skins picked from the "List all my skins" results have no tile
-    tile?.classList.add('selected');
-    tile?.setAttribute('aria-selected', 'true');
-
-    const panel = document.getElementById('selectedItemPanel');
-    panel.replaceChildren();
-    if (item.image) {
-        const img = el('img');
-        img.src = item.image;
-        img.alt = '';
-        panel.append(img);
-    }
-    const info = el('div');
-    const name = el('div', 'inv-name', item.name);
-    info.append(name);
-    const metaParts = [item.condition, item.rarity, item.statBoost ? 'Stat Boost' : null].filter(Boolean);
-    if (metaParts.length) info.append(el('div', 'inv-meta', metaParts.join(' · ')));
-
-    // Steam's price for this exact item, as a guide for the asking value
-    const priceLine = el('div', 'inv-meta', 'Steam price: checking…');
-    info.append(priceLine);
-    apiRequest(`/api/steam-price?name=${encodeURIComponent(steamName(item))}`)
-        .then(d => {
-            priceLine.textContent = d.cents > 0
-                ? `Steam price: ${formatPrice(d.cents)}. Ask a little less to trade fast.`
-                : 'Steam price: unknown for this item';
-        })
-        .catch(() => { priceLine.remove(); });
-    panel.append(info);
-    document.getElementById('selectedItemBox').style.display = 'block';
-
-    // Stacks: let the seller pick how many to list
-    const left = item.available ?? item.count;
-    const qtyGroup = document.getElementById('qtyGroup');
-    const qtyInput = document.getElementById('itemQty');
-    if (left > 1) {
-        qtyGroup.style.display = 'block';
-        qtyInput.max = left;
-        qtyInput.value = 1;
-        document.getElementById('qtyLabel').textContent = `Quantity (max ${left})`;
-    } else {
-        qtyGroup.style.display = 'none';
-        qtyInput.value = 1;
-    }
-}
-
-let inventoryLoaded = false;
-
-async function importInventory() {
-    if (!getSavedUser()) {
-        showToast('Please sign in with Steam first to see your skins.');
-        return;
-    }
-    // Right after a deploy, the browser can hold an older copy of the page than of
-    // this script. Bail out with a hint instead of crashing on a missing container.
-    if (!document.getElementById('inventoryGrid') || !document.getElementById('selectedItemPanel')) {
-        showToast('The site just updated. Please refresh the page (Ctrl+F5) and try again.');
-        return;
-    }
-    const hint = document.getElementById('importHint');
-    const grid = document.getElementById('inventoryGrid');
-    hint.textContent = 'Opening your stash… (this can take a few seconds)';
-    showSkeletonTiles(grid);
-
-    try {
-        const data = await apiRequest('/api/inventory');
-        if (data.items.length === 0) {
-            hint.textContent = 'No tradable PAYDAY 2 items found in your inventory.';
-            return;
-        }
-        renderInventoryGrid(data.items);
-        inventoryLoaded = true;
-        hint.textContent = `${data.items.length} items. Click one to select it. Name, condition and rarity are locked to Steam’s data.`;
-    } catch (err) {
-        hint.textContent = 'Could not load your inventory. Make sure it is set to public, then try again.';
-        showToast(err.message);
-    } finally {
-        clearSkeletonTiles(grid);
-    }
-}
-
-// The toggle decides whether the user's skins are loaded and shown at all.
-// The choice is remembered on this device.
-function onSkinsToggle() {
-    const toggle = document.getElementById('showSkinsToggle');
-    if (toggle.checked && !getSavedUser()) {
-        toggle.checked = false;
-        showToast('Please sign in with Steam first to see your skins.');
-        return;
-    }
-    try { localStorage.setItem('pd2_show_skins', toggle.checked ? '1' : '0'); } catch {}
-    if (toggle.checked) {
-        importInventory();
-    } else {
-        document.getElementById('inventoryGrid').style.display = 'none';
-        document.getElementById('invFilter').style.display = 'none';
-        document.getElementById('importHint').textContent = 'Tick the box to load your skins from Steam.';
     }
 }
 
@@ -672,9 +408,7 @@ function switchTab(tab) {
         tabBtn.tabIndex = key === tab ? 0 : -1;
     }
     history.replaceState(null, '', tab === 'browse' ? window.location.pathname : `#${tab}`);
-    if (tab === 'sell' && document.getElementById('showSkinsToggle').checked && !inventoryLoaded) {
-        importInventory();
-    }
+    if (tab === 'sell') openSellTab();
     if (tab === 'mine' && !myListingsLoaded) {
         loadMyListings();
     }
@@ -707,15 +441,6 @@ async function loadMyListings() {
     }
 }
 
-function initNoteCounter() {
-    const note = document.getElementById('itemNote');
-    const counter = document.getElementById('noteCounter');
-    if (!note || !counter) return;
-    const update = () => { counter.textContent = `${note.value.length}/140`; };
-    note.addEventListener('input', update);
-    update();
-}
-
 async function markSold(listing, quantity) {
     try {
         const data = await apiRequest(`/api/listings/${encodeURIComponent(listing.id)}/sold`, {
@@ -724,7 +449,6 @@ async function markSold(listing, quantity) {
         });
         showToast(data.message);
         myListingsLoaded = false;
-        inventoryLoaded = false;
         loadListings();
         announceListingsChange();
         if (!document.getElementById('mylistings').hidden) {
@@ -770,14 +494,10 @@ async function sendRemoval(path) {
         const data = await apiRequest(path, { method: 'DELETE' });
         showToast(data.message || 'Listing removed.');
         myListingsLoaded = false;
-        inventoryLoaded = false;
         loadListings();
         announceListingsChange();
         if (!document.getElementById('mylistings').hidden) {
             loadMyListings();
-        }
-        if (document.getElementById('showSkinsToggle').checked && !tabSection('sell').hidden) {
-            importInventory();
         }
     } catch (err) {
         showToast(err.message);
@@ -786,7 +506,7 @@ async function sendRemoval(path) {
 
 document.addEventListener('DOMContentLoaded', () => {
     showLoginGates();
-    document.getElementById('listingForm').addEventListener('submit', handleListingSubmit);
+    initSellTab();
     document.querySelectorAll('.market-tab').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
         // Left and right arrows move between tabs
@@ -802,21 +522,6 @@ document.addEventListener('DOMContentLoaded', () => {
         switchTab('sell');
         document.getElementById('tab-sell').focus();
     });
-    const skinsToggle = document.getElementById('showSkinsToggle');
-    skinsToggle.addEventListener('change', onSkinsToggle);
-    try {
-        skinsToggle.checked = localStorage.getItem('pd2_show_skins') === '1' && !!getSavedUser();
-    } catch {}
-    initNoteCounter();
-    // Right after an update the browser can hold an older copy of the page than of this script
-    if (document.getElementById('itemPay')) {
-        for (const form of ['item', 'bulk']) initPriceFields(form);
-        loadMe().then(me => {
-            refinedCents = me?.refinedCents || null;
-            for (const form of ['item', 'bulk']) updatePriceFields(form);
-        });
-    }
-    document.getElementById('invFilter').addEventListener('input', onInvFilter);
     // Press "/" anywhere on the Browse tab to jump into the search box
     document.addEventListener('keydown', e => {
         if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
