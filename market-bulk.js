@@ -11,6 +11,8 @@ let bulkPlan = null;            // the server's latest preview
 let bulkOutdated = 0;           // own listings whose trade URL differs from the pasted one
 let bulkRun = 0;                // goes up on every start or cancel, so late answers are ignored
 let bulkTimer = null;
+let bulkRequest = 0;            // only the newest preview counts; an older one may answer later
+let bulkResultData = null;      // what the last bulk listing left on screen
 let bulkBusy = false;
 const bulkIncluded = new Set(); // skins without a Steam price that the seller ticked
 
@@ -159,6 +161,39 @@ function renderBulkReview() {
     document.getElementById('bulkReview').hidden = false;
 }
 
+// Without an answer there is just no notice; the server replaces old links either way
+async function countOutdatedLinks() {
+    const tradeLink = document.getElementById('bulkTradeLink').value.trim();
+    const mine = await apiRequest('/api/listings/mine').catch(() => []);
+    return mine.filter(listing => listing.tradeLink !== tradeLink).length;
+}
+
+// The seller listed, sold or removed something elsewhere on the page: bring the open
+// menu (or the result of the last bulk listing) up to date
+async function onListingsChange() {
+    if (bulkBusy) return;
+    try {
+        if (!document.getElementById('bulkReview').hidden) {
+            const run = bulkRun;
+            const outdated = await countOutdatedLinks();
+            if (run !== bulkRun) return;
+            bulkOutdated = outdated;
+            await refreshBulkPlan(run);
+        } else if (!document.getElementById('bulkResult').hidden) {
+            const data = bulkResultData;
+            const plan = await apiRequest('/api/listings/bulk');
+            if (data !== bulkResultData) return;
+            const left = new Map([...plan.ready, ...plan.skipped, ...plan.unknown].map(s => [steamName(s), s.available]));
+            for (const key of ['skipped', 'unknown', 'notConfirmed', 'failed']) {
+                data[key] = data[key].filter(s => left.has(steamName(s))).map(s => ({ ...s, available: left.get(steamName(s)) }));
+            }
+            renderBulkResultLists();
+        }
+    } catch {
+        // The menu keeps its old numbers; the server checks everything again before listing
+    }
+}
+
 function setBulkBusy(busy) {
     bulkBusy = busy;
     for (const id of ['bulkStartBtn', 'bulkConfirmBtn', 'bulkRetryBtn', 'bulkCancelBtn', 'bulkTradeLink', 'bulkPrice']) {
@@ -175,8 +210,9 @@ function closeBulkReview() {
 
 async function refreshBulkPlan(run, retry = false) {
     clearTimeout(bulkTimer);
+    const request = ++bulkRequest;
     const plan = await apiRequest(`/api/listings/bulk${retry ? '?retry=1' : ''}`);
-    if (run !== bulkRun || bulkBusy) return;
+    if (run !== bulkRun || bulkBusy || request !== bulkRequest) return;
     bulkPlan = plan;
     renderBulkReview();
     scheduleBulkPoll(run);
@@ -220,11 +256,9 @@ async function handleBulkStart(event) {
     startBtn.disabled = true;
     status.textContent = 'Reading your Steam inventory. If the server was asleep, this can take up to a minute.';
     try {
-        const tradeLink = linkInput.value.trim();
-        // Without this answer there is just no notice; the server replaces old links either way
-        const mine = await apiRequest('/api/listings/mine').catch(() => []);
+        const outdated = await countOutdatedLinks();
         if (run !== bulkRun) return;
-        bulkOutdated = mine.filter(listing => listing.tradeLink !== tradeLink).length;
+        bulkOutdated = outdated;
         await refreshBulkPlan(run);
         if (run === bulkRun) document.getElementById('bulkSummary').focus();
     } catch (err) {
@@ -277,10 +311,17 @@ async function handleBulkConfirm() {
 }
 
 function renderBulkResult(data) {
+    bulkResultData = data;
+    document.getElementById('bulkResultLists').replaceChildren(); // open/closed state starts fresh
+    renderBulkResultLists();
     const title = document.getElementById('bulkResultTitle');
-    const lists = document.getElementById('bulkResultLists');
     title.textContent = data.message;
-    lists.replaceChildren();
+    document.getElementById('bulkResult').hidden = false;
+    title.focus();
+}
+
+function renderBulkResultLists() {
+    const data = bulkResultData;
     const groups = [];
     if (data.failed.length > 0) {
         groups.push(skinGroup('bulkDoneFailed', `${skinCount(data.failed.length)} not listed because of a problem`, null,
@@ -296,9 +337,7 @@ function renderBulkResult(data) {
     if (data.listed.length > 0) {
         groups.push(skinGroup('bulkDoneListed', `${skinCount(data.listed.length)} listed`, null, data.listed.map(s => skinRow(s)), false));
     }
-    lists.append(...groups);
-    document.getElementById('bulkResult').hidden = false;
-    title.focus();
+    document.getElementById('bulkResultLists').replaceChildren(...groups);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -308,6 +347,7 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('submit', handleBulkStart);
     // Changing the link or price after the check starts over, so the summary is always what gets sent
     for (const id of ['bulkTradeLink', 'bulkPrice']) document.getElementById(id).addEventListener('input', closeBulkReview);
+    document.addEventListener('mylistingschange', onListingsChange);
     document.getElementById('bulkConfirmBtn').addEventListener('click', handleBulkConfirm);
     document.getElementById('bulkRetryBtn').addEventListener('click', handleBulkRetry);
     document.getElementById('bulkCancelBtn').addEventListener('click', closeBulkReview);

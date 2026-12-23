@@ -315,6 +315,11 @@ async function loadListings(append = false) {
     }
 }
 
+// Tells other parts of the page (the bulk-listing menu) that the seller's listings changed
+function announceListingsChange() {
+    document.dispatchEvent(new Event('mylistingschange'));
+}
+
 async function handleListingSubmit(event) {
     event.preventDefault();
 
@@ -359,6 +364,7 @@ async function handleListingSubmit(event) {
         myListingsLoaded = false;
         loadListings();
         importInventory(); // refresh the grid so the remaining counts are right
+        announceListingsChange();
     } catch (err) {
         showToast(err.message);
     } finally {
@@ -620,6 +626,7 @@ async function markSold(listing, quantity) {
         myListingsLoaded = false;
         inventoryLoaded = false;
         loadListings();
+        announceListingsChange();
         if (!document.getElementById('mylistings').hidden) {
             loadMyListings();
         }
@@ -665,6 +672,7 @@ async function sendRemoval(path) {
         myListingsLoaded = false;
         inventoryLoaded = false;
         loadListings();
+        announceListingsChange();
         if (!document.getElementById('mylistings').hidden) {
             loadMyListings();
         }
