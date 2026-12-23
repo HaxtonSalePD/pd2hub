@@ -8,7 +8,7 @@
     <title>Giveaway Admin | PD2Hub</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="site.css?v=6">
     <script src="theme.js"></script>
 </head>
 <body>
@@ -39,7 +39,7 @@
             <div class="wrap page-head">
                 <div>
                     <h1>Admin</h1>
-                    <p>Draws, prizes and a clean market.</p>
+                    <p>Visitors, draws and a clean market.</p>
                 </div>
             </div>
             <div class="wall"><span class="door door-bottom"></span></div>
@@ -48,6 +48,46 @@
         <div class="wrap page-end">
 
             <p class="admin-status" id="adminStatus" aria-live="polite"></p>
+
+            <section id="trafficPanel" class="section traffic" aria-labelledby="trafficTitle" hidden>
+                <h2 id="trafficTitle">Visitors</h2>
+                <div class="traffic-filters">
+                    <select id="trafficDays" aria-label="Period">
+                        <option value="7">Last 7 days</option>
+                        <option value="30">Last 30 days</option>
+                        <option value="90">Last 90 days</option>
+                    </select>
+                    <select id="trafficSite" aria-label="Website">
+                        <option value="">All addresses</option>
+                    </select>
+                </div>
+                <p class="winner-meta" id="trafficNote" role="status">Loading the statistics…</p>
+
+                <div id="trafficBody" hidden>
+                    <div class="stat-tiles" id="trafficTiles"></div>
+                    <div class="panel">
+                        <h3>Visits per day</h3>
+                        <div class="traffic-chart" id="trafficChart" tabindex="0" role="img" aria-label="Column chart of visits per day. Use the left and right arrow keys to read each day, or open the table below.">
+                            <div class="chart-tip" id="trafficTip" role="status" hidden></div>
+                        </div>
+                        <details class="skin-group">
+                            <summary>Show as a table</summary>
+                            <div class="skin-rows">
+                                <table class="traffic-table">
+                                    <thead><tr><th scope="col">Day</th><th scope="col">Visits</th><th scope="col">Page views</th></tr></thead>
+                                    <tbody id="trafficTable"></tbody>
+                                </table>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="rank-lists" id="trafficLists"></div>
+                    <p class="draw-help">
+                        A visit is one arrival from outside the site, and a page view is one page opened. Someone who comes
+                        back later counts as a new visit, so visits are not the number of different people.
+                        “Direct or unknown” means a typed address, a bookmark, or an app that doesn’t say where the link was.
+                    </p>
+                </div>
+            </section>
 
             <div id="adminPanel" class="admin-grid" hidden>
                 <div>
@@ -135,8 +175,9 @@
         </div>
     </footer>
 
-    <script src="main.js?v=5"></script>
-    <script src="admin.js?v=2"></script>
+    <script src="main.js?v=6"></script>
+    <script src="admin.js?v=3"></script>
+    <script src="admin-traffic.js"></script>
 
 </body>
 </html>

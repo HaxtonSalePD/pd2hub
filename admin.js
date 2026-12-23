@@ -103,9 +103,11 @@ async function loadGiveawayAdmin() {
         panel.hidden = false;
         renderAdminData(data);
         loadReports();
+        loadTraffic();
     } catch (err) {
         status.textContent = err.message;
         panel.hidden = true;
+        document.getElementById('trafficPanel').hidden = true;
     }
 }
 

@@ -605,6 +605,33 @@ async function handleGiveawaySubmit(event) {
     }
 }
 
+// --- VISITOR COUNT ---
+// Adds one to today's totals: which page was opened and, for someone arriving from outside,
+// which website they came from and whether they use a phone or a computer. Nothing is kept
+// in the browser and nothing about the visitor is stored (see the rules page). A signed-in
+// visitor's login is sent only so the server can leave out the admin's own visits.
+function countPageView() {
+    const file = window.location.pathname.split('/').pop().replace('.html', '') || 'index';
+    const page = { index: 'home', market: 'market', giveaway: 'giveaway', trade: 'trade', rules: 'rules' }[file];
+    const opened = performance.getEntriesByType('navigation')[0]?.type;
+    if (!page || opened === 'reload' || navigator.webdriver) return;
+
+    let from = '';
+    try { from = new URL(document.referrer).hostname; } catch {} // no referrer: typed, bookmarked or from an app
+    const query = new URLSearchParams({ page });
+    if (from !== window.location.hostname && opened !== 'back_forward') {
+        query.set('visit', '1');
+        query.set('from', from);
+        query.set('device', window.matchMedia('(pointer: coarse)').matches ? 'phone' : 'computer');
+    }
+    const user = getSavedUser();
+    fetch(`${BACKEND_URL}/api/traffic?${query}`, {
+        method: 'POST',
+        keepalive: true, // still counts when the visitor moves on while the server wakes up
+        headers: user ? { Authorization: `Bearer ${user.token}` } : {}
+    }).catch(() => {});
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     processSteamLogin();
     initTheme();
@@ -622,4 +649,5 @@ document.addEventListener('DOMContentLoaded', () => {
     // Wake the backend early: on the free plan it sleeps after ~15 minutes idle,
     // so this ping starts it while the visitor is still reading the page.
     fetch(`${BACKEND_URL}/`).catch(() => {});
+    countPageView();
 });

@@ -8,7 +8,7 @@
     <meta name="description" content="PD2Hub's house rules: what data the site stores, how the giveaway works, market rules, and how to get your data removed.">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="site.css?v=6">
     <script src="theme.js"></script>
 </head>
 <body>
@@ -57,7 +57,7 @@
         <section class="section" id="short">
             <h2>The short version</h2>
                 <ul>
-                    <li>PD2Hub is a <strong>free fan project</strong> run by one person. No ads, no tracking, no money.</li>
+                    <li>PD2Hub is a <strong>free fan project</strong> run by one person. No ads, no tracking cookies, no money.</li>
                     <li>We store the minimum Steam gives us: your <strong>public profile</strong> and your <strong>trade URL</strong>. Never your password, never your items.</li>
                     <li>The giveaway is <strong>free to enter</strong>, one entry per account, winners drawn at random.</li>
                     <li>On the market, <strong>skins trade for skins or TF2 metal through Steam</strong>. Anyone asking you for money or codes is a scammer — report them.</li>
@@ -68,8 +68,9 @@
         <section class="section" id="privacy">
             <h2>What we store about you</h2>
                 <p>
-                    Nothing is collected until you sign in through Steam or submit something.
-                    Visitors who only read the site are not tracked at all.
+                    Nothing about you is collected until you sign in through Steam or submit something.
+                    The site counts its visits, but only as totals that can’t be traced to anyone:
+                    see <a href="#visit-count">how visits are counted</a>.
                 </p>
                 <table class="stack">
                     <thead><tr><th scope="col">What</th><th scope="col">Why</th><th scope="col">Kept until</th></tr></thead>
@@ -109,12 +110,24 @@
                     <li><strong>Payment details.</strong> There is nothing to buy here.</li>
                 </ul>
 
+                <h3 id="visit-count">How visits are counted</h3>
+                <p>
+                    When a page opens, the server adds one to that day’s total for the page. If you came from
+                    outside the site, it also adds one for the website you came from (such as Google or Reddit)
+                    and one for “phone” or “computer”. Only these totals are stored, for about 13 months.
+                </p>
+                <p>
+                    No cookie is set for this, and no IP address, SteamID or anything else that points to you is
+                    saved with the totals. They can’t show who visited or what one person did. If you’re signed in,
+                    the server only checks whether you are the site admin, whose own visits aren’t counted.
+                </p>
+
                 <h3>In your browser</h3>
                 <p>
                     The site keeps a few things in your own browser's storage: your login token
                     (valid 7 days), your theme choice, and small conveniences like whether to
-                    show your skins when you list one. This stays on your device. There are no ads, no analytics, and no
-                    third-party trackers. Fonts come from this site
+                    show your skins when you list one. This stays on your device. There are no ads, no outside analytics services, and no
+                    trackers. Fonts come from this site
                     itself. Item pictures, avatars and the sign-in button load from Steam's servers,
                     which is standard for any site showing Steam items.
                 </p>
@@ -188,7 +201,7 @@
         </div>
     </footer>
 
-    <script src="main.js"></script>
+    <script src="main.js?v=6"></script>
 
 </body>
 </html>
