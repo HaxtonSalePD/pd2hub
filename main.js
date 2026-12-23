@@ -370,6 +370,7 @@ function markGiveawayEntered() {
     if (!btn) return;
     btn.disabled = true;
     btn.textContent = 'You’re in. Good luck!';
+    document.querySelector('.at-vault .dial')?.classList.add('open'); // the vault in the page header turns
     tradeInput.disabled = true;
 }
 
