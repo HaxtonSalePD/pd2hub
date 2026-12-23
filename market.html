@@ -136,7 +136,12 @@
             </section>
 
             <section id="sellpanel" role="tabpanel" aria-labelledby="tab-sell" hidden>
-                <p class="login-hint" id="sellLoginHint">Sign in with Steam at the top of the page to list a skin.</p>
+                <div class="login-box" hidden>
+                    <p class="login-hint">Sign in with Steam to list your skins. The forms below unlock once you’re signed in.</p>
+                    <a href="#" class="steam-login-btn">
+                        <img src="https://community.cloudflare.steamstatic.com/public/images/signinthroughsteam/sits_01.png" width="180" height="35" alt="Sign in through Steam">
+                    </a>
+                </div>
 
                 <div class="panel prose">
                     <h2>List all my skins</h2>
@@ -237,6 +242,12 @@
             </section>
 
             <section id="mylistings" role="tabpanel" aria-labelledby="tab-mine" hidden>
+                <div class="login-box" hidden>
+                    <p class="login-hint">Sign in with Steam to see your listings.</p>
+                    <a href="#" class="steam-login-btn">
+                        <img src="https://community.cloudflare.steamstatic.com/public/images/signinthroughsteam/sits_01.png" width="180" height="35" alt="Sign in through Steam">
+                    </a>
+                </div>
                 <p class="listings-status" id="myListingsStatus" aria-live="polite"></p>
                 <div class="remove-all" id="removeAllBox" hidden>
                     <button type="button" class="btn-remove" id="removeAllBtn">Remove all my listings</button>
@@ -262,8 +273,8 @@
         </div>
     </footer>
 
-    <script src="main.js"></script>
-    <script src="market.js?v=3"></script>
+    <script src="main.js?v=2"></script>
+    <script src="market.js?v=4"></script>
     <script src="market-bulk.js"></script>
 
 </body>

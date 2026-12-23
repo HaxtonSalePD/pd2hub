@@ -555,10 +555,34 @@ const TABS = ['browse', 'sell', 'mine'];
 const tabSection = tab => document.getElementById(document.getElementById(`tab-${tab}`).getAttribute('aria-controls'));
 let myListingsLoaded = false;
 
-// The market opens on Browse; only an address like market.html#sell opens another tab
+// The market opens on Browse. Exceptions: an address like market.html#sell, and coming
+// back from a sign-in that was started on another tab.
+const LOGIN_TAB_KEY = 'pd2_login_tab';
 function initialTab() {
+    let fromLogin = null;
+    try {
+        fromLogin = sessionStorage.getItem(LOGIN_TAB_KEY);
+        sessionStorage.removeItem(LOGIN_TAB_KEY); // counts once, also when the sign-in was cancelled
+    } catch {}
     const fromHash = window.location.hash.replace('#', '');
-    return TABS.includes(fromHash) ? fromHash : 'browse';
+    if (TABS.includes(fromHash)) return fromHash;
+    return TABS.includes(fromLogin) && getSavedUser() ? fromLogin : 'browse';
+}
+
+// Signed out: show the sign-in buttons and lock both listing forms, trade URL included
+function lockFormsUntilLogin() {
+    if (getSavedUser()) return;
+    document.querySelectorAll('.login-box').forEach(box => { box.hidden = false; });
+    for (const id of ['bulkForm', 'listingForm']) {
+        for (const control of document.getElementById(id).elements) control.disabled = true;
+    }
+    for (const id of ['bulkTradeLink', 'sellerTradeLink']) {
+        document.getElementById(id).placeholder = 'Sign in with Steam first';
+    }
+    document.querySelectorAll('.steam-login-btn').forEach(button => button.addEventListener('click', () => {
+        const tab = document.querySelector('.market-tab.active')?.dataset.tab;
+        try { sessionStorage.setItem(LOGIN_TAB_KEY, tab); } catch {}
+    }));
 }
 
 function switchTab(tab) {
@@ -583,7 +607,7 @@ async function loadMyListings() {
     const status = document.getElementById('myListingsStatus');
     const currentUser = getSavedUser();
     if (!currentUser) {
-        status.textContent = 'Sign in with Steam to see your listings.';
+        status.textContent = ''; // the sign-in box above says what to do
         document.getElementById('removeAllBox').hidden = true;
         grid.replaceChildren();
         return;
@@ -683,11 +707,7 @@ async function sendRemoval(path) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    const loginHint = document.getElementById('sellLoginHint');
-    if (loginHint && getSavedUser()) {
-        loginHint.style.display = 'none';
-    }
-
+    lockFormsUntilLogin();
     document.getElementById('listingForm').addEventListener('submit', handleListingSubmit);
     document.querySelectorAll('.market-tab').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));

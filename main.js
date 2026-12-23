@@ -126,12 +126,12 @@ function getSavedUser() {
     return null;
 }
 
-// Sends the "Sign in through Steam" button straight to Steam. Steam returns the
+// Sends every "Sign in through Steam" button straight to Steam. Steam returns the
 // visitor to this site's login.html, so Steam's sign-in page names this website
 // (not the backend). login.html then returns them to the current page.
 function initSteamLoginLink() {
-    const steamAuthBtn = document.getElementById('steamAuthBtn');
-    if (!steamAuthBtn) return;
+    const buttons = document.querySelectorAll('.steam-login-btn');
+    if (buttons.length === 0) return;
     const page = window.location.pathname.split('/').pop().replace('.html', '') || 'index';
     const siteBase = window.location.origin + window.location.pathname.replace(/[^/]*$/, '');
     const returnTo = `${siteBase}login.html?page=${encodeURIComponent(page)}&state=${getLoginState()}`;
@@ -143,7 +143,7 @@ function initSteamLoginLink() {
         'openid.identity': 'http://specs.openid.net/auth/2.0/identifier_select',
         'openid.claimed_id': 'http://specs.openid.net/auth/2.0/identifier_select'
     });
-    steamAuthBtn.href = `https://steamcommunity.com/openid/login?${query}`;
+    for (const button of buttons) button.href = `https://steamcommunity.com/openid/login?${query}`;
 }
 
 function renderSteamUserBadge() {

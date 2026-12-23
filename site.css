@@ -278,10 +278,13 @@ input:not([type="checkbox"]), select {
 input:focus, select:focus { outline: 3px solid var(--link); outline-offset: 0; border-color: transparent; }
 input::placeholder { color: var(--muted); opacity: 1; }
 input:disabled, input[readonly] { color: var(--muted); }
+input:disabled { cursor: not-allowed; border-style: dashed; }
 input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color: var(--link); cursor: pointer; }
 .form-help { color: var(--muted); font-size: 0.95rem; margin-top: 0.4rem; }
 .form-row + .form-help { margin: -0.7rem 0 1.3rem; }
-.login-hint { font-weight: 700; margin-bottom: 1.25rem; }
+.login-box { margin-bottom: 1.75rem; }
+.login-box .steam-login-btn { display: inline-block; }
+.login-hint { font-weight: 700; margin-bottom: 0.8rem; }
 .form-group label.toggle-row, .toggle-row { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; cursor: pointer; margin: 0; }
 
 /* --- MARKET --- */
@@ -484,6 +487,7 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 @media (max-width: 640px) {
     .wrap { width: calc(100% - 2rem); }
     .user-badge span, .room .door, .room-head .drawing { display: none; }
+    .room-head:is(.at-vault, .at-market, .at-trade) .door { right: 1.25rem; }
     .room-vault { column-gap: 1.25rem; }
     .room-vault .drawing { width: 92px; }
     .room { padding: 1.35rem 1.25rem; }
