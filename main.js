@@ -271,12 +271,64 @@ function loadMe() {
 
 // Steam never exposes the trade token through any API, so it must be pasted once.
 // After that, the server remembers it and we fill it in automatically.
+const TRADE_LINK_FIELDS = ['tradelink', 'sellerTradeLink', 'bulkTradeLink'];
+const tradeLinkInputs = () => TRADE_LINK_FIELDS.map(id => document.getElementById(id)).filter(Boolean);
+let savedTradeLink = null;
+
 async function prefillTradeLink() {
-    const input = document.getElementById('tradelink') || document.getElementById('sellerTradeLink');
-    if (!input || input.value) return;
+    if (tradeLinkInputs().length === 0) return;
     const me = await loadMe();
-    if (me?.tradeLink && !input.value) {
-        input.value = me.tradeLink;
+    if (!me?.tradeLink) return;
+    savedTradeLink ??= me.tradeLink;
+    for (const input of tradeLinkInputs()) {
+        if (!input.value) input.value = savedTradeLink;
+    }
+}
+
+// Why a trade URL can't be used, or null if it looks right. The server checks it again.
+function tradeLinkProblem(link, steamId) {
+    const match = /^https:\/\/steamcommunity\.com\/tradeoffer\/new\/\?partner=(\d+)&token=[\w-]+$/.exec(link);
+    if (!match) return 'That is not a Steam trade URL. Copy the whole link from your Steam trade settings.';
+    if (BigInt(match[1]) + 76561197960265728n !== BigInt(steamId)) return 'That trade URL belongs to a different Steam account.';
+    return null;
+}
+
+// Saves the trade URL to the visitor's account as soon as a complete one is in the field.
+// Steam's tokens are 8 characters long, so a half-typed link is never saved.
+async function autoSaveTradeLink(input, note) {
+    const link = input.value.trim();
+    const user = getSavedUser();
+    note.textContent = '';
+    if (!user || link === savedTradeLink || !/&token=[\w-]{8}$/.test(link)) return;
+    const problem = tradeLinkProblem(link, user.steamId);
+    if (problem) {
+        note.textContent = problem;
+        return;
+    }
+    const previous = savedTradeLink;
+    savedTradeLink = link;
+    // Every form on the page holds the same link, so none can send an older one
+    for (const other of tradeLinkInputs()) {
+        if (other === input || other.value.trim() === link) continue;
+        other.value = link;
+        other.dispatchEvent(new Event('input'));
+    }
+    try {
+        await apiRequest('/api/me/trade-link', { method: 'POST', body: JSON.stringify({ tradeLink: link }) });
+        if (input.value.trim() === link) note.textContent = 'Trade URL saved. You won’t have to enter it again.';
+    } catch {
+        if (savedTradeLink === link) savedTradeLink = previous; // typing it again tries again
+        if (input.value.trim() === link) note.textContent = 'Could not save the trade URL yet. It will be saved when you submit the form.';
+    }
+}
+
+function initTradeLinkSaving() {
+    for (const input of tradeLinkInputs()) {
+        const note = document.createElement('p');
+        note.className = 'form-help';
+        note.setAttribute('role', 'status');
+        input.after(note);
+        input.addEventListener('input', () => autoSaveTradeLink(input, note));
     }
 }
 
@@ -516,6 +568,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const giveawayForm = document.getElementById('giveawayForm');
     if (giveawayForm) giveawayForm.addEventListener('submit', handleGiveawaySubmit);
     loadGiveawayInfo();
+    initTradeLinkSaving();
     prefillTradeLink();
     renderAdminNavLink();
     renderGiveawayEntryState();

@@ -1,5 +1,5 @@
 // --- "LIST ALL MY SKINS" (market page, "List a skin" tab) ---
-// Uses apiRequest, getSavedUser and showToast from main.js, and el, formatPrice,
+// Uses apiRequest, getSavedUser, tradeLinkProblem and showToast from main.js, and el, formatPrice,
 // steamName and selectInvItem from market.js.
 //
 // Steam only answers a few price lookups per minute, so the server looks them up slowly
@@ -190,14 +190,6 @@ function scheduleBulkPoll(run) {
         // A failed check is not worth a message: the next one follows shortly
         refreshBulkPlan(run).catch(() => { if (run === bulkRun && !bulkBusy) scheduleBulkPoll(run); });
     }, BULK_POLL_MS);
-}
-
-// Catches a wrong trade URL before the price check starts. The server checks it again.
-function tradeLinkProblem(link, steamId) {
-    const match = /^https:\/\/steamcommunity\.com\/tradeoffer\/new\/\?partner=(\d+)&token=[\w-]+$/.exec(link);
-    if (!match) return 'That is not a Steam trade URL. Copy the whole link from your Steam trade settings.';
-    if (BigInt(match[1]) + 76561197960265728n !== BigInt(steamId)) return 'That trade URL belongs to a different Steam account.';
-    return null;
 }
 
 async function handleBulkStart(event) {
