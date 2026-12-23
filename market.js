@@ -245,18 +245,39 @@ const LISTINGS_PAGE_SIZE = 100; // matches the server
 let currentPage = 0;
 let shownCount = 0;
 
+// Browse filters: request parameter -> the control that sets it
+const FILTER_CONTROLS = {
+    search: 'searchInput',
+    rarity: 'rarityFilter',
+    condition: 'conditionFilter',
+    minPrice: 'minPrice',
+    maxPrice: 'maxPrice',
+    maxAgeDays: 'ageFilter',
+    minDiscount: 'discountFilter'
+};
+
+function clearFilters() {
+    for (const id of Object.values(FILTER_CONTROLS)) document.getElementById(id).value = '';
+    clearTimeout(searchTimer);
+    loadListings();
+    document.getElementById('searchInput').focus();
+}
+
 async function loadListings(append = false) {
     const grid = document.getElementById('listingsGrid');
     const status = document.getElementById('listingsStatus');
     const loadMoreBtn = document.getElementById('loadMoreBtn');
     const page = append ? currentPage + 1 : 0;
     const params = new URLSearchParams({
-        search: document.getElementById('searchInput').value.trim(),
         sort: document.getElementById('sortSelect').value,
-        rarity: document.getElementById('rarityFilter').value,
-        condition: document.getElementById('conditionFilter').value,
         page: String(page)
     });
+    for (const [name, id] of Object.entries(FILTER_CONTROLS)) {
+        const value = document.getElementById(id).value.trim();
+        if (value) params.set(name, value);
+    }
+    const filtered = Object.keys(FILTER_CONTROLS).some(name => params.has(name));
+    document.getElementById('clearFiltersBtn').hidden = !filtered;
 
     // Ignore older responses if the user keeps typing
     const requestId = ++latestRequestId;
@@ -281,11 +302,11 @@ async function loadListings(append = false) {
         shownCount = append ? shownCount + listings.length : listings.length;
         const more = listings.length === LISTINGS_PAGE_SIZE;
         loadMoreBtn.hidden = !more;
-        const filtered = ['search', 'rarity', 'condition'].some(key => params.get(key));
         document.getElementById('listingsEmpty').hidden = shownCount > 0 || filtered;
         status.textContent = shownCount === 0
             ? (filtered ? 'No listings match. Try fewer filters.' : '')
             : `${shownCount}${more ? '+' : ''} listing${shownCount === 1 ? '' : 's'}`;
+        if (params.has('minDiscount')) status.textContent += (shownCount === 0 ? '' : '.') + ' Skins without a known Steam price are left out.';
     } catch (err) {
         if (requestId !== latestRequestId) return;
         if (append) showToast(err.message); else status.textContent = err.message;
@@ -559,6 +580,7 @@ async function loadMyListings() {
     const currentUser = getSavedUser();
     if (!currentUser) {
         status.textContent = 'Sign in with Steam to see your listings.';
+        document.getElementById('removeAllBox').hidden = true;
         grid.replaceChildren();
         return;
     }
@@ -567,6 +589,10 @@ async function loadMyListings() {
         const listings = await apiRequest('/api/listings/mine');
         grid.replaceChildren(...listings.map(l => createListingCard(l, currentUser)));
         myListingsLoaded = true;
+        myListings = listings;
+        const removeAllBox = document.getElementById('removeAllBox');
+        removeAllBox.hidden = listings.length === 0;
+        removeAllBox.querySelector('.inline-panel')?.remove(); // its numbers may be out of date
         status.textContent = listings.length === 0
             ? 'You have nothing listed right now.'
             : `${listings.length} active listing${listings.length === 1 ? '' : 's'}`;
@@ -602,9 +628,39 @@ async function markSold(listing, quantity) {
     }
 }
 
-async function removeListing(listingId) {
+let myListings = [];
+
+// Says exactly how much goes before anything is removed
+function openRemoveAllPanel() {
+    toggleInlinePanel(document.getElementById('removeAllBox'), (panel, close) => {
+        const n = myListings.length;
+        const copies = myListings.reduce((sum, l) => sum + (l.quantity || 1), 0);
+        const label = el('p', null, `Remove ${n === 1 ? 'your listing' : `all ${n} of your listings`} `
+            + `(${copies.toLocaleString('en-US')} ${copies === 1 ? 'copy' : 'copies'})? The prices and notes you set are lost. Your skins stay in your Steam inventory.`);
+        const confirmBtn = el('button', 'btn-remove', n === 1 ? 'Yes, remove it' : `Yes, remove all ${n}`);
+        confirmBtn.type = 'button';
+        confirmBtn.addEventListener('click', () => {
+            confirmBtn.disabled = true;
+            close();
+            sendRemoval('/api/listings/mine');
+        });
+        const cancelBtn = el('button', 'btn-small-inline', 'Cancel');
+        cancelBtn.type = 'button';
+        cancelBtn.addEventListener('click', () => {
+            close();
+            document.getElementById('removeAllBtn').focus();
+        });
+        panel.append(label, confirmBtn, cancelBtn);
+    });
+}
+
+function removeListing(listingId) {
+    return sendRemoval(`/api/listings/${encodeURIComponent(listingId)}`);
+}
+
+async function sendRemoval(path) {
     try {
-        const data = await apiRequest(`/api/listings/${encodeURIComponent(listingId)}`, { method: 'DELETE' });
+        const data = await apiRequest(path, { method: 'DELETE' });
         showToast(data.message || 'Listing removed.');
         myListingsLoaded = false;
         inventoryLoaded = false;
@@ -658,14 +714,19 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         document.getElementById('searchInput').focus();
     });
-    document.getElementById('sortSelect').addEventListener('change', () => loadListings());
-    document.getElementById('rarityFilter').addEventListener('change', () => loadListings());
-    document.getElementById('conditionFilter').addEventListener('change', () => loadListings());
+    for (const id of ['sortSelect', 'rarityFilter', 'conditionFilter', 'ageFilter', 'discountFilter']) {
+        document.getElementById(id).addEventListener('change', () => loadListings());
+    }
+    document.getElementById('clearFiltersBtn').addEventListener('click', clearFilters);
+    document.getElementById('removeAllBtn').addEventListener('click', openRemoveAllPanel);
     document.getElementById('loadMoreBtn').addEventListener('click', () => loadListings(true));
-    document.getElementById('searchInput').addEventListener('input', () => {
-        clearTimeout(searchTimer);
-        searchTimer = setTimeout(() => loadListings(), 300);
-    });
+    // Typed filters wait for a short pause in the typing
+    for (const id of ['searchInput', 'minPrice', 'maxPrice']) {
+        document.getElementById(id).addEventListener('input', () => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => loadListings(), 300);
+        });
+    }
 
     switchTab(initialTab());
     loadListings();

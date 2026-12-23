@@ -278,6 +278,10 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .market-tab:focus-visible { outline-offset: -3px; }
 
 .toolbar { display: grid; grid-template-columns: 1fr repeat(3, minmax(9.5rem, auto)); gap: 0.75rem; margin-bottom: 1rem; }
+.price-range { display: flex; align-items: center; gap: 0.5rem; }
+.price-range input { min-width: 0; }
+.remove-all { max-width: 30rem; margin-bottom: 1.25rem; }
+.remove-all .inline-panel { margin-top: 0.8rem; }
 .listings-status { color: var(--muted); margin-bottom: 1rem; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 1.25rem; }
 .load-more { text-align: center; margin-top: 2rem; }
@@ -316,7 +320,7 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .btn-report { background: none; border: 0; color: var(--muted); font-size: 0.92rem; text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; padding: 0.4rem; }
 .btn-report:hover { color: var(--danger); }
 .inline-panel { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.6rem; border-top: 1px solid var(--line); }
-.inline-panel label { flex: 1 1 100%; font-size: 0.95rem; }
+.inline-panel label, .inline-panel p { flex: 1 1 100%; font-size: 0.95rem; }
 .inline-panel input { margin-top: 0.3rem; }
 .btn-small-inline { flex: 1; }
 
@@ -469,7 +473,7 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .places li { grid-template-columns: minmax(0, 1fr); }
     .places .btn { justify-self: start; }
     .toolbar { grid-template-columns: 1fr 1fr; }
-    .toolbar #sortSelect { grid-column: 1 / -1; }
+    .toolbar #sortSelect, .toolbar .price-range, .toolbar #clearFiltersBtn { grid-column: 1 / -1; }
     .market-tab { padding-inline: 0.8rem; font-size: 1.05rem; }
     /* Tables become one block per row, with the column name in front of each value */
     .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

@@ -96,6 +96,26 @@
                         <option value="price_asc">Value: low to high</option>
                         <option value="price_desc">Value: high to low</option>
                     </select>
+                    <div class="price-range" role="group" aria-label="Filter by price">
+                        <input type="number" id="minPrice" placeholder="Min $" aria-label="Lowest price in dollars" min="0.01" max="5000" step="0.01">
+                        <span aria-hidden="true">–</span>
+                        <input type="number" id="maxPrice" placeholder="Max $" aria-label="Highest price in dollars" min="0.01" max="5000" step="0.01">
+                    </div>
+                    <select id="ageFilter" aria-label="Filter by listing age">
+                        <option value="">Any age</option>
+                        <option value="1">Last 24 hours</option>
+                        <option value="3">Last 3 days</option>
+                        <option value="7">Last 7 days</option>
+                        <option value="14">Last 14 days</option>
+                    </select>
+                    <select id="discountFilter" aria-label="Filter by discount from the Steam price">
+                        <option value="">Any discount</option>
+                        <option value="10">10% off or more</option>
+                        <option value="25">25% off or more</option>
+                        <option value="50">50% off or more</option>
+                        <option value="75">75% off or more</option>
+                    </select>
+                    <button type="button" class="btn-import" id="clearFiltersBtn" hidden>Clear filters</button>
                 </div>
 
                 <p class="listings-status" id="listingsStatus" aria-live="polite"></p>
@@ -213,6 +233,9 @@
 
             <section id="mylistings" role="tabpanel" aria-labelledby="tab-mine" hidden>
                 <p class="listings-status" id="myListingsStatus" aria-live="polite"></p>
+                <div class="remove-all" id="removeAllBox" hidden>
+                    <button type="button" class="btn-remove" id="removeAllBtn">Remove all my listings</button>
+                </div>
                 <div class="grid" id="myListingsGrid"></div>
             </section>
 
