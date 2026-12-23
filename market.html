@@ -111,10 +111,54 @@
             </section>
 
             <section id="sell" role="tabpanel" aria-labelledby="tab-sell" hidden>
-                <div class="panel prose">
-                    <p class="login-hint" id="sellLoginHint">Sign in with Steam at the top of the page to list a skin.</p>
+                <p class="login-hint" id="sellLoginHint">Sign in with Steam at the top of the page to list a skin.</p>
 
-                    <form id="listingForm">
+                <div class="panel prose">
+                    <h2>List all my skins</h2>
+                    <p class="form-help">
+                        Puts every copy you haven’t listed yet on the market at one price.
+                        Skins worth more than $0.03 on Steam are left out, so you can price those yourself.
+                        You see the full list before anything goes up.
+                    </p>
+
+                    <form id="bulkForm" class="field">
+                        <div class="form-group">
+                            <label for="bulkTradeLink">Your Steam trade URL</label>
+                            <input type="url" id="bulkTradeLink" placeholder="https://steamcommunity.com/tradeoffer/new/..." required autocomplete="off" aria-describedby="bulkTradeLinkHelp">
+                            <p class="form-help" id="bulkTradeLinkHelp">
+                                Copy it fresh from <a href="https://steamcommunity.com/my/tradeoffers/privacy" target="_blank" rel="noopener noreferrer">your Steam trade settings</a>.
+                                It also replaces the trade URL on the listings you already have.
+                            </p>
+                        </div>
+                        <div class="form-group">
+                            <label for="bulkPrice">Price for each copy (USD)</label>
+                            <input type="number" id="bulkPrice" value="0.01" min="0.01" max="5000" step="0.01" required>
+                        </div>
+                        <button type="submit" class="btn-submit" id="bulkStartBtn">List all my skins</button>
+                    </form>
+
+                    <p class="form-help" id="bulkStatus" role="status"></p>
+
+                    <div id="bulkReview" class="field" hidden>
+                        <h3 id="bulkSummary" tabindex="-1"></h3>
+                        <p id="bulkLinkNote"></p>
+                        <div id="bulkLists"></div>
+                        <div class="bulk-actions field">
+                            <button type="button" class="btn-small-inline primary" id="bulkConfirmBtn"></button>
+                            <button type="button" class="btn-small-inline" id="bulkRetryBtn" hidden>Check prices again</button>
+                            <button type="button" class="btn-small-inline" id="bulkCancelBtn">Cancel</button>
+                        </div>
+                    </div>
+
+                    <div id="bulkResult" class="field" hidden>
+                        <h3 id="bulkResultTitle" tabindex="-1"></h3>
+                        <div id="bulkResultLists"></div>
+                    </div>
+                </div>
+
+                <div class="panel prose panel-next">
+                    <h2>List one skin</h2>
+                    <form id="listingForm" class="field">
                         <div class="form-group">
                             <label class="toggle-row">
                                 <input type="checkbox" id="showSkinsToggle">
@@ -192,6 +236,7 @@
 
     <script src="main.js"></script>
     <script src="market.js"></script>
+    <script src="market-bulk.js"></script>
 
 </body>
 </html>

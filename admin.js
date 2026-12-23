@@ -213,12 +213,17 @@ function renderPrizePool() {
     }));
 }
 
+// Versions of one skin (condition, Stat Boost) share a name; the full Steam name tells them apart
+function isSameSkin(a, b) {
+    return (a.marketName || a.name) === (b.marketName || b.name);
+}
+
 function renderPrizeGrid(items) {
     const grid = document.getElementById('prizeGrid');
     grid.replaceChildren(...items.map(item => {
         // item.available already excludes market listings and the RUNNING giveaway;
         // also subtract what's sitting in the pool being built right now
-        const pooled = prizePool.find(entry => entry.item.name === item.name)?.quantity || 0;
+        const pooled = prizePool.find(entry => isSameSkin(entry.item, item))?.quantity || 0;
         const avail = (item.available ?? item.count) - pooled;
         if (avail <= 0) return null;
         const tile = el('div', 'inv-tile');
@@ -240,7 +245,7 @@ function renderPrizeGrid(items) {
         tile.setAttribute('role', 'button');
         tile.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tile.click(); } });
         tile.addEventListener('click', () => {
-            if (prizePool.some(entry => entry.item.name === item.name)) {
+            if (prizePool.some(entry => isSameSkin(entry.item, item))) {
                 showToast('That item is already in the prize pool.');
                 return;
             }
@@ -310,7 +315,7 @@ async function startNewGiveaway() {
             method: 'POST',
             body: JSON.stringify({
                 ...(usingPool
-                    ? { prizes: prizePool.map(entry => ({ itemName: entry.item.name, quantity: entry.quantity })), prizeName }
+                    ? { prizes: prizePool.map(entry => ({ itemName: entry.item.name, marketName: entry.item.marketName, quantity: entry.quantity })), prizeName }
                     : { prizeName }),
                 durationDays: document.getElementById('giveawayDays').value.trim() || undefined
             })

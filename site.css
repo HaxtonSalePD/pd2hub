@@ -320,6 +320,19 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .inline-panel input { margin-top: 0.3rem; }
 .btn-small-inline { flex: 1; }
 
+/* --- LIST ALL MY SKINS --- */
+.panel-next { margin-top: 1.5rem; }
+.bulk-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.bulk-actions .primary { flex: 1 1 100%; }
+.skin-group { margin-top: 1.1rem; border-top: 1px solid var(--line); padding-top: 0.9rem; }
+.skin-group summary { cursor: pointer; font-weight: 700; }
+.skin-group .form-help { margin-top: 0.2rem; }
+.skin-rows { max-height: 24rem; overflow-y: auto; padding: 0 4px; }
+.skin-rows .prize-row { flex-wrap: wrap; }
+.skin-rows .prize-row img { width: 72px; height: 45px; }
+.skin-text { flex: 1 1 9rem; min-width: 0; }
+.prose .skin-rows .btn-small-inline { flex: 0 0 auto; }
+
 /* --- INVENTORY PICKER --- */
 .inv-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; max-height: 440px; overflow-y: auto; margin-top: 1rem; padding: 4px; }
 #invFilter { margin-top: 0.9rem; }

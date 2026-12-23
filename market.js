@@ -316,6 +316,7 @@ async function handleListingSubmit(event) {
             method: 'POST',
             body: JSON.stringify({
                 itemName: selectedInvItem.name,
+                marketName: selectedInvItem.marketName,
                 quantity: Math.max(1, parseInt(document.getElementById('itemQty').value, 10) || 1),
                 price: document.getElementById('itemPrice').value,
                 note: document.getElementById('itemNote').value,
@@ -357,6 +358,11 @@ async function reportListing(listingId, reason) {
 }
 
 // --- STEAM INVENTORY GRID ---
+// Versions of one skin (condition, Stat Boost) share a name; the full Steam name tells them apart
+function steamName(item) {
+    return item.marketName || item.name + (item.condition ? `, ${item.condition}` : '') + (item.statBoost ? ', Stat Boost' : '');
+}
+
 let selectedInvItem = null;
 
 let invItems = [];
@@ -375,8 +381,9 @@ function drawInventoryTiles(items) {
     grid.replaceChildren(...items.map(item => {
         const tile = el('div', 'inv-tile');
         tile.setAttribute('role', 'option');
-        tile.setAttribute('aria-selected', String(selectedInvItem?.name === item.name));
-        if (selectedInvItem?.name === item.name) tile.classList.add('selected');
+        const isSelected = !!selectedInvItem && steamName(selectedInvItem) === steamName(item);
+        tile.setAttribute('aria-selected', String(isSelected));
+        if (isSelected) tile.classList.add('selected');
         tile.tabIndex = 0;
 
         if (item.image) {
@@ -414,8 +421,9 @@ function selectInvItem(item, tile) {
         t.classList.remove('selected');
         t.setAttribute('aria-selected', 'false');
     });
-    tile.classList.add('selected');
-    tile.setAttribute('aria-selected', 'true');
+    // Skins picked from the "List all my skins" results have no tile
+    tile?.classList.add('selected');
+    tile?.setAttribute('aria-selected', 'true');
 
     const panel = document.getElementById('selectedItemPanel');
     panel.replaceChildren();
@@ -428,14 +436,13 @@ function selectInvItem(item, tile) {
     const info = el('div');
     const name = el('div', 'inv-name', item.name);
     info.append(name);
-    const metaParts = [item.condition, item.rarity].filter(Boolean);
+    const metaParts = [item.condition, item.rarity, item.statBoost ? 'Stat Boost' : null].filter(Boolean);
     if (metaParts.length) info.append(el('div', 'inv-meta', metaParts.join(' · ')));
 
     // Steam's price for this exact item, as a guide for the asking value
     const priceLine = el('div', 'inv-meta', 'Steam price: checking…');
     info.append(priceLine);
-    const fullName = item.name + (item.condition ? `, ${item.condition}` : '') + (item.statBoost ? ', Stat Boost' : '');
-    apiRequest(`/api/steam-price?name=${encodeURIComponent(fullName)}`)
+    apiRequest(`/api/steam-price?name=${encodeURIComponent(steamName(item))}`)
         .then(d => {
             priceLine.textContent = d.cents > 0
                 ? `Steam price: ${formatPrice(d.cents)}. Ask a little less to trade fast.`
