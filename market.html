@@ -14,7 +14,7 @@
     <meta property="og:url" content="https://haxtonsalepd.github.io/pd2hub/market.html">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="site.css?v=13">
+    <link rel="stylesheet" href="site.css?v=14">
     <script src="theme.js"></script>
 </head>
 <body>
@@ -92,30 +92,26 @@
             </div>
 
             <section id="listings" role="tabpanel" aria-labelledby="tab-browse">
-                <div class="toolbar">
+                <div class="shop-bar">
                     <input type="search" id="searchInput" placeholder="Search skins" aria-label="Search skins" maxlength="60">
-                    <select id="rarityFilter" aria-label="Filter by rarity">
-                        <option value="">Any rarity</option>
-                        <option value="Common">Common</option>
-                        <option value="Uncommon">Uncommon</option>
-                        <option value="Rare">Rare</option>
-                        <option value="Epic">Epic</option>
-                        <option value="Legendary">Legendary</option>
-                    </select>
-                    <select id="conditionFilter" aria-label="Filter by condition">
-                        <option value="">Any condition</option>
-                        <option value="Mint-Condition">Mint-Condition</option>
-                        <option value="Fine">Fine</option>
-                        <option value="Well-Used">Well-Used</option>
-                        <option value="Broken-In">Broken-In</option>
-                        <option value="Battle-Worn">Battle-Worn</option>
-                    </select>
                     <select id="sortSelect" aria-label="Sort listings">
                         <option value="newest">Newest first</option>
                         <option value="discount">Biggest discount</option>
                         <option value="price_asc">Value: low to high</option>
                         <option value="price_desc">Value: high to low</option>
                     </select>
+                    <button type="button" class="btn-import" id="filtersBtn" aria-expanded="false" aria-controls="filterPanel">Filters</button>
+                </div>
+                <div class="chips" role="group" aria-label="Filter by rarity">
+                    <button type="button" class="chip" data-rarity="" aria-pressed="true">All</button>
+                    <button type="button" class="chip chip-common" data-rarity="Common" aria-pressed="false">Common</button>
+                    <button type="button" class="chip chip-uncommon" data-rarity="Uncommon" aria-pressed="false">Uncommon</button>
+                    <button type="button" class="chip chip-rare" data-rarity="Rare" aria-pressed="false">Rare</button>
+                    <button type="button" class="chip chip-epic" data-rarity="Epic" aria-pressed="false">Epic</button>
+                    <button type="button" class="chip chip-legendary" data-rarity="Legendary" aria-pressed="false">Legendary</button>
+                    <input type="hidden" id="rarityFilter" value="">
+                </div>
+                <div class="toolbar" id="filterPanel" hidden>
                     <div class="price-range" role="group" aria-label="Filter by price">
                         <input type="number" id="minPrice" placeholder="Min $" aria-label="Lowest price in dollars" min="0.01" max="5000" step="0.01">
                         <span aria-hidden="true">–</span>
@@ -125,6 +121,14 @@
                         <option value="">Any payment</option>
                         <option value="skins">Paid in skins</option>
                         <option value="metal">Paid in TF2 metal</option>
+                    </select>
+                    <select id="conditionFilter" aria-label="Filter by condition">
+                        <option value="">Any condition</option>
+                        <option value="Mint-Condition">Mint-Condition</option>
+                        <option value="Fine">Fine</option>
+                        <option value="Well-Used">Well-Used</option>
+                        <option value="Broken-In">Broken-In</option>
+                        <option value="Battle-Worn">Battle-Worn</option>
                     </select>
                     <select id="ageFilter" aria-label="Filter by listing age">
                         <option value="">Any age</option>
@@ -140,10 +144,12 @@
                         <option value="50">50% off or more</option>
                         <option value="75">75% off or more</option>
                     </select>
-                    <button type="button" class="btn-import" id="clearFiltersBtn" hidden>Clear filters</button>
                 </div>
 
-                <p class="listings-status" id="listingsStatus" aria-live="polite"></p>
+                <div class="shop-count">
+                    <p class="listings-status" id="listingsStatus" aria-live="polite"></p>
+                    <button type="button" class="link-button" id="clearFiltersBtn" hidden>Clear filters</button>
+                </div>
                 <div class="empty" id="listingsEmpty" hidden>
                     <h2>The table’s empty</h2>
                     <p>Nobody has a skin up right now. List one of yours and it will be the first thing visitors see.</p>
@@ -289,11 +295,23 @@
                         <svg class="drawing" viewBox="0 0 230 92" aria-hidden="true"><path d="M2 60H172V2H198V86H2Z"/><path d="M2 66H178V2"/><path d="M58 60V86M115 60V86M172 60L198 86"/><path d="M2 2H136V18H2ZM47 2V18M91 2V18"/></svg>
                     </div>
                 </div>
-                <p class="listings-status" id="myListingsStatus" aria-live="polite"></p>
-                <div class="remove-all" id="removeAllBox" hidden>
-                    <button type="button" class="btn-remove" id="removeAllBtn">Remove all my listings</button>
+                <div id="mineTop" hidden>
+                    <div class="stat-tiles" id="mineTiles"></div>
+                    <div class="mine-tools">
+                        <input type="search" id="mineFilter" placeholder="Find one of your listings" aria-label="Find one of your listings" maxlength="60">
+                        <button type="button" class="btn" id="listMoreBtn">List more skins</button>
+                        <div class="remove-all" id="removeAllBox" hidden>
+                            <button type="button" class="btn-remove" id="removeAllBtn">Remove all my listings</button>
+                        </div>
+                    </div>
                 </div>
-                <div class="grid" id="myListingsGrid"></div>
+                <p class="listings-status" id="myListingsStatus" aria-live="polite"></p>
+                <div class="empty" id="mineEmpty" hidden>
+                    <h2>Your shelf is empty</h2>
+                    <p>Put a skin up and it shows here, with its price and how long it stays on the market.</p>
+                    <button type="button" class="btn" id="mineEmptyBtn">List your skins</button>
+                </div>
+                <div class="my-grid" id="myListingsGrid"></div>
             </section>
 
         </div>
@@ -315,7 +333,7 @@
     </footer>
 
     <script src="main.js?v=7"></script>
-    <script src="market.js?v=9"></script>
+    <script src="market.js?v=10"></script>
     <script src="market-sell.js?v=3"></script>
 
 </body>

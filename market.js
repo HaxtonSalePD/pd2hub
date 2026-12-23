@@ -163,59 +163,106 @@ function openReportPanel(actions, listingId) {
     });
 }
 
-function createListingCard(listing, currentUser) {
-    const rarityClass = RARITY_CLASSES[listing.rarity] || 'common';
-    const card = el('div', `listing-card rarity-${rarityClass}`);
+// --- LISTING CARDS ---
+const DAY_MS = 24 * 60 * 60 * 1000;
+const LISTING_DAYS = 30; // listings expire after this many days (see the rules page)
 
-    // Steam's official color for this exact item wins over the generic rarity palette
-    if (typeof listing.rarityColor === 'string' && /^#[0-9a-f]{6}$/i.test(listing.rarityColor)) {
-        card.style.setProperty('--rarity-color', listing.rarityColor);
-    }
+// "KSP | Machine Goat" -> the weapon and the name of the skin; some items have no weapon
+function splitName(itemName) {
+    const at = itemName.indexOf(' | ');
+    return at < 0 ? { weapon: '', skin: itemName } : { weapon: itemName.slice(0, at), skin: itemName.slice(at + 3) };
+}
 
-    // The item's Steam icon, captured during the inventory check at listing time
+// The heading holds the full name for screen readers, set in two sizes
+function skinHeading(listing) {
+    const { weapon, skin } = splitName(listing.itemName);
+    const heading = el('h3', 'skin-title');
+    if (weapon) heading.append(el('span', 'skin-weapon', weapon), el('span', 'sr-only', ' | '));
+    heading.append(el('span', 'skin-name', skin));
+    return heading;
+}
+
+// The skin under a light in its rarity colour
+function skinPicture(listing, className) {
+    const box = el('div', className);
     if (typeof listing.imageUrl === 'string'
         && listing.imageUrl.startsWith('https://community.cloudflare.steamstatic.com/economy/image/')) {
         const img = el('img', 'listing-img');
         img.src = listing.imageUrl;
         img.alt = '';
         img.loading = 'lazy';
-        card.append(img);
+        box.append(img);
     }
+    return box;
+}
 
-    const tags = el('div', 'listing-tags');
-    if (listing.rarity) {
-        tags.append(el('span', 'rarity-tag', listing.rarity));
+function newCard(className, listing) {
+    const card = el('div', `${className} rarity-${RARITY_CLASSES[listing.rarity] || 'common'}`);
+    // Steam's official color for this exact item wins over the generic rarity palette
+    if (typeof listing.rarityColor === 'string' && /^#[0-9a-f]{6}$/i.test(listing.rarityColor)) {
+        card.style.setProperty('--rarity-color', listing.rarityColor);
     }
-    if (listing.condition) {
-        tags.append(el('span', 'condition-tag', listing.condition));
+    return card;
+}
+
+// The metal a price asks for, as Steam's own pictures (taken from the rate bar on this page).
+// More than four pieces would not fit, so then one of the biggest kind stands for them.
+function metalPieces(scrap) {
+    const box = el('span', 'metal-pieces');
+    box.setAttribute('aria-hidden', 'true');
+    let kinds = [
+        ...Array(Math.floor(scrap / 9)).fill('refined'),
+        ...Array(Math.floor(scrap % 9 / 3)).fill('reclaimed'),
+        ...Array(scrap % 3).fill('scrap')
+    ];
+    if (kinds.length > 4) kinds = kinds.slice(0, 1);
+    for (const kind of kinds) {
+        const picture = document.querySelector(`#metalNow .metal-${kind}`)?.cloneNode();
+        if (picture) box.append(picture);
     }
-    if (listing.statBoost) {
-        tags.append(el('span', 'condition-tag', 'Stat Boost'));
+    return box;
+}
+
+const conditionText = listing => [listing.condition, listing.statBoost ? 'Stat Boost' : null].filter(Boolean).join(' · ');
+const priceText = listing => (listing.priceScrap > 0 ? metalText(listing.priceScrap) : formatPrice(listing.priceCents))
+    + (listing.quantity > 1 ? ' each' : '');
+const isMine = (listing, user) => !!user && user.steamId === listing.sellerSteamId;
+
+// "Mark as sold" and "Remove", for the seller. Small forms open in `panelHost`.
+function ownerButtons(listing, panelHost) {
+    const soldBtn = el('button', 'btn-trade-offer', 'Mark as sold');
+    soldBtn.type = 'button';
+    if ((listing.quantity || 1) > 1) {
+        soldBtn.addEventListener('click', () => openSoldPanel(panelHost, listing));
+    } else {
+        armButton(soldBtn, 'Click again to confirm', () => markSold(listing, 1));
     }
-    if (listing.quantity > 1) {
-        tags.append(el('span', 'mine-tag', `×${listing.quantity}`));
-    }
-    if (currentUser && currentUser.steamId === listing.sellerSteamId) {
-        tags.append(el('span', 'mine-tag', 'Your listing'));
-    }
+    const removeBtn = el('button', 'btn-remove', 'Remove');
+    removeBtn.type = 'button';
+    removeBtn.setAttribute('aria-label', `Remove ${listing.itemName} from the market`);
+    armButton(removeBtn, 'Click again', () => removeListing(listing.id));
+    return [soldBtn, removeBtn];
+}
+
+// Browse: one card per listing
+function createListingCard(listing, currentUser) {
+    const card = newCard('listing-card', listing);
+    const show = skinPicture(listing, 'listing-show');
+    if (listing.rarity) show.append(el('span', 'rarity-tag', listing.rarity));
+    if (listing.quantity > 1) show.append(el('span', 'copies-tag', `${listing.quantity} copies`));
 
     const inMetal = listing.priceScrap > 0;
-    const priceLine = el('p', inMetal ? 'listing-price in-metal' : 'listing-price',
-        (inMetal ? metalText(listing.priceScrap) : formatPrice(listing.priceCents)) + (listing.quantity > 1 ? ' each' : ''));
-
-    card.append(
-        tags,
-        el('h3', null, listing.itemName),
-        priceLine,
-        el('p', 'listing-price-label', inMetal
-            ? `in TF2 metal, ${metalValueText(listing.priceCents)}`
-            : 'in skins, at Steam prices')
-    );
+    const cost = el('div', 'listing-cost');
+    const priceLine = el('p', inMetal ? 'listing-price in-metal' : 'listing-price', priceText(listing));
+    if (inMetal) cost.append(metalPieces(listing.priceScrap));
+    cost.append(priceLine, el('p', 'listing-price-label', inMetal
+        ? `in TF2 metal, ${metalValueText(listing.priceCents)}`
+        : 'in skins, at Steam prices'));
     if (!inMetal) {
         const metalLine = el('p', 'listing-metal');
         metalLine.dataset.cents = listing.priceCents;
-        card.append(metalLine);
-        showMetalWorth([card]);
+        cost.append(metalLine);
+        showMetalWorth([cost]);
     }
 
     // Comparison with the Steam Community Market: a corner badge for scanning,
@@ -224,30 +271,29 @@ function createListingCard(listing, currentUser) {
         const diff = listing.steamPriceCents - listing.priceCents;
         const pct = Math.round(Math.abs(diff) / listing.steamPriceCents * 100);
         if (pct >= 3) {
-            const badge = el('span', `discount-badge ${diff > 0 ? 'good' : 'bad'}`, `${diff > 0 ? '−' : '+'}${pct}%`);
-            card.append(badge);
+            show.append(el('span', `discount-badge ${diff > 0 ? 'good' : 'bad'}`, `${diff > 0 ? '−' : '+'}${pct}%`));
         }
         const steamPrice = formatPrice(listing.steamPriceCents);
         if (pct < 3) {
-            card.append(el('p', 'steam-compare', `Close to the Steam price (${steamPrice})`));
+            cost.append(el('p', 'steam-compare', `Close to the Steam price (${steamPrice})`));
         } else if (inMetal) {
             // The value of metal is an estimate, so the percentage is one too
-            card.append(el('p', `steam-compare ${diff > 0 ? 'good' : 'bad'}`,
-                `About ${pct}% ${diff > 0 ? 'below' : 'above'} the Steam price (${steamPrice})`));
+            cost.append(el('p', `steam-compare ${diff > 0 ? 'good' : 'bad'}`,
+                `About ${pct}% ${diff > 0 ? 'below' : 'above'} Steam’s ${steamPrice}`));
         } else if (diff > 0) {
             const old = el('s', 'steam-price');
             old.append(el('span', 'sr-only', 'Steam price '), steamPrice);
             priceLine.append(' ', old);
-            card.append(el('p', 'steam-compare good', `${pct}% below the Steam price`));
+            cost.append(el('p', 'steam-compare good', `${pct}% below the Steam price`));
         } else {
-            card.append(el('p', 'steam-compare bad', `${pct}% above the Steam price (${steamPrice})`));
+            cost.append(el('p', 'steam-compare bad', `${pct}% above the Steam price (${steamPrice})`));
         }
     }
 
-    if (listing.note) {
-        card.append(el('p', 'listing-note', listing.note));
-    }
+    card.append(show, skinHeading(listing), el('p', 'listing-condition', conditionText(listing)), cost);
+    if (listing.note) card.append(el('p', 'listing-note', listing.note));
 
+    const foot = el('div', 'listing-foot');
     const seller = el('a', 'listing-seller');
     seller.href = `https://steamcommunity.com/profiles/${encodeURIComponent(listing.sellerSteamId)}`;
     seller.target = '_blank';
@@ -257,28 +303,17 @@ function createListingCard(listing, currentUser) {
         const avatar = el('img');
         avatar.src = listing.sellerAvatar;
         avatar.alt = '';
-        avatar.width = 24;
-        avatar.height = 24;
+        avatar.width = 28;
+        avatar.height = 28;
         seller.append(avatar);
     }
-    seller.append(el('span', null, listing.sellerName));
-
-    const listedDate = el('span', 'listing-date', `Listed ${timeAgo(listing.createdAt)}`);
-    card.append(seller, listedDate);
+    seller.append(el('span', null, isMine(listing, currentUser) ? 'Your listing' : listing.sellerName));
+    foot.append(seller, el('span', 'listing-date', timeAgo(listing.createdAt)));
+    card.append(foot);
 
     const actions = el('div', 'listing-actions');
-    if (currentUser && currentUser.steamId === listing.sellerSteamId) {
-        const soldBtn = el('button', 'btn-trade-offer', 'Mark as sold');
-        soldBtn.type = 'button';
-        if ((listing.quantity || 1) > 1) {
-            soldBtn.addEventListener('click', () => openSoldPanel(actions, listing));
-        } else {
-            armButton(soldBtn, 'Click again to confirm', () => markSold(listing, 1));
-        }
-        const removeBtn = el('button', 'btn-remove', 'Remove listing');
-        removeBtn.type = 'button';
-        armButton(removeBtn, 'Click again to remove', () => removeListing(listing.id));
-        actions.append(soldBtn, removeBtn);
+    if (isMine(listing, currentUser)) {
+        actions.append(...ownerButtons(listing, actions));
     } else {
         if (listing.tradeLink && listing.tradeLink.startsWith('https://steamcommunity.com/tradeoffer/new/')) {
             const tradeBtn = el('a', 'btn-trade-offer', 'Send trade offer');
@@ -293,8 +328,57 @@ function createListingCard(listing, currentUser) {
         actions.append(reportBtn);
     }
     card.append(actions);
-
     return card;
+}
+
+// Days until the listing expires by itself
+function daysLeft(listing) {
+    return Math.max(0, Math.ceil((new Date(listing.createdAt).getTime() + LISTING_DAYS * DAY_MS - Date.now()) / DAY_MS));
+}
+
+// My listings: a compact row, made for managing many at once
+function createMyRow(listing) {
+    const row = newCard('my-row', listing);
+    const info = el('div', 'my-info');
+    const copies = listing.quantity > 1 ? `${listing.quantity} copies` : '1 copy';
+    info.append(skinHeading(listing), el('p', 'listing-condition', [conditionText(listing), copies].filter(Boolean).join(' · ')));
+    const price = el('p', 'my-price');
+    if (listing.priceScrap > 0) price.append(metalPieces(listing.priceScrap));
+    price.append(el('strong', null, priceText(listing)));
+    info.append(price);
+    if (listing.note) {
+        const note = el('p', 'my-note', listing.note);
+        note.title = listing.note;
+        info.append(note);
+    }
+
+    const left = daysLeft(listing);
+    const life = el('div', left <= 3 ? 'my-life soon' : 'my-life');
+    const track = el('div', 'my-life-track');
+    const bar = el('div', 'my-life-bar');
+    bar.style.width = `${Math.min(left / LISTING_DAYS, 1) * 100}%`;
+    track.append(bar);
+    life.append(track, el('span', null, left === 0 ? 'Expires today' : `${left} day${left === 1 ? '' : 's'} left`));
+
+    const actions = el('div', 'my-actions');
+    actions.append(...ownerButtons(listing, row));
+    row.append(skinPicture(listing, 'my-show'), info, actions, life);
+    return row;
+}
+
+// Cards come in one after the other, quickly
+function dealCards(cards) {
+    cards.forEach((card, i) => card.style.setProperty('--deal', Math.min(i, 14)));
+    return cards;
+}
+
+// Grey placeholders, so the page doesn't jump when the listings arrive
+function placeholderCards(count) {
+    return Array.from({ length: count }, () => {
+        const card = el('div', 'card-placeholder');
+        card.setAttribute('aria-hidden', 'true');
+        return card;
+    });
 }
 
 const LISTINGS_PAGE_SIZE = 100; // matches the server
@@ -312,6 +396,15 @@ const FILTER_CONTROLS = {
     maxAgeDays: 'ageFilter',
     minDiscount: 'discountFilter'
 };
+
+// The rarity buttons and the number on the Filters button follow the current filters
+function showFilterState() {
+    const rarity = document.getElementById('rarityFilter').value;
+    document.querySelectorAll('.chip').forEach(chip => chip.setAttribute('aria-pressed', String(chip.dataset.rarity === rarity)));
+    const folded = ['conditionFilter', 'payFilter', 'minPrice', 'maxPrice', 'ageFilter', 'discountFilter']
+        .filter(id => document.getElementById(id).value.trim()).length;
+    document.getElementById('filtersBtn').textContent = folded > 0 ? `Filters (${folded})` : 'Filters';
+}
 
 function clearFilters() {
     for (const id of Object.values(FILTER_CONTROLS)) document.getElementById(id).value = '';
@@ -358,6 +451,7 @@ async function loadListings(append = false) {
     }
     const filtered = Object.keys(FILTER_CONTROLS).some(name => params.has(name));
     document.getElementById('clearFiltersBtn').hidden = !filtered;
+    showFilterState();
 
     // Ignore older responses if the user keeps typing
     const requestId = ++latestRequestId;
@@ -365,6 +459,7 @@ async function loadListings(append = false) {
         loadMoreBtn.disabled = true;
     } else {
         status.textContent = 'Loading listings. If the server was asleep, this can take up to a minute.';
+        if (grid.children.length === 0) grid.replaceChildren(...placeholderCards(8));
     }
 
     try {
@@ -373,7 +468,7 @@ async function loadListings(append = false) {
 
         fillGateCase(listings);
         const currentUser = getSavedUser();
-        const cards = listings.map(listing => createListingCard(listing, currentUser));
+        const cards = dealCards(listings.map(listing => createListingCard(listing, currentUser)));
         if (append) {
             grid.append(...cards);
         } else {
@@ -391,6 +486,7 @@ async function loadListings(append = false) {
     } catch (err) {
         if (requestId !== latestRequestId) return;
         if (append) showToast(err.message); else status.textContent = err.message;
+        grid.querySelectorAll('.card-placeholder').forEach(card => card.remove());
     } finally {
         loadMoreBtn.disabled = false;
     }
@@ -467,22 +563,22 @@ async function loadMyListings() {
     const currentUser = getSavedUser();
     if (!currentUser) {
         status.textContent = ''; // the sign-in panel says what to do
-        document.getElementById('removeAllBox').hidden = true;
+        document.getElementById('mineTop').hidden = true;
         grid.replaceChildren();
         return;
     }
     status.textContent = 'Fetching your listings…';
     try {
         const listings = await apiRequest('/api/listings/mine');
-        grid.replaceChildren(...listings.map(l => createListingCard(l, currentUser)));
         myListingsLoaded = true;
         myListings = listings;
+        renderMyTiles();
+        renderMyRows();
         const removeAllBox = document.getElementById('removeAllBox');
         removeAllBox.hidden = listings.length === 0;
         removeAllBox.querySelector('.inline-panel')?.remove(); // its numbers may be out of date
-        status.textContent = listings.length === 0
-            ? 'You have nothing listed right now.'
-            : `${listings.length} active listing${listings.length === 1 ? '' : 's'}`;
+        document.getElementById('mineTop').hidden = listings.length === 0;
+        document.getElementById('mineEmpty').hidden = listings.length > 0;
     } catch (err) {
         status.textContent = err.message;
     }
@@ -507,6 +603,36 @@ async function markSold(listing, quantity) {
 }
 
 let myListings = [];
+
+function renderMyTiles() {
+    if (myListings.length === 0) return;
+    const copies = myListings.reduce((sum, l) => sum + (l.quantity || 1), 0);
+    const asking = myListings.reduce((sum, l) => sum + l.priceCents * (l.quantity || 1), 0);
+    const first = Math.min(...myListings.map(daysLeft));
+    const tile = (label, value) => {
+        const box = el('div', 'stat-tile');
+        box.append(el('p', 'stat-label', label), el('p', 'stat-value', value));
+        return box;
+    };
+    document.getElementById('mineTiles').replaceChildren(
+        tile('Active listings', myListings.length.toLocaleString('en-US')),
+        tile('Copies on the market', copies.toLocaleString('en-US')),
+        tile('Asking in total, about', formatPrice(asking)),
+        tile('First one expires', first === 0 ? 'Today' : `In ${first} day${first === 1 ? '' : 's'}`)
+    );
+}
+
+// Shows the listings whose name or note contains what was typed
+function renderMyRows() {
+    const filter = document.getElementById('mineFilter');
+    filter.hidden = myListings.length <= 6;
+    if (filter.hidden) filter.value = '';
+    const term = filter.value.trim().toLowerCase();
+    const shown = myListings.filter(l => `${l.itemName} ${l.condition || ''} ${l.note || ''}`.toLowerCase().includes(term));
+    document.getElementById('myListingsGrid').replaceChildren(...dealCards(shown.map(createMyRow)));
+    document.getElementById('myListingsStatus').textContent = myListings.length === 0 ? 'You have nothing listed right now.'
+        : term === '' ? '' : `${shown.length} of ${myListings.length} listings`;
+}
 
 // Says exactly how much goes before anything is removed
 function openRemoveAllPanel() {
@@ -578,10 +704,27 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         document.getElementById('searchInput').focus();
     });
-    for (const id of ['sortSelect', 'rarityFilter', 'conditionFilter', 'payFilter', 'ageFilter', 'discountFilter']) {
+    for (const id of ['sortSelect', 'conditionFilter', 'payFilter', 'ageFilter', 'discountFilter']) {
         document.getElementById(id).addEventListener('change', () => loadListings());
     }
     document.getElementById('clearFiltersBtn').addEventListener('click', clearFilters);
+    const filtersBtn = document.getElementById('filtersBtn');
+    filtersBtn.addEventListener('click', () => {
+        const panel = document.getElementById('filterPanel');
+        panel.hidden = !panel.hidden;
+        filtersBtn.setAttribute('aria-expanded', String(!panel.hidden));
+    });
+    document.querySelectorAll('.chip').forEach(chip => chip.addEventListener('click', () => {
+        document.getElementById('rarityFilter').value = chip.dataset.rarity;
+        loadListings();
+    }));
+    document.getElementById('mineFilter').addEventListener('input', renderMyRows);
+    for (const id of ['listMoreBtn', 'mineEmptyBtn']) {
+        document.getElementById(id).addEventListener('click', () => {
+            switchTab('sell');
+            document.getElementById('tab-sell').focus();
+        });
+    }
     document.getElementById('removeAllBtn').addEventListener('click', openRemoveAllPanel);
     document.getElementById('loadMoreBtn').addEventListener('click', () => loadListings(true));
     // Typed filters wait for a short pause in the typing
