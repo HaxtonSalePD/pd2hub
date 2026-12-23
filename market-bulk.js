@@ -8,6 +8,7 @@
 
 const BULK_POLL_MS = 6000;
 let bulkPlan = null;            // the server's latest preview
+let bulkOutdated = 0;           // own listings whose trade URL differs from the pasted one
 let bulkRun = 0;                // goes up on every start or cancel, so late answers are ignored
 let bulkTimer = null;
 let bulkBusy = false;
@@ -98,25 +99,30 @@ function bulkPriceCents() {
 
 function renderBulkTotals() {
     const { going, over } = bulkSelection();
-    const active = bulkPlan.activeListings;
     const confirmBtn = document.getElementById('bulkConfirmBtn');
     const summary = document.getElementById('bulkSummary');
-    const token = new URL(document.getElementById('bulkTradeLink').value.trim()).searchParams.get('token');
 
     summary.textContent = going.length > 0
         ? `${skinCount(going.length)} (${copyCount(sumCopies(going))}) will go up at ${formatPrice(bulkPriceCents())} each`
         : 'No skins to list right now';
-    document.getElementById('bulkLinkNote').textContent =
-        `Trade URL token: ${token}. It goes on ${going.length > 0 ? 'these skins' : 'your listings'}`
-        + (active > 0 && going.length > 0 ? ` and on the ${plural(active, 'listing', 'listings')} you already have.` : '.')
-        + (over.length > 0 ? ` ${skinCount(over.length)} won’t fit: the limit is ${bulkPlan.maxListings} listings at once.` : '');
+
+    // Only speaks up when something needs attention. Steam keeps one trade URL per account
+    // active, so a listing with a different one than the seller just pasted is out of date.
+    const notices = [];
+    if (bulkOutdated > 0) {
+        notices.push(`The old trade URL on ${plural(bulkOutdated, 'listing', 'listings')} is no longer valid. It will be replaced with the one you entered.`);
+    }
+    if (over.length > 0) notices.push(`${skinCount(over.length)} won’t fit: the limit is ${bulkPlan.maxListings} listings at once.`);
+    const notice = document.getElementById('bulkNotice');
+    notice.textContent = notices.join(' ');
+    notice.hidden = notices.length === 0;
 
     if (going.length > 0) {
         confirmBtn.textContent = `Yes, list ${skinCount(going.length)} (${copyCount(sumCopies(going))})`;
     } else {
-        confirmBtn.textContent = `Only update the trade URL on ${plural(active, 'listing', 'listings')}`;
+        confirmBtn.textContent = `Only update the trade URL on ${plural(bulkOutdated, 'listing', 'listings')}`;
     }
-    confirmBtn.hidden = going.length === 0 && active === 0;
+    confirmBtn.hidden = going.length === 0 && bulkOutdated === 0;
 }
 
 function renderBulkReview() {
@@ -222,6 +228,11 @@ async function handleBulkStart(event) {
     startBtn.disabled = true;
     status.textContent = 'Reading your Steam inventory. If the server was asleep, this can take up to a minute.';
     try {
+        const tradeLink = linkInput.value.trim();
+        // Without this answer there is just no notice; the server replaces old links either way
+        const mine = await apiRequest('/api/listings/mine').catch(() => []);
+        if (run !== bulkRun) return;
+        bulkOutdated = mine.filter(listing => listing.tradeLink !== tradeLink).length;
         await refreshBulkPlan(run);
         if (run === bulkRun) document.getElementById('bulkSummary').focus();
     } catch (err) {
