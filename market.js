@@ -263,6 +263,29 @@ function clearFilters() {
     document.getElementById('searchInput').focus();
 }
 
+// The display next to "Sign in to start listing": the three most valuable skins on the
+// market right now. Without any, the drawing of the counter stays.
+function fillGateCase(listings) {
+    const box = document.getElementById('gateCase');
+    if (!box || !box.hidden || getSavedUser()) return;
+    const best = listings
+        .filter(l => typeof l.imageUrl === 'string' && l.imageUrl.startsWith('https://community.cloudflare.steamstatic.com/economy/image/'))
+        .sort((a, b) => (b.steamPriceCents || 0) - (a.steamPriceCents || 0))
+        .slice(0, 3);
+    if (best.length < 3) return;
+    box.replaceChildren(...best.map(l => {
+        const tile = el('div', `gate-skin rarity-${RARITY_CLASSES[l.rarity] || 'common'}`);
+        if (/^#[0-9a-f]{6}$/i.test(l.rarityColor || '')) tile.style.setProperty('--rarity-color', l.rarityColor);
+        const img = el('img');
+        img.src = l.imageUrl;
+        img.alt = '';
+        tile.append(img);
+        return tile;
+    }));
+    box.hidden = false;
+    box.parentElement.querySelector('.drawing').setAttribute('hidden', '');
+}
+
 async function loadListings(append = false) {
     const grid = document.getElementById('listingsGrid');
     const status = document.getElementById('listingsStatus');
@@ -291,6 +314,7 @@ async function loadListings(append = false) {
         const listings = await apiRequest(`/api/listings?${params}`);
         if (requestId !== latestRequestId) return;
 
+        fillGateCase(listings);
         const currentUser = getSavedUser();
         const cards = listings.map(listing => createListingCard(listing, currentUser));
         if (append) {
@@ -569,16 +593,11 @@ function initialTab() {
     return TABS.includes(fromLogin) && getSavedUser() ? fromLogin : 'browse';
 }
 
-// Signed out: show the sign-in buttons and lock both listing forms, trade URL included
-function lockFormsUntilLogin() {
+// Signed out: an invitation to sign in takes the place of the listing forms
+function showLoginGates() {
     if (getSavedUser()) return;
-    document.querySelectorAll('.login-box').forEach(box => { box.hidden = false; });
-    for (const id of ['bulkForm', 'listingForm']) {
-        for (const control of document.getElementById(id).elements) control.disabled = true;
-    }
-    for (const id of ['bulkTradeLink', 'sellerTradeLink']) {
-        document.getElementById(id).placeholder = 'Sign in with Steam first';
-    }
+    document.querySelectorAll('.gate').forEach(gate => { gate.hidden = false; });
+    document.querySelectorAll('.needs-login').forEach(part => { part.hidden = true; });
     document.querySelectorAll('.steam-login-btn').forEach(button => button.addEventListener('click', () => {
         const tab = document.querySelector('.market-tab.active')?.dataset.tab;
         try { sessionStorage.setItem(LOGIN_TAB_KEY, tab); } catch {}
@@ -607,7 +626,7 @@ async function loadMyListings() {
     const status = document.getElementById('myListingsStatus');
     const currentUser = getSavedUser();
     if (!currentUser) {
-        status.textContent = ''; // the sign-in box above says what to do
+        status.textContent = ''; // the sign-in panel says what to do
         document.getElementById('removeAllBox').hidden = true;
         grid.replaceChildren();
         return;
@@ -707,7 +726,7 @@ async function sendRemoval(path) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    lockFormsUntilLogin();
+    showLoginGates();
     document.getElementById('listingForm').addEventListener('submit', handleListingSubmit);
     document.querySelectorAll('.market-tab').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));

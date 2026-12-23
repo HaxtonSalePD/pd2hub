@@ -14,7 +14,7 @@
     <meta property="og:url" content="https://haxtonsalepd.github.io/pd2hub/market.html">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="site.css?v=2">
     <script src="theme.js"></script>
 </head>
 <body>
@@ -136,14 +136,25 @@
             </section>
 
             <section id="sellpanel" role="tabpanel" aria-labelledby="tab-sell" hidden>
-                <div class="login-box" hidden>
-                    <p class="login-hint">Sign in with Steam to list your skins. The forms below unlock once you’re signed in.</p>
-                    <a href="#" class="steam-login-btn">
-                        <img src="https://community.cloudflare.steamstatic.com/public/images/signinthroughsteam/sits_01.png" width="180" height="35" alt="Sign in through Steam">
-                    </a>
+                <div class="gate" hidden>
+                    <div class="gate-text">
+                        <h2>Sign in to start listing</h2>
+                        <p>As soon as you’re signed in, you can put your PAYDAY 2 skins on the market, one at a time or all at once.</p>
+                        <a href="#" class="btn steam-login-btn">Sign in through Steam</a>
+                        <p class="form-help">You sign in on Steam’s own page. PD2Hub never sees your password.</p>
+                    </div>
+                    <div class="gate-room" aria-hidden="true">
+                        <div class="gate-case" id="gateCase" hidden></div>
+                        <svg class="drawing" viewBox="0 0 230 92" aria-hidden="true"><path d="M2 60H172V2H198V86H2Z"/><path d="M2 66H178V2"/><path d="M58 60V86M115 60V86M172 60L198 86"/><path d="M2 2H136V18H2ZM47 2V18M91 2V18"/></svg>
+                    </div>
+                    <ol class="gate-steps">
+                        <li><strong>Sign in</strong> with your Steam account.</li>
+                        <li><strong>Choose your skins</strong> and what you want for them.</li>
+                        <li><strong>Get trade offers</strong> from other players on Steam.</li>
+                    </ol>
                 </div>
 
-                <div class="panel prose">
+                <div class="panel prose needs-login">
                     <h2>List all my skins</h2>
                     <p class="form-help">
                         Puts every copy you haven’t listed yet on the market at one price.
@@ -186,7 +197,7 @@
                     </div>
                 </div>
 
-                <div class="panel prose panel-next">
+                <div class="panel prose panel-next needs-login">
                     <h2>List one skin</h2>
                     <form id="listingForm" class="field">
                         <div class="form-group">
@@ -242,11 +253,15 @@
             </section>
 
             <section id="mylistings" role="tabpanel" aria-labelledby="tab-mine" hidden>
-                <div class="login-box" hidden>
-                    <p class="login-hint">Sign in with Steam to see your listings.</p>
-                    <a href="#" class="steam-login-btn">
-                        <img src="https://community.cloudflare.steamstatic.com/public/images/signinthroughsteam/sits_01.png" width="180" height="35" alt="Sign in through Steam">
-                    </a>
+                <div class="gate gate-small" hidden>
+                    <div class="gate-text">
+                        <h2>Sign in to see your listings</h2>
+                        <p>This is where you mark skins as sold or take them off the market.</p>
+                        <a href="#" class="btn steam-login-btn">Sign in through Steam</a>
+                    </div>
+                    <div class="gate-room" aria-hidden="true">
+                        <svg class="drawing" viewBox="0 0 230 92" aria-hidden="true"><path d="M2 60H172V2H198V86H2Z"/><path d="M2 66H178V2"/><path d="M58 60V86M115 60V86M172 60L198 86"/><path d="M2 2H136V18H2ZM47 2V18M91 2V18"/></svg>
+                    </div>
                 </div>
                 <p class="listings-status" id="myListingsStatus" aria-live="polite"></p>
                 <div class="remove-all" id="removeAllBox" hidden>
@@ -274,7 +289,7 @@
     </footer>
 
     <script src="main.js?v=2"></script>
-    <script src="market.js?v=4"></script>
+    <script src="market.js?v=5"></script>
     <script src="market-bulk.js"></script>
 
 </body>

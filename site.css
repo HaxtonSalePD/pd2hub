@@ -278,13 +278,9 @@ input:not([type="checkbox"]), select {
 input:focus, select:focus { outline: 3px solid var(--link); outline-offset: 0; border-color: transparent; }
 input::placeholder { color: var(--muted); opacity: 1; }
 input:disabled, input[readonly] { color: var(--muted); }
-input:disabled { cursor: not-allowed; border-style: dashed; }
 input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color: var(--link); cursor: pointer; }
 .form-help { color: var(--muted); font-size: 0.95rem; margin-top: 0.4rem; }
 .form-row + .form-help { margin: -0.7rem 0 1.3rem; }
-.login-box { margin-bottom: 1.75rem; }
-.login-box .steam-login-btn { display: inline-block; }
-.login-hint { font-weight: 700; margin-bottom: 0.8rem; }
 .form-group label.toggle-row, .toggle-row { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; cursor: pointer; margin: 0; }
 
 /* --- MARKET --- */
@@ -348,6 +344,29 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .inline-panel label, .inline-panel p { flex: 1 1 100%; font-size: 0.95rem; }
 .inline-panel input { margin-top: 0.3rem; }
 .btn-small-inline { flex: 1; }
+
+/* --- SIGNED OUT: the counter is ready, only the sign-in is missing --- */
+.gate { --tone: var(--tone-blue); display: grid; grid-template-columns: 1fr 1.1fr; border: var(--wall-w) solid var(--wall); }
+.gate-text { padding: clamp(1.5rem, 4vw, 3rem); align-self: center; }
+.gate-text h2 { font-size: clamp(2.2rem, 4.4vw, 3.3rem); line-height: 0.95; }
+.gate-text p { font-size: 1.12rem; max-width: 30rem; margin: 1rem 0 1.5rem; text-wrap: pretty; }
+.gate-text .form-help { font-size: 0.95rem; margin: 0.9rem 0 0; }
+.btn.steam-login-btn { display: inline-block; line-height: 1.25; font-size: 1.15rem; padding: 0.9rem 1.7rem; }
+.gate-room { position: relative; min-width: 0; min-height: 19rem; display: grid; place-items: center; padding: 1.5rem; border-left: var(--wall-w) solid var(--wall);
+    background-image: linear-gradient(to top, color-mix(in srgb, var(--tone) 42%, transparent), transparent 85%), linear-gradient(var(--paper-line) 1px, transparent 1px), linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
+    background-size: auto, 28px 28px, 28px 28px; }
+.gate-room .drawing { width: min(80%, 340px); height: auto; margin: 0; align-self: center; }
+.gate-case { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; width: 100%; max-width: 32rem; }
+.gate-skin { display: grid; place-items: center; aspect-ratio: 3 / 4; padding: 0.5rem; border-bottom: 4px solid var(--rarity-color); border-radius: 3px;
+    background: var(--well) radial-gradient(ellipse at 50% 105%, color-mix(in srgb, var(--rarity-color) 60%, transparent), transparent 75%); }
+.gate-skin:nth-child(2) { translate: 0 -1.1rem; }
+.gate-skin img { width: 100%; }
+.gate-steps { grid-column: 1 / -1; list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(3, 1fr); border-top: var(--wall-w) solid var(--wall); }
+.gate-steps li { counter-increment: step; display: block; padding: 1.2rem 1.5rem 1.3rem 4.2rem; position: relative; color: var(--muted); }
+.gate-steps li + li { border-left: 1px solid var(--line); }
+.gate-steps li::before { content: counter(step); position: absolute; left: 1.5rem; top: 1.15rem; font: 800 2.4rem/1 var(--display); color: var(--link); }
+.gate-steps strong { display: block; color: var(--text); font-size: 1.1rem; }
+.gate-small .gate-room { min-height: 15rem; }
 
 /* --- LIST ALL MY SKINS --- */
 .panel-next { margin-top: 1.5rem; }
@@ -469,6 +488,15 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .toc { display: none; }
     .toolbar { grid-template-columns: repeat(3, 1fr); }
     .toolbar input { grid-column: 1 / -1; }
+}
+
+@media (max-width: 760px) {
+    .gate { grid-template-columns: minmax(0, 1fr); }
+    .gate-room, .gate-small .gate-room { order: -1; min-height: 0; padding: 2.2rem 1.25rem 1.25rem; border-left: 0; border-bottom: var(--wall-w) solid var(--wall); }
+    .gate-room .drawing { width: min(60%, 220px); }
+    .btn.steam-login-btn { display: block; }
+    .gate-steps { grid-template-columns: minmax(0, 1fr); }
+    .gate-steps li + li { border-left: 0; border-top: 1px solid var(--line); }
 }
 
 @media (max-width: 860px) {
