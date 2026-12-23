@@ -33,7 +33,6 @@
     --tone-orange: #ffae4f;
     --tone-blue: #7686ff;
     --tone-green: #53c37c;
-    --tone-purple: #d060ff;
     --rarity-common: #b9b7c2;
     --rarity-uncommon: #53c37c;
     --rarity-rare: #7686ff;
@@ -59,7 +58,6 @@
     --tone-orange: #c46a00;
     --tone-blue: #4353d6;
     --tone-green: #217a45;
-    --tone-purple: #9a2cc7;
     --rarity-common: #6f6d79;
     --rarity-uncommon: #217a45;
     --rarity-rare: #4353d6;
@@ -178,8 +176,7 @@ a.room:focus-visible { outline-offset: -8px; z-index: 3; }
 .room-vault { --tone: var(--tone-orange); }
 .room-market { --tone: var(--tone-blue); }
 .room-trade { --tone: var(--tone-green); }
-.room-crew { --tone: var(--tone-purple); }
-.room-vault, .room-market, .room-trade, .room-crew { background-image: linear-gradient(to top, color-mix(in srgb, var(--tone) 36%, transparent), transparent 78%); }
+.room-vault, .room-market, .room-trade { background-image: linear-gradient(to top, color-mix(in srgb, var(--tone) 36%, transparent), transparent 78%); }
 .room .live { color: var(--text); font-weight: 600; }
 .drawing { fill: none; stroke: var(--tone, var(--wall)); stroke-width: 1.5; height: 92px; align-self: flex-start; margin-bottom: 1.25rem; }
 
@@ -193,9 +190,8 @@ a.room:focus-visible { outline-offset: -8px; z-index: 3; }
 .room-hall p { color: var(--text); font-size: 1.15rem; max-width: 37rem; margin: 1.1rem 0 1.6rem; text-wrap: pretty; }
 .room-vault { grid-column: span 5; min-height: 25rem; }
 .room-vault .drawing { height: auto; width: min(68%, 230px); align-self: center; margin: 0.5rem 0 1.5rem; }
-.room-market { grid-column: span 5; }
-.room-trade { grid-column: span 3; }
-.room-crew { grid-column: span 4; }
+.room-market { grid-column: span 8; }
+.room-trade { grid-column: span 4; }
 .room-thumbs { display: flex; gap: 0.5rem; height: 92px; margin-bottom: 1.25rem; }
 .room-thumbs img { flex: 0 1 100px; min-width: 0; object-fit: contain; background: var(--well); }
 .dial { transform-origin: 100px 100px; transition: transform 0.7s cubic-bezier(0.3, 0, 0.1, 1); }
@@ -245,22 +241,11 @@ a.room:hover::after, a.room:focus-visible::after { opacity: 1; }
 .page-head { padding-block: clamp(2.25rem, 5vw, 3.75rem) 1.75rem; }
 .page-head p { font-size: 1.15rem; color: var(--muted); max-width: 42rem; margin-top: 0.8rem; }
 
-.crew { display: grid; grid-template-columns: repeat(2, 1fr); border-top: var(--wall-w) solid var(--wall); }
-.heister { padding: 1.6rem 2rem 1.75rem 0; border-bottom: 1px solid var(--line); }
-.heister:nth-child(even) { padding: 1.6rem 0 1.75rem 2rem; border-left: 1px solid var(--line); }
-.heister h3 { font: 800 2rem/1 var(--display); text-transform: uppercase; }
-.heister .role { color: var(--muted); font-weight: 600; }
-.heister > p:not(.role) { margin: 0.7rem 0 1rem; }
-.facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 1.1rem; font-size: 0.98rem; }
-.facts dt { color: var(--muted); }
-.facts dd { font-weight: 600; }
 
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; vertical-align: top; padding: 1rem 1.25rem 1rem 0; border-bottom: 1px solid var(--line); }
 thead th { color: var(--muted); font-weight: 600; font-size: 0.95rem; padding-block: 0.6rem; border-bottom: var(--wall-w) solid var(--wall); }
 tbody th { font-weight: 700; }
-.builds tbody th { font-size: 1.15rem; width: 15%; }
-.builds td:nth-child(2) { width: 37%; }
 
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4rem; }
 .split .section { min-width: 0; }
@@ -470,8 +455,6 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 @media (max-width: 960px) {
     .room-hall, .room-vault { grid-column: 1 / -1; }
     .room-vault { min-height: 0; }
-    .room-market { grid-column: 1 / -1; }
-    .room-trade, .room-crew { grid-column: span 6; }
     .room-hall .door, .room-market .door { display: none; }
     /* The vault lies down: drawing on the left, words on the right */
     .room-vault { display: grid; grid-template-columns: auto 1fr; align-content: center; align-items: center; column-gap: 1.75rem; }
@@ -504,9 +487,8 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .room-vault { column-gap: 1.25rem; }
     .room-vault .drawing { width: 92px; }
     .room { padding: 1.35rem 1.25rem; }
-    .room-trade, .room-crew { grid-column: 1 / -1; }
-    .crew { grid-template-columns: minmax(0, 1fr); }
-    .heister, .heister:nth-child(even) { padding: 1.4rem 0 1.5rem; border-left: 0; }
+    .room-market, .room-trade { grid-column: 1 / -1; }
+    .room-thumbs img:nth-child(n + 5) { display: none; }
     .places li { grid-template-columns: minmax(0, 1fr); }
     .places .btn { justify-self: start; }
     .toolbar { grid-template-columns: 1fr 1fr; }

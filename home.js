@@ -53,7 +53,7 @@ function renderMarketRoom(line, listings) {
     const pictures = listings
         .map(l => l.imageUrl)
         .filter(url => typeof url === 'string' && url.startsWith('https://community.cloudflare.steamstatic.com/economy/image/'))
-        .slice(0, 4);
+        .slice(0, 6);
     if (pictures.length === 0) return;
     const thumbs = document.getElementById('roomThumbs');
     thumbs.replaceChildren(...pictures.map(url => {
