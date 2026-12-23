@@ -281,6 +281,8 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .form-help { color: var(--muted); font-size: 0.95rem; margin-top: 0.4rem; }
 .metal-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
 .form-group .metal-fields label { font-weight: 400; margin: 0; }
+.calc-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.calc-result { font-size: 1.15rem; font-weight: 600; }
 .form-group label.toggle-row, .toggle-row { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; cursor: pointer; margin: 0; }
 
 /* --- MARKET --- */
@@ -615,6 +617,7 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .room-market, .room-trade { grid-column: 1 / -1; }
     .room-thumbs img:nth-child(n + 5) { display: none; }
     .places li { grid-template-columns: minmax(0, 1fr); }
+    .calc-fields { grid-template-columns: 1fr 1fr; }
     .places .btn { justify-self: start; }
     .toolbar { grid-template-columns: 1fr 1fr; }
     .toolbar #sortSelect, .toolbar #payFilter, .toolbar .price-range, .toolbar #clearFiltersBtn { grid-column: 1 / -1; }
