@@ -1,6 +1,6 @@
 /* PD2Hub: the one stylesheet for every page.
-   The look is a heist floor plan. Dark theme = blueprint, light theme = drafting paper.
-   Walls are thick lines, doors are gaps in them, and hazard yellow marks what you can act on. */
+   The look is a heist floor plan: walls are thick lines, doors are gaps in them,
+   and orange marks what you can act on. */
 
 /* --- FONTS (served from this site, so no visitor data goes to a font host) --- */
 @font-face { font-family: 'Stick No Bills'; font-weight: 700 800; font-display: swap; src: url(fonts/stick-no-bills.woff2) format('woff2'); }
@@ -13,48 +13,58 @@
 @font-face { font-family: 'Barlow'; font-weight: 700; font-display: swap; src: url(fonts/barlow-700-ext.woff2) format('woff2'); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C4; }
 
 /* --- COLOURS --- */
+/* Charcoal and orange, with one glow colour per room on the home page */
 :root {
     color-scheme: dark;
-    --ground: #122d52;
-    --raised: #1a3a66;
-    --well: #0d2340;
-    --line: #44669a;
-    --wall: #dbe7f7;
-    --text: #eef4fc;
-    --muted: #b4c6de;
-    --link: #ffd23f;
-    --action: #ffd23f;
-    --action-ink: #14233a;
-    --danger: #ff9c8f;
-    --good: #7fe0a3;
-    --paper-line: rgba(180, 206, 240, 0.09);
-    --rarity-common: #c3cbd6;
-    --rarity-uncommon: #6fd07a;
-    --rarity-rare: #6db8ff;
-    --rarity-epic: #c792ff;
-    --rarity-legendary: #ffb04d;
+    --ground: #18171c;
+    --raised: #242329;
+    --well: #131216;
+    --line: #45434f;
+    --wall: #5b5966;
+    --text: #ffffff;
+    --muted: #aeacb6;
+    --link: #ffae4f;
+    --action: #ffae4f;
+    --action-deep: #e48c24;
+    --action-ink: #1c1408;
+    --danger: #ff7d79;
+    --good: #5fd18a;
+    --paper-line: rgba(255, 174, 79, 0.06);
+    --tone-orange: #ffae4f;
+    --tone-blue: #7686ff;
+    --tone-green: #53c37c;
+    --tone-purple: #d060ff;
+    --rarity-common: #b9b7c2;
+    --rarity-uncommon: #53c37c;
+    --rarity-rare: #7686ff;
+    --rarity-epic: #d060ff;
+    --rarity-legendary: #ffae4f;
     --wall-w: 5px;
     --display: 'Stick No Bills', Impact, 'Arial Narrow', sans-serif;
 }
 
 :root[data-theme="light"] {
     color-scheme: light;
-    --ground: #edf1f6;
+    --ground: #f4f3f6;
     --raised: #ffffff;
-    --well: #dfe6ef;
-    --line: #a9b9ce;
-    --wall: #17335f;
-    --text: #14233a;
-    --muted: #4a5d7a;
-    --link: #1d4f9e;
+    --well: #e6e4ea;
+    --line: #c4c1cc;
+    --wall: #2f2d36;
+    --text: #1e1d22;
+    --muted: #5c5a66;
+    --link: #994c00;
     --danger: #b3261e;
     --good: #1c6b39;
-    --paper-line: rgba(23, 51, 95, 0.07);
-    --rarity-common: #6b7787;
-    --rarity-uncommon: #2e7d32;
-    --rarity-rare: #1565c0;
-    --rarity-epic: #7b1fa2;
-    --rarity-legendary: #c25400;
+    --paper-line: rgba(153, 76, 0, 0.07);
+    --tone-orange: #c46a00;
+    --tone-blue: #4353d6;
+    --tone-green: #217a45;
+    --tone-purple: #9a2cc7;
+    --rarity-common: #6f6d79;
+    --rarity-uncommon: #217a45;
+    --rarity-rare: #4353d6;
+    --rarity-epic: #9a2cc7;
+    --rarity-legendary: #c46a00;
 }
 
 /* --- BASICS --- */
@@ -119,7 +129,7 @@ h3 { font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
     display: inline-block;
     border: 2px solid var(--action);
     border-radius: 3px;
-    background: var(--action);
+    background: var(--action-deep) linear-gradient(var(--action), var(--action-deep)) border-box;
     color: var(--action-ink);
     font-weight: 700;
     line-height: 1.25;
@@ -129,7 +139,7 @@ h3 { font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
     cursor: pointer;
     transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
-.btn:hover, .btn-submit:hover, .btn-trade-offer:hover, .btn-small-inline.primary:hover { background: #ffe184; border-color: #ffe184; }
+.btn:hover, .btn-submit:hover, .btn-trade-offer:hover, .btn-small-inline.primary:hover { background: #ffc683; border-color: #ffc683; }
 .btn-submit { display: block; width: 100%; font-size: 1.1rem; padding: 0.85rem 1.25rem; }
 .btn:disabled, .btn-submit:disabled, .btn-import:disabled { opacity: 0.6; cursor: default; }
 .btn-quiet, .btn-import, .btn-small, .btn-small-inline:not(.primary) { background: none; border-color: var(--line); color: var(--text); }
@@ -163,9 +173,14 @@ a.room:hover { background-color: var(--raised); }
 a.room:hover h2 { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.14em; }
 a.room:focus-visible { outline-offset: -8px; z-index: 3; }
 .room h2 { margin-top: auto; }
-.room p { margin-top: 0.4rem; color: var(--muted); }
+.room p { margin-top: 0.4rem; }
+.room-vault { --tone: var(--tone-orange); }
+.room-market { --tone: var(--tone-blue); }
+.room-trade { --tone: var(--tone-green); }
+.room-crew { --tone: var(--tone-purple); }
+.room-vault, .room-market, .room-trade, .room-crew { background-image: linear-gradient(to top, color-mix(in srgb, var(--tone) 36%, transparent), transparent 78%); }
 .room .live { color: var(--text); font-weight: 600; }
-.drawing { fill: none; stroke: var(--wall); stroke-width: 1.5; opacity: 0.85; height: 92px; align-self: flex-start; margin-bottom: 1.25rem; }
+.drawing { fill: none; stroke: var(--tone, var(--wall)); stroke-width: 1.5; height: 92px; align-self: flex-start; margin-bottom: 1.25rem; }
 
 .room-hall {
     grid-column: span 7;
@@ -375,7 +390,7 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .report-actions { display: flex; gap: 0.5rem; }
 
 /* --- TOAST --- */
-.toast { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 2000; max-width: min(26rem, calc(100vw - 2.5rem)); background: var(--action); color: var(--action-ink); font-weight: 600; padding: 0.9rem 1.2rem; border-radius: 3px; box-shadow: 0 6px 24px rgba(5, 16, 34, 0.45); opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity 0.2s, transform 0.2s, visibility 0.2s; }
+.toast { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 2000; max-width: min(26rem, calc(100vw - 2.5rem)); background: var(--action); color: var(--action-ink); font-weight: 600; padding: 0.9rem 1.2rem; border-radius: 3px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5); opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity 0.2s, transform 0.2s, visibility 0.2s; }
 .toast.show { opacity: 1; visibility: visible; transform: none; }
 
 /* --- FOOTER --- */
