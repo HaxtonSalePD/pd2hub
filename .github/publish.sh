@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Publishes the website to both addresses and waits until both are live:
 #   https://haxtonsalepd.github.io/pd2hub/   (this repo)
-#   https://pd2hub.github.io             (automatic copy)
+#   https://pd2hub.github.io                 (automatic copy)
 # Usage, after committing:  bash .github/publish.sh
 #
 # The copy also has a 15-minute timer, but GitHub may run it late or not at all, so this
