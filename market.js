@@ -157,21 +157,34 @@ function createListingCard(listing, currentUser) {
         tags.append(el('span', 'mine-tag', 'Your listing'));
     }
 
+    const priceLine = el('p', 'listing-price', formatPrice(listing.priceCents) + (listing.quantity > 1 ? ' each' : ''));
+
     card.append(
         tags,
         el('h3', null, listing.itemName),
-        el('p', 'listing-price', formatPrice(listing.priceCents) + (listing.quantity > 1 ? ' each' : '')),
+        priceLine,
         el('p', 'listing-price-label', 'in skins, at Steam prices')
     );
 
-    // Discount vs the Steam Community Market, as a corner badge
+    // Comparison with the Steam Community Market: a corner badge for scanning,
+    // plus the Steam price in words so it can be read without hovering
     if (typeof listing.steamPriceCents === 'number' && listing.steamPriceCents > 0) {
         const diff = listing.steamPriceCents - listing.priceCents;
         const pct = Math.round(Math.abs(diff) / listing.steamPriceCents * 100);
         if (pct >= 3) {
             const badge = el('span', `discount-badge ${diff > 0 ? 'good' : 'bad'}`, `${diff > 0 ? '−' : '+'}${pct}%`);
-            badge.title = `Steam Community Market price: ${formatPrice(listing.steamPriceCents)}`;
             card.append(badge);
+        }
+        const steamPrice = formatPrice(listing.steamPriceCents);
+        if (pct < 3) {
+            card.append(el('p', 'steam-compare', `Close to the Steam price (${steamPrice})`));
+        } else if (diff > 0) {
+            const old = el('s', 'steam-price');
+            old.append(el('span', 'sr-only', 'Steam price '), steamPrice);
+            priceLine.append(' ', old);
+            card.append(el('p', 'steam-compare good', `${pct}% below the Steam price`));
+        } else {
+            card.append(el('p', 'steam-compare bad', `${pct}% above the Steam price (${steamPrice})`));
         }
     }
 

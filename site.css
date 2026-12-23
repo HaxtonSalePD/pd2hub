@@ -86,6 +86,7 @@ a { color: var(--link); text-underline-offset: 0.18em; }
 /* Starts hidden; the scripts reveal it by setting style.display */
 .is-off { display: none; }
 strong { font-weight: 700; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 h1, h2 { font-family: var(--display); font-weight: 800; text-transform: uppercase; text-wrap: balance; letter-spacing: 0.01em; }
 h1 { font-size: clamp(2.6rem, 6.2vw, 4.5rem); line-height: 0.95; }
@@ -298,6 +299,10 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .mine-tag { color: var(--text); font-weight: 700; }
 .listing-card h3 { margin-top: 0.2rem; overflow-wrap: anywhere; }
 .listing-price { font-weight: 700; font-size: 1.6rem; line-height: 1.2; margin-top: 0.6rem; }
+.steam-price { color: var(--muted); font-size: 1.1rem; font-weight: 400; margin-left: 0.3rem; }
+.steam-compare { font-weight: 600; font-size: 0.98rem; margin-top: 0.3rem; }
+.steam-compare.good { color: var(--good); }
+.steam-compare.bad { color: var(--danger); }
 .listing-price-label, .listing-date { color: var(--muted); font-size: 0.92rem; }
 .discount-badge { position: absolute; top: 0.7rem; right: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 3px; font-weight: 700; background: var(--raised); }
 .discount-badge.good { color: var(--good); }
