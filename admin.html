@@ -8,7 +8,7 @@
     <title>Giveaway Admin | PD2Hub</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="site.css?v=16">
+    <link rel="stylesheet" href="site.css?v=17">
     <script src="theme.js"></script>
 </head>
 <body>
@@ -66,8 +66,9 @@
                 <div id="trafficBody" hidden>
                     <div class="stat-tiles" id="trafficTiles"></div>
                     <div class="panel">
-                        <h3>Visits per day</h3>
-                        <div class="traffic-chart" id="trafficChart" tabindex="0" role="img" aria-label="Column chart of visits per day. Use the left and right arrow keys to read each day, or open the table below.">
+                        <h3>Visits and visitors per day</h3>
+                        <p class="chart-legend"><span><span class="chart-key visits"></span>Visits</span><span><span class="chart-key visitors"></span>Different visitors</span></p>
+                        <div class="traffic-chart" id="trafficChart" tabindex="0" role="img" aria-label="Column chart of visits and different visitors per day. Use the left and right arrow keys to read each day, or open the table below.">
                             <div class="chart-tip" id="trafficTip" role="status" hidden></div>
                         </div>
                         <details class="skin-group">
@@ -181,7 +182,7 @@
 
     <script src="main.js?v=8"></script>
     <script src="admin.js?v=4"></script>
-    <script src="admin-traffic.js?v=2"></script>
+    <script src="admin-traffic.js?v=3"></script>
 
 </body>
 </html>

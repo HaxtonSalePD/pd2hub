@@ -140,8 +140,10 @@ function drawTrafficChart() {
     const height = 230, left = 44, right = 4, top = 22, bottom = 28;
     const plotHeight = height - top - bottom;
     const band = (width - left - right) / days.length;
-    const barWidth = Math.max(2, Math.min(24, band - 2));
-    const highest = Math.max(...days.map(d => d.visits));
+    // Two bars per day, visits and visitors, closer together when many days have to fit
+    const gap = band >= 9 ? 2 : band >= 6 ? 1 : 0;
+    const barWidth = Math.max(1, Math.min(24, (band * 0.8 - gap) / 2));
+    const highest = Math.max(...days.map(d => Math.max(d.visits, d.visitors ?? 0)));
     const max = axisTop(highest);
     const y = value => top + plotHeight * (1 - value / max);
 
@@ -154,19 +156,21 @@ function drawTrafficChart() {
     }
     // Date labels as close together as they fit, always including today
     const every = Math.max(1, Math.ceil(62 / band));
-    const peak = days.findIndex(d => d.visits === highest);
+    const peak = days.findIndex(d => Math.max(d.visits, d.visitors ?? 0) === highest);
     days.forEach((d, i) => {
-        const x = left + band * i + (band - barWidth) / 2;
         const middle = left + band * (i + 0.5);
-        const barHeight = plotHeight * d.visits / max;
-        if (d.visits > 0) {
+        const bars = [['visits', d.visits, middle - gap / 2 - barWidth], ['visitors', d.visitors, middle + gap / 2]];
+        for (const [series, value, x] of bars) {
+            if (!value) continue; // none, or visitors were not counted yet
+            const barHeight = plotHeight * value / max;
             const r = Math.min(4, barWidth / 2, barHeight);
             const base = y(0);
-            chart.append(svg('path', { class: 'chart-bar', 'data-day': i,
+            chart.append(svg('path', { class: `chart-bar ${series}`, 'data-day': i,
                 d: `M${x} ${base}V${base - barHeight + r}Q${x} ${base - barHeight} ${x + r} ${base - barHeight}H${x + barWidth - r}Q${x + barWidth} ${base - barHeight} ${x + barWidth} ${base - barHeight + r}V${base}Z` }));
         }
         if (highest > 0 && i === peak) {
-            chart.append(svg('text', { class: 'chart-value', x: Math.min(Math.max(middle, left + 12), width - 14), y: y(d.visits) - 7, 'text-anchor': 'middle' }, count(d.visits)));
+            const overBar = middle + (d.visits === highest ? -1 : 1) * (gap + barWidth) / 2;
+            chart.append(svg('text', { class: 'chart-value', x: Math.min(Math.max(overBar, left + 12), width - 14), y: y(highest) - 7, 'text-anchor': 'middle' }, count(highest)));
         }
         if ((days.length - 1 - i) % every === 0 && middle > left + 14) {
             const last = i === days.length - 1;
@@ -186,9 +190,13 @@ function showTrafficDay(i) {
     const day = trafficData.days[i];
     shownDay = i;
     box.querySelectorAll('.chart-bar').forEach(bar => bar.classList.toggle('dimmed', Number(bar.dataset.day) !== i));
-    const visits = el('p', 'tip-main');
-    visits.append(el('strong', null, count(day.visits)), day.visits === 1 ? ' visit' : ' visits');
-    const people = day.visitors === null ? [] : [el('p', null, `${count(day.visitors)} different visitor${day.visitors === 1 ? '' : 's'}`)];
+    const line = (series, n, word) => {
+        const p = el('p', 'tip-main');
+        p.append(el('span', `chart-key ${series}`), el('strong', null, count(n)), ` ${word}${n === 1 ? '' : 's'}`);
+        return p;
+    };
+    const visits = line('visits', day.visits, 'visit');
+    const people = day.visitors === null ? [] : [line('visitors', day.visitors, 'different visitor')];
     tip.replaceChildren(visits, ...people, el('p', null, `${count(day.views)} page view${day.views === 1 ? '' : 's'}`), el('p', 'tip-day', fullDay(day.day)));
     tip.hidden = false;
     const middle = Number(box.dataset.left) + Number(box.dataset.band) * (i + 0.5);
