@@ -33,13 +33,8 @@ function steamPriceText(skin) {
 function skinRow(skin, details) {
     const row = el('div', 'prize-row');
     if (/^#[0-9a-f]{6}$/i.test(skin.color || '')) row.style.setProperty('--rarity-color', skin.color);
-    if (skin.image) {
-        const img = el('img');
-        img.src = skin.image;
-        img.alt = '';
-        img.loading = 'lazy';
-        row.append(img);
-    }
+    const img = skinImage(skin.image, skin.imageLarge);
+    if (img) row.append(img);
     const text = el('div', 'skin-text');
     text.append(el('div', 'inv-name', skin.name), el('div', 'inv-meta', details));
     row.append(text);
@@ -93,13 +88,8 @@ function drawTiles() {
         tile.tabIndex = 0;
         if (/^#[0-9a-f]{6}$/i.test(skin.color || '')) tile.style.setProperty('--rarity-color', skin.color);
         const picture = el('div', 'tile-picture');
-        if (skin.image) {
-            const img = el('img');
-            img.src = skin.image;
-            img.alt = '';
-            img.loading = 'lazy';
-            picture.append(img);
-        }
+        const img = skinImage(skin.image, skin.imageLarge);
+        if (img) picture.append(img);
         const left = skin.available ?? skin.count;
         if (left > 1) picture.append(el('span', 'tile-count', `×${left}`));
         picture.append(el('span', 'tile-price'));

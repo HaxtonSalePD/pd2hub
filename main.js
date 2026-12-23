@@ -400,21 +400,38 @@ function metalValueText(cents) {
         { style: 'currency', currency: 'USD', maximumFractionDigits: cents < 10 ? 3 : 2 });
 }
 
+// --- SKIN PICTURES ---
+// Steam has two pictures of most skins: a small one that always works, and one about three
+// times larger. The large one is used where there is one (class "sharp"; it has narrower
+// margins), and the small one takes over if it can't be loaded. Returns null without a picture.
+const isSkinPicture = url => typeof url === 'string' && url.startsWith('https://community.cloudflare.steamstatic.com/economy/image/');
+function skinImage(small, large) {
+    if (!isSkinPicture(small)) return null;
+    const img = document.createElement('img');
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    if (isSkinPicture(large)) {
+        img.className = 'sharp';
+        img.addEventListener('error', () => {
+            img.classList.remove('sharp');
+            img.src = small;
+        }, { once: true });
+        img.src = large;
+    } else {
+        img.src = small;
+    }
+    return img;
+}
+
 // --- PRIZES IN THE VAULT (home and giveaway page) ---
 // Shows up to six prizes behind the door; with more, the last place says how many are left
 const VAULT_PLACES = 6;
 function fillVault(inside, giveaway) {
     const prizes = Array.isArray(giveaway.prizes) ? giveaway.prizes : [{ image: giveaway.prizeImage }];
-    const pictures = prizes
-        .map(p => p.image)
-        .filter(url => typeof url === 'string' && url.startsWith('https://community.cloudflare.steamstatic.com/economy/image/'));
+    const pictures = prizes.map(p => skinImage(p.image, p.imageLarge)).filter(Boolean);
     const shown = pictures.length > VAULT_PLACES ? pictures.slice(0, VAULT_PLACES - 1) : pictures;
-    const items = shown.map(url => {
-        const img = document.createElement('img');
-        img.src = url;
-        img.alt = '';
-        return img;
-    });
+    const items = [...shown];
     if (shown.length < pictures.length) {
         const more = document.createElement('span');
         more.className = 'vault-more';
@@ -453,13 +470,8 @@ async function loadGiveawayInfo() {
                 const row = document.createElement('div');
                 row.className = 'prize-row';
                 if (typeof p.color === 'string' && /^#[0-9a-f]{6}$/i.test(p.color)) row.style.setProperty('--rarity-color', p.color);
-                if (typeof p.image === 'string' && p.image.startsWith('https://community.cloudflare.steamstatic.com/economy/image/')) {
-                    const img = document.createElement('img');
-                    img.src = p.image;
-                    img.alt = '';
-                    img.loading = 'lazy';
-                    row.append(img);
-                }
+                const picture = skinImage(p.image, p.imageLarge);
+                if (picture) row.append(picture);
                 const info = document.createElement('div');
                 const name = document.createElement('div');
                 name.textContent = p.quantity > 1 ? `${p.name} ×${p.quantity}` : p.name;

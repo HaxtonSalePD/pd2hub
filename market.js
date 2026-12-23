@@ -185,12 +185,9 @@ function skinHeading(listing) {
 // The skin under a light in its rarity colour
 function skinPicture(listing, className) {
     const box = el('div', className);
-    if (typeof listing.imageUrl === 'string'
-        && listing.imageUrl.startsWith('https://community.cloudflare.steamstatic.com/economy/image/')) {
-        const img = el('img', 'listing-img');
-        img.src = listing.imageUrl;
-        img.alt = '';
-        img.loading = 'lazy';
+    const img = skinImage(listing.imageUrl, listing.imageLargeUrl);
+    if (img) {
+        img.classList.add('listing-img');
         box.append(img);
     }
     return box;
@@ -419,17 +416,14 @@ function fillGateCase(listings) {
     const box = document.getElementById('gateCase');
     if (!box || !box.hidden || getSavedUser()) return;
     const best = listings
-        .filter(l => typeof l.imageUrl === 'string' && l.imageUrl.startsWith('https://community.cloudflare.steamstatic.com/economy/image/'))
+        .filter(l => isSkinPicture(l.imageUrl))
         .sort((a, b) => (b.steamPriceCents || 0) - (a.steamPriceCents || 0))
         .slice(0, 3);
     if (best.length < 3) return;
     box.replaceChildren(...best.map(l => {
         const tile = el('div', `gate-skin rarity-${RARITY_CLASSES[l.rarity] || 'common'}`);
         if (/^#[0-9a-f]{6}$/i.test(l.rarityColor || '')) tile.style.setProperty('--rarity-color', l.rarityColor);
-        const img = el('img');
-        img.src = l.imageUrl;
-        img.alt = '';
-        tile.append(img);
+        tile.append(skinImage(l.imageUrl, l.imageLargeUrl));
         return tile;
     }));
     box.hidden = false;

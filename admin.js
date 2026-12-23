@@ -232,13 +232,8 @@ function renderPrizeGrid(items) {
         const avail = (item.available ?? item.count) - pooled;
         if (avail <= 0) return null;
         const tile = el('div', 'inv-tile');
-        if (item.image) {
-            const img = el('img');
-            img.src = item.image;
-            img.alt = '';
-            img.loading = 'lazy';
-            tile.append(img);
-        }
+        const img = skinImage(item.image, item.imageLarge);
+        if (img) tile.append(img);
         const name = el('div', 'inv-name', item.name);
         if (item.color && /^#[0-9a-f]{6}$/i.test(item.color)) tile.style.setProperty('--rarity-color', item.color);
         tile.append(name);
