@@ -123,7 +123,7 @@ function openReportPanel(actions, listingId) {
 
 function createListingCard(listing, currentUser) {
     const rarityClass = RARITY_CLASSES[listing.rarity] || 'common';
-    const card = el('div', `card listing-card rarity-${rarityClass}`);
+    const card = el('div', `listing-card rarity-${rarityClass}`);
 
     // Steam's official color for this exact item wins over the generic rarity palette
     if (typeof listing.rarityColor === 'string' && /^#[0-9a-f]{6}$/i.test(listing.rarityColor)) {
@@ -142,26 +142,26 @@ function createListingCard(listing, currentUser) {
 
     const tags = el('div', 'listing-tags');
     if (listing.rarity) {
-        tags.append(el('span', 'card-tag rarity-tag', listing.rarity));
+        tags.append(el('span', 'rarity-tag', listing.rarity));
     }
     if (listing.condition) {
-        tags.append(el('span', 'card-tag condition-tag', listing.condition));
+        tags.append(el('span', 'condition-tag', listing.condition));
     }
     if (listing.statBoost) {
-        tags.append(el('span', 'card-tag condition-tag', 'Stat Boost'));
+        tags.append(el('span', 'condition-tag', 'Stat Boost'));
     }
     if (listing.quantity > 1) {
-        tags.append(el('span', 'card-tag mine-tag', `×${listing.quantity}`));
+        tags.append(el('span', 'mine-tag', `×${listing.quantity}`));
     }
     if (currentUser && currentUser.steamId === listing.sellerSteamId) {
-        tags.append(el('span', 'card-tag mine-tag', 'Your listing'));
+        tags.append(el('span', 'mine-tag', 'Your listing'));
     }
 
     card.append(
         tags,
         el('h3', null, listing.itemName),
         el('p', 'listing-price', formatPrice(listing.priceCents) + (listing.quantity > 1 ? ' each' : '')),
-        el('p', 'listing-price-label', 'Wants skins worth about this much')
+        el('p', 'listing-price-label', 'in skins, at Steam prices')
     );
 
     // Discount vs the Steam Community Market, as a corner badge
@@ -199,27 +199,26 @@ function createListingCard(listing, currentUser) {
 
     const actions = el('div', 'listing-actions');
     if (currentUser && currentUser.steamId === listing.sellerSteamId) {
-        const soldBtn = el('button', 'btn-trade-offer', 'Mark Sold');
+        const soldBtn = el('button', 'btn-trade-offer', 'Mark as sold');
         soldBtn.type = 'button';
-        soldBtn.style.border = 'none';
         if ((listing.quantity || 1) > 1) {
             soldBtn.addEventListener('click', () => openSoldPanel(actions, listing));
         } else {
             armButton(soldBtn, 'Click again to confirm', () => markSold(listing, 1));
         }
-        const removeBtn = el('button', 'btn-remove', 'Remove Listing');
+        const removeBtn = el('button', 'btn-remove', 'Remove listing');
         removeBtn.type = 'button';
         armButton(removeBtn, 'Click again to remove', () => removeListing(listing.id));
         actions.append(soldBtn, removeBtn);
     } else {
         if (listing.tradeLink && listing.tradeLink.startsWith('https://steamcommunity.com/tradeoffer/new/')) {
-            const tradeBtn = el('a', 'btn-trade-offer', 'Send Trade Offer');
+            const tradeBtn = el('a', 'btn-trade-offer', 'Send trade offer');
             tradeBtn.href = listing.tradeLink;
             tradeBtn.target = '_blank';
             tradeBtn.rel = 'noopener noreferrer';
             actions.append(tradeBtn);
         }
-        const reportBtn = el('button', 'btn-report', '⚠ Report this listing');
+        const reportBtn = el('button', 'btn-report', 'Report this listing');
         reportBtn.type = 'button';
         reportBtn.addEventListener('click', () => openReportPanel(actions, listing.id));
         actions.append(reportBtn);
@@ -251,7 +250,7 @@ async function loadListings(append = false) {
     if (append) {
         loadMoreBtn.disabled = true;
     } else {
-        status.textContent = 'Opening the vault… (the free server wakes from its nap in under a minute)';
+        status.textContent = 'Loading listings. If the server was asleep, this can take up to a minute.';
     }
 
     try {
@@ -269,10 +268,10 @@ async function loadListings(append = false) {
         shownCount = append ? shownCount + listings.length : listings.length;
         const more = listings.length === LISTINGS_PAGE_SIZE;
         loadMoreBtn.hidden = !more;
+        const filtered = ['search', 'rarity', 'condition'].some(key => params.get(key));
+        document.getElementById('listingsEmpty').hidden = shownCount > 0 || filtered;
         status.textContent = shownCount === 0
-            ? (params.get('search')
-                ? 'No listings match your search.'
-                : 'The table’s empty — sign in and be the first to put loot on it.')
+            ? (filtered ? 'No listings match. Try fewer filters.' : '')
             : `${shownCount}${more ? '+' : ''} listing${shownCount === 1 ? '' : 's'}`;
     } catch (err) {
         if (requestId !== latestRequestId) return;
@@ -375,7 +374,7 @@ function drawInventoryTiles(items) {
             tile.append(img);
         }
         const name = el('div', 'inv-name', item.name);
-        if (item.color && /^#[0-9a-f]{6}$/i.test(item.color)) name.style.color = item.color;
+        if (item.color && /^#[0-9a-f]{6}$/i.test(item.color)) tile.style.setProperty('--rarity-color', item.color);
         tile.append(name);
 
         const left = item.available ?? item.count;
@@ -415,8 +414,6 @@ function selectInvItem(item, tile) {
     }
     const info = el('div');
     const name = el('div', 'inv-name', item.name);
-    name.style.fontSize = '1rem';
-    if (item.color && /^#[0-9a-f]{6}$/i.test(item.color)) name.style.color = item.color;
     info.append(name);
     const metaParts = [item.condition, item.rarity].filter(Boolean);
     if (metaParts.length) info.append(el('div', 'inv-meta', metaParts.join(' · ')));
@@ -428,7 +425,7 @@ function selectInvItem(item, tile) {
     apiRequest(`/api/steam-price?name=${encodeURIComponent(fullName)}`)
         .then(d => {
             priceLine.textContent = d.cents > 0
-                ? `Steam price: ${formatPrice(d.cents)} — undercut it a bit to trade fast`
+                ? `Steam price: ${formatPrice(d.cents)}. Ask a little less to trade fast.`
                 : 'Steam price: unknown for this item';
         })
         .catch(() => { priceLine.remove(); });
@@ -460,7 +457,7 @@ async function importInventory() {
     // Right after a deploy, the browser can hold an older copy of the page than of
     // this script. Bail out with a hint instead of crashing on a missing container.
     if (!document.getElementById('inventoryGrid') || !document.getElementById('selectedItemPanel')) {
-        showToast('The site just updated — please refresh the page (Ctrl+F5) and try again.');
+        showToast('The site just updated. Please refresh the page (Ctrl+F5) and try again.');
         return;
     }
     const hint = document.getElementById('importHint');
@@ -476,9 +473,9 @@ async function importInventory() {
         }
         renderInventoryGrid(data.items);
         inventoryLoaded = true;
-        hint.textContent = `${data.items.length} items — click one to select it. Name, condition and rarity are locked to Steam’s data.`;
+        hint.textContent = `${data.items.length} items. Click one to select it. Name, condition and rarity are locked to Steam’s data.`;
     } catch (err) {
-        hint.textContent = 'Could not load your inventory — make sure it is set to public, then try again.';
+        hint.textContent = 'Could not load your inventory. Make sure it is set to public, then try again.';
         showToast(err.message);
     } finally {
         clearSkeletonTiles(grid);
@@ -499,7 +496,8 @@ function onSkinsToggle() {
         importInventory();
     } else {
         document.getElementById('inventoryGrid').style.display = 'none';
-        document.getElementById('importHint').textContent = 'Turn the toggle on to load your skins from Steam.';
+        document.getElementById('invFilter').style.display = 'none';
+        document.getElementById('importHint').textContent = 'Tick the box to load your skins from Steam.';
     }
 }
 
@@ -523,6 +521,7 @@ function switchTab(tab) {
         const tabBtn = document.querySelector(`.market-tab[data-tab="${key}"]`);
         tabBtn.classList.toggle('active', key === tab);
         tabBtn.setAttribute('aria-selected', String(key === tab));
+        tabBtn.tabIndex = key === tab ? 0 : -1;
     }
     try { localStorage.setItem('pd2_market_tab', tab); } catch {}
     history.replaceState(null, '', tab === 'browse' ? window.location.pathname : `#${tab}`);
@@ -610,6 +609,18 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('listingForm').addEventListener('submit', handleListingSubmit);
     document.querySelectorAll('.market-tab').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        // Left and right arrows move between tabs
+        btn.addEventListener('keydown', e => {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            const tabs = [...document.querySelectorAll('.market-tab')];
+            const next = tabs[(tabs.indexOf(btn) + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+            switchTab(next.dataset.tab);
+            next.focus();
+        });
+    });
+    document.getElementById('emptyListBtn').addEventListener('click', () => {
+        switchTab('sell');
+        document.getElementById('tab-sell').focus();
     });
     const skinsToggle = document.getElementById('showSkinsToggle');
     skinsToggle.addEventListener('change', onSkinsToggle);
@@ -617,9 +628,6 @@ document.addEventListener('DOMContentLoaded', () => {
         skinsToggle.checked = localStorage.getItem('pd2_show_skins') === '1' && !!getSavedUser();
     } catch {}
     initNoteCounter();
-    // The market notice starts collapsed on phones, open on wider screens
-    const notice = document.getElementById('marketNotice');
-    if (notice && window.innerWidth > 640) notice.open = true;
     document.getElementById('invFilter').addEventListener('input', onInvFilter);
     // Press "/" anywhere on the Browse tab to jump into the search box
     document.addEventListener('keydown', e => {

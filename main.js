@@ -6,28 +6,22 @@ function isSteamAvatar(url) {
 }
 
 // --- THEME MANAGEMENT ---
+// theme.js has already picked the theme; this wires up the button that changes it
 function initTheme() {
     const themeBtn = document.getElementById('themeToggleBtn');
-    const currentTheme = localStorage.getItem('theme');
-
-    if (currentTheme === 'light') {
-        document.body.classList.add('light-theme');
-        if (themeBtn) themeBtn.textContent = '🌙 Dark Mode';
-    }
-
-    if (themeBtn) {
-        themeBtn.addEventListener('click', () => {
-            document.body.classList.toggle('light-theme');
-            let theme = 'dark';
-            if (document.body.classList.contains('light-theme')) {
-                theme = 'light';
-                themeBtn.textContent = '🌙 Dark Mode';
-            } else {
-                themeBtn.textContent = '☀️ Light Mode';
-            }
-            localStorage.setItem('theme', theme);
-        });
-    }
+    if (!themeBtn) return;
+    const root = document.documentElement;
+    const label = () => {
+        const text = `Switch to ${root.dataset.theme === 'light' ? 'dark' : 'light'} theme`;
+        themeBtn.setAttribute('aria-label', text);
+        themeBtn.title = text;
+    };
+    label();
+    themeBtn.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+        label();
+    });
 }
 
 // --- NAVIGATION TOGGLE ---
@@ -165,29 +159,25 @@ function renderSteamUserBadge() {
 
     if (savedUser && authContainer) {
         const badge = document.createElement('div');
-        badge.style.cssText = 'display:flex;align-items:center;gap:0.6rem;background:rgba(255,194,26,0.1);padding:0.25rem 0.6rem;border-radius:20px;border:1px solid var(--accent-blue);';
+        badge.className = 'user-badge';
 
         if (isSteamAvatar(savedUser.avatar)) {
             const img = document.createElement('img');
             img.src = savedUser.avatar;
-            img.width = 26;
-            img.height = 26;
+            img.width = 30;
+            img.height = 30;
             img.alt = '';
-            img.style.cssText = 'border-radius:50%;vertical-align:middle;';
             badge.append(img);
         }
 
         const name = document.createElement('span');
         name.textContent = savedUser.username;
-        name.style.cssText = 'color:var(--accent-blue);font-weight:bold;font-size:0.85rem;';
+        name.title = savedUser.username;
         badge.append(name);
 
         const logoutBtn = document.createElement('button');
         logoutBtn.type = 'button';
-        logoutBtn.textContent = '✕';
-        logoutBtn.title = 'Log out';
-        logoutBtn.setAttribute('aria-label', 'Log out');
-        logoutBtn.style.cssText = 'background:transparent;border:none;color:var(--accent-red);cursor:pointer;font-weight:bold;font-size:0.8rem;margin-left:0.2rem;';
+        logoutBtn.textContent = 'Log out';
         logoutBtn.addEventListener('click', logoutSteam);
         badge.append(logoutBtn);
 
@@ -265,7 +255,7 @@ let sessionExpiryHandled = false;
 function handleExpiredSession() {
     if (sessionExpiryHandled) return;
     sessionExpiryHandled = true;
-    showToast('Your login expired — please sign in with Steam again.');
+    showToast('Your login expired. Please sign in with Steam again.');
     setTimeout(() => window.location.reload(), 2500);
 }
 
@@ -302,30 +292,24 @@ async function renderAdminNavLink() {
     navLinks.append(a);
 }
 
-// Giveaway page: show a friendly "you're in" state instead of letting the user
-// discover via an error that they already entered
-// No running giveaway: hide the prize details and close the form
+// No running giveaway: say so and take the entry form away
 function markGiveawayClosed() {
     const prizeEl = document.getElementById('prizeName');
-    if (prizeEl) {
-        prizeEl.textContent = 'No active giveaway right now';
-        prizeEl.style.color = '';
+    if (prizeEl) prizeEl.textContent = 'No giveaway running right now';
+    const metaEl = document.getElementById('prizeMeta');
+    if (metaEl) {
+        metaEl.textContent = 'The next round will show up on this page. Entering takes a Steam sign-in and your trade URL.';
+        metaEl.style.display = 'block';
     }
-    const countEl = document.getElementById('giveawayEntryCount');
-    if (countEl) countEl.style.display = 'none';
-    const tradeInput = document.getElementById('tradelink');
-    if (!tradeInput) return;
-    tradeInput.disabled = true;
-    tradeInput.closest('form').dataset.closed = '1';
-    const btn = tradeInput.closest('form').querySelector('button[type="submit"]');
-    if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Check back soon!';
-        btn.style.opacity = '0.75';
-        btn.style.cursor = 'default';
-    }
+    const form = document.getElementById('giveawayForm');
+    if (!form) return;
+    form.dataset.closed = '1';
+    form.hidden = true;
+    document.getElementById('giveawayArea')?.classList.add('closed');
 }
 
+// Giveaway page: show a friendly "you're in" state instead of letting the user
+// discover via an error that they already entered
 function markGiveawayEntered() {
     const tradeInput = document.getElementById('tradelink');
     if (!tradeInput) return;
@@ -333,9 +317,7 @@ function markGiveawayEntered() {
     const btn = tradeInput.closest('form')?.querySelector('button[type="submit"]');
     if (!btn) return;
     btn.disabled = true;
-    btn.textContent = "You're in — good luck! 🍀";
-    btn.style.opacity = '0.75';
-    btn.style.cursor = 'default';
+    btn.textContent = 'You’re in. Good luck!';
     tradeInput.disabled = true;
 }
 
@@ -369,30 +351,29 @@ async function loadGiveawayInfo() {
         if (Array.isArray(data.prizes) && data.prizes.length > 1 && poolEl) {
             // Several prizes: show the pool as a list
             const total = data.prizes.reduce((sum, p) => sum + (p.quantity || 1), 0);
-            prizeEl.textContent = data.titleCustom ? data.prizeName : `Prize Pool — ${total} items`;
+            prizeEl.textContent = data.titleCustom ? data.prizeName : `Prize pool: ${total} items`;
             poolEl.replaceChildren(...data.prizes.map(p => {
                 const row = document.createElement('div');
-                row.style.cssText = 'display:flex;align-items:center;gap:0.8rem;padding:0.5rem 0;border-bottom:1px solid var(--border-color);';
+                row.className = 'prize-row';
+                if (typeof p.color === 'string' && /^#[0-9a-f]{6}$/i.test(p.color)) row.style.setProperty('--rarity-color', p.color);
                 if (typeof p.image === 'string' && p.image.startsWith('https://community.cloudflare.steamstatic.com/economy/image/')) {
                     const img = document.createElement('img');
                     img.src = p.image;
                     img.alt = '';
                     img.loading = 'lazy';
-                    img.style.cssText = 'width:72px;height:46px;object-fit:contain;flex-shrink:0;';
                     row.append(img);
                 }
                 const info = document.createElement('div');
                 const name = document.createElement('div');
                 name.textContent = p.quantity > 1 ? `${p.name} ×${p.quantity}` : p.name;
-                name.style.fontWeight = '600';
-                if (typeof p.color === 'string' && /^#[0-9a-f]{6}$/i.test(p.color)) name.style.color = p.color;
+                name.className = 'inv-name';
                 info.append(name);
                 const parts = [p.condition, p.rarity, p.statBoost ? 'Stat Boost' : null,
                     p.steamPriceCents > 0 ? `~${centsToUsd(p.steamPriceCents)} on Steam` : null].filter(Boolean);
                 if (parts.length) {
                     const meta = document.createElement('div');
                     meta.textContent = parts.join(' · ');
-                    meta.style.cssText = 'color:var(--text-muted);font-size:0.85rem;';
+                    meta.className = 'inv-meta';
                     info.append(meta);
                 }
                 row.append(info);
@@ -403,16 +384,13 @@ async function loadGiveawayInfo() {
             if (knownValue > 0) {
                 const totalRow = document.createElement('div');
                 totalRow.textContent = `Combined Steam value: ~${centsToUsd(knownValue)}`;
-                totalRow.style.cssText = 'color:var(--accent-blue);font-weight:600;padding-top:0.6rem;';
+                totalRow.className = 'prize-total';
                 poolEl.append(totalRow);
             }
             poolEl.style.display = 'block';
         } else {
             // Single prize (or free text)
             prizeEl.textContent = data.prizeName;
-            if (typeof data.prizeColor === 'string' && /^#[0-9a-f]{6}$/i.test(data.prizeColor)) {
-                prizeEl.style.color = data.prizeColor;
-            }
             if (imgEl && typeof data.prizeImage === 'string'
                 && data.prizeImage.startsWith('https://community.cloudflare.steamstatic.com/economy/image/')) {
                 imgEl.src = data.prizeImage;
@@ -440,11 +418,11 @@ async function loadGiveawayInfo() {
                 av.alt = '';
                 av.width = 22;
                 av.height = 22;
-                av.style.cssText = 'border-radius:50%;vertical-align:middle;margin-right:0.4rem;';
+                av.className = 'winner-avatar';
                 lastEl.append(av);
             }
             lastEl.append(`Last winner: ${data.lastWinner.username}`
-                + (data.lastWinner.prize ? ` — won ${data.lastWinner.prize}` : '')
+                + (data.lastWinner.prize ? `, won ${data.lastWinner.prize}` : '')
                 + ` (${new Date(data.lastWinner.drawnAt).toLocaleDateString()})`);
             lastEl.style.display = 'block';
         }
@@ -453,21 +431,20 @@ async function loadGiveawayInfo() {
             const renderCountdown = () => {
                 const ms = new Date(data.endsAt).getTime() - Date.now();
                 if (ms <= 0) {
-                    endsEl.textContent = 'This round has ended — winner incoming!';
+                    endsEl.textContent = 'This round has ended. Winner incoming!';
                     const tradeInput = document.getElementById('tradelink');
                     const btn = tradeInput?.closest('form')?.querySelector('button[type="submit"]');
                     if (tradeInput) tradeInput.disabled = true;
                     if (btn && !btn.disabled) {
                         btn.disabled = true;
                         btn.textContent = 'Round ended';
-                        btn.style.opacity = '0.75';
                     }
                     return true;
                 }
                 const d = Math.floor(ms / 86400000);
                 const h = Math.floor(ms / 3600000) % 24;
                 const m = Math.floor(ms / 60000) % 60;
-                endsEl.textContent = `⏳ Ends in ${d > 0 ? d + 'd ' : ''}${h}h ${m}m`;
+                endsEl.textContent = `Ends in ${d > 0 ? d + 'd ' : ''}${h}h ${m}m`;
                 return false;
             };
             endsEl.style.display = 'block';
@@ -484,7 +461,13 @@ async function loadGiveawayInfo() {
             countEl.style.display = 'block';
         }
     } catch {
-        // Server still waking up — the static prize text stays visible
+        // Never leave a made-up prize on screen when the server can't be reached
+        prizeEl.textContent = 'Could not load the giveaway';
+        const metaEl = document.getElementById('prizeMeta');
+        if (metaEl) {
+            metaEl.textContent = 'The server did not answer. Reload the page in a minute to try again.';
+            metaEl.style.display = 'block';
+        }
     }
 }
 

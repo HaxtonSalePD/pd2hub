@@ -2,635 +2,133 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://pd2hub-backend.onrender.com; img-src 'self' data: https://community.cloudflare.steamstatic.com https://community.steamstatic.com https://avatars.steamstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'self'; object-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://pd2hub-backend.onrender.com; img-src 'self' https://community.cloudflare.steamstatic.com https://community.steamstatic.com https://avatars.steamstatic.com; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
-    <title>Giveaway Admin | PD2Hub Central</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Allerta+Stencil&family=Oswald:wght@500;600&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="preconnect" href="https://pd2hub-backend.onrender.com"><link rel="preconnect" href="https://community.cloudflare.steamstatic.com"><link rel="preconnect" href="https://avatars.steamstatic.com">
-    <style>
-        :root {
-            --bg-dark: #0c0b09;
-            --card-bg: #15130f;
-            --accent-blue: #ffc21a;
-            --accent-red: #e5484d;
-            --accent-gold: #ffb300;
-            --text-main: #e0e0e0;
-            --text-muted: #a0a0a0;
-            --nav-bg: #12100c;
-            --border-color: #2e2a22;
-        }
-
-        body.light-theme {
-            --bg-dark: #f2efe8;
-            --card-bg: #fffdf7;
-            --accent-blue: #8a6a00;
-            --accent-red: #c92a2a;
-            --accent-gold: #b26a00;
-            --text-main: #1c1e21;
-            --text-muted: #606770;
-            --nav-bg: #e9e4d8;
-            --border-color: #d6cfc0;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Barlow', 'Segoe UI', Tahoma, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            line-height: 1.6;
-            transition: background-color 0.3s ease, color 0.3s ease;
-        }
-
-        header {
-            background: linear-gradient(rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.95)),
-                        radial-gradient(circle, #241c0d 0%, #0c0b09 100%);
-            border-bottom: 3px solid var(--accent-blue);
-            padding: 2.5rem 1rem;
-            text-align: center;
-        }
-
-        header h1 {
-            font-size: 2.5rem;
-            letter-spacing: 4px;
-            color: #fff;
-            text-transform: uppercase;
-            text-shadow: 0 0 10px rgba(255, 194, 26, 0.5);
-        }
-
-        header p {
-            color: var(--accent-blue);
-            font-weight: 600;
-            letter-spacing: 2px;
-            margin-top: 0.5rem;
-        }
-
-        nav {
-            background-color: var(--nav-bg);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            border-bottom: 1px solid var(--border-color);
-            transition: background-color 0.3s ease;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 1.5rem;
-            align-items: center;
-        }
-
-        nav a {
-            color: var(--text-main);
-            text-decoration: none;
-            font-weight: bold;
-            text-transform: uppercase;
-            font-size: 0.9rem;
-            padding: 0.4rem 0.8rem;
-            border-radius: 4px;
-            transition: all 0.2s ease;
-        }
-
-        nav a:hover {
-            color: var(--accent-blue);
-            background-color: rgba(255, 194, 26, 0.1);
-        }
-
-        .nav-toggle {
-            display: none;
-            background: transparent;
-            border: 2px solid var(--accent-blue);
-            color: var(--text-main);
-            font-size: 1.2rem;
-            padding: 0.2rem 0.6rem;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        .theme-toggle-btn {
-            background: transparent;
-            border: 2px solid var(--accent-blue);
-            color: var(--text-main);
-            padding: 0.3rem 0.8rem;
-            border-radius: 20px;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 0.85rem;
-            transition: all 0.2s ease;
-        }
-
-        .theme-toggle-btn:hover {
-            background-color: var(--accent-blue);
-            color: #000;
-        }
-
-        @media (max-width: 768px) {
-            .nav-toggle {
-                display: block;
-            }
-
-            nav {
-                flex-wrap: wrap;
-            }
-
-            .nav-links {
-                display: none;
-                flex-direction: column;
-                width: 100%;
-                gap: 0.5rem;
-                padding-top: 1rem;
-            }
-
-            .nav-links.active {
-                display: flex;
-            }
-
-            .nav-links a {
-                width: 100%;
-                text-align: center;
-                padding: 0.6rem;
-            }
-        }
-
-        .container {
-            max-width: 800px;
-            margin: 2rem auto;
-            padding: 0 1rem;
-        }
-
-        .section-title {
-            font-size: 1.8rem;
-            text-transform: uppercase;
-            border-left: 4px solid var(--accent-blue);
-            padding-left: 0.75rem;
-            margin-bottom: 1.5rem;
-            color: var(--text-main);
-        }
-
-        .card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-        }
-
-        .admin-status {
-            color: var(--text-muted);
-            margin-bottom: 2rem;
-        }
-
-        .entry-count {
-            font-size: 3rem;
-            font-weight: bold;
-            color: var(--accent-blue);
-            line-height: 1;
-        }
-
-        .entry-count-label {
-            color: var(--text-muted);
-            text-transform: uppercase;
-            font-size: 0.85rem;
-            font-weight: bold;
-            letter-spacing: 1px;
-            margin-bottom: 1.5rem;
-        }
-
-        .draw-help {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            margin-top: 0.75rem;
-        }
-
-        .current-prize {
-            color: var(--text-muted);
-            margin-bottom: 1rem;
-        }
-
-        .current-prize strong {
-            color: var(--accent-blue);
-        }
-
-        .admin-input {
-            width: 100%;
-            padding: 0.8rem;
-            background-color: var(--bg-dark);
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            color: var(--text-main);
-            font-size: 1rem;
-            margin-bottom: 1rem;
-        }
-
-        .admin-input:focus {
-            outline: none;
-            border-color: var(--accent-blue);
-            box-shadow: 0 0 8px rgba(255, 194, 26, 0.3);
-        }
-
-        .btn-danger {
-            background-color: var(--accent-red);
-            color: #fff;
-        }
-
-        .btn-danger:hover {
-            background-color: #fff;
-            color: var(--accent-red);
-        }
-
-        .report-actions {
-            display: flex;
-            gap: 0.5rem;
-            flex-shrink: 0;
-        }
-
-        .btn-small {
-            border: none;
-            border-radius: 4px;
-            padding: 0.5rem 0.8rem;
-            font-weight: bold;
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            cursor: pointer;
-        }
-
-        .btn-small.remove {
-            background-color: var(--accent-red);
-            color: #fff;
-        }
-
-        .btn-small.dismiss {
-            background: transparent;
-            border: 2px solid var(--border-color);
-            color: var(--text-muted);
-        }
-
-        .btn-small.dismiss:hover {
-            border-color: var(--accent-blue);
-            color: var(--text-main);
-        }
-
-        .inv-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: 0.75rem;
-            margin-bottom: 1rem;
-            max-height: 420px;
-            overflow-y: auto;
-            padding: 0.25rem;
-        }
-
-        .inv-tile {
-            background-color: var(--bg-dark);
-            border: 2px solid var(--border-color);
-            border-radius: 6px;
-            padding: 0.6rem;
-            cursor: pointer;
-            text-align: center;
-            transition: border-color 0.15s ease, transform 0.15s ease;
-        }
-
-        .inv-tile:hover {
-            border-color: var(--accent-blue);
-            transform: translateY(-2px);
-        }
-
-        .inv-tile.selected {
-            border-color: var(--accent-blue);
-            box-shadow: 0 0 10px rgba(255, 194, 26, 0.35);
-        }
-
-        /* Loading placeholders (see showSkeletonTiles in main.js) */
-        .inv-skeleton {
-            pointer-events: none;
-            cursor: default;
-            animation: skeleton-pulse 1.2s ease-in-out infinite alternate;
-        }
-
-        .inv-skeleton .sk-img {
-            height: 64px;
-            border-radius: 4px;
-            background-color: var(--border-color);
-            margin-bottom: 0.5rem;
-        }
-
-        .inv-skeleton .sk-line {
-            height: 0.7rem;
-            width: 80%;
-            margin: 0.35rem auto 0;
-            border-radius: 3px;
-            background-color: var(--border-color);
-        }
-
-        .inv-skeleton .sk-line.short {
-            width: 50%;
-        }
-
-        @keyframes skeleton-pulse {
-            from { opacity: 1; }
-            to { opacity: 0.45; }
-        }
-
-        .inv-tile img {
-            width: 100%;
-            height: 64px;
-            object-fit: contain;
-            margin-bottom: 0.4rem;
-        }
-
-        .inv-name {
-            font-weight: 600;
-            font-size: 0.82rem;
-            line-height: 1.25;
-            overflow-wrap: anywhere;
-        }
-
-        .inv-meta {
-            color: var(--text-muted);
-            font-size: 0.72rem;
-            margin-top: 0.25rem;
-        }
-
-        .btn-submit {
-            display: block;
-            width: 100%;
-            background-color: var(--accent-blue);
-            color: #000;
-            font-weight: bold;
-            font-size: 1rem;
-            text-transform: uppercase;
-            padding: 0.8rem;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .btn-submit:hover {
-            background-color: #fff;
-            transform: translateY(-2px) scale(1.01);
-            box-shadow: 0 4px 12px rgba(255, 194, 26, 0.4);
-        }
-
-        .btn-submit:disabled {
-            opacity: 0.6;
-            cursor: wait;
-        }
-
-        .winner-row {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            padding: 1rem 0;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .winner-row:last-child {
-            border-bottom: none;
-        }
-
-        .winner-row.latest {
-            border: 2px solid var(--accent-gold);
-            border-radius: 6px;
-            padding: 1rem;
-            margin-bottom: 1rem;
-        }
-
-        .winner-row img {
-            border-radius: 50%;
-            flex-shrink: 0;
-        }
-
-        .winner-info {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .winner-name {
-            color: var(--text-main);
-            font-weight: bold;
-            text-decoration: none;
-            overflow-wrap: anywhere;
-        }
-
-        .winner-name:hover {
-            color: var(--accent-blue);
-        }
-
-        .winner-badge {
-            display: inline-block;
-            color: var(--accent-gold);
-            font-size: 0.75rem;
-            font-weight: bold;
-            text-transform: uppercase;
-            margin-left: 0.5rem;
-        }
-
-        .winner-meta {
-            color: var(--text-muted);
-            font-size: 0.85rem;
-        }
-
-        .btn-trade-offer {
-            flex-shrink: 0;
-            background-color: var(--accent-blue);
-            color: #000;
-            font-weight: bold;
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            text-decoration: none;
-            padding: 0.5rem 0.8rem;
-            border-radius: 4px;
-        }
-
-        .btn-trade-offer:hover {
-            background-color: #fff;
-        }
-
-        @media (max-width: 600px) {
-            .winner-row {
-                flex-wrap: wrap;
-            }
-
-            .btn-trade-offer {
-                width: 100%;
-                text-align: center;
-            }
-        }
-
-        .toast {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background-color: var(--card-bg);
-            color: var(--text-main);
-            border: 2px solid var(--accent-blue);
-            padding: 1rem 1.5rem;
-            border-radius: 6px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(20px);
-            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
-            z-index: 2000;
-        }
-
-        .toast.show {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
-        }
-
-        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
-            outline: 2px solid var(--accent-blue);
-            outline-offset: 2px;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation: none !important;
-                transition: none !important;
-            }
-        }
-
-        footer {
-            text-align: center;
-            padding: 2rem;
-            background-color: var(--nav-bg);
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            border-top: 1px solid var(--border-color);
-        }
-        /* Light theme: the dark gold needs white text to stay readable */
-        body.light-theme .btn-submit,
-        body.light-theme .btn-trade,
-        body.light-theme .btn {
-            color: #fff;
-        }
-
-        /* --- PAYDAY THEME --- */
-        header h1 {
-            font-family: 'Allerta Stencil', Impact, 'Arial Black', sans-serif;
-            text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
-        }
-
-        header {
-            border-bottom: 8px solid;
-            border-image: repeating-linear-gradient(-45deg, var(--accent-blue) 0 16px, #0b0a08 16px 32px) 8;
-        }
-
-        .section-title, nav a, .theme-toggle-btn, button, .btn, .btn-trade, .btn-submit,
-        .btn-trade-offer, .btn-remove, .btn-import, .btn-small {
-            font-family: 'Oswald', 'Barlow', sans-serif;
-            letter-spacing: 1px;
-        }
-
-    </style>
-
+    <title>Giveaway Admin | PD2Hub</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="site.css">
+    <script src="theme.js"></script>
 </head>
 <body>
+    <a class="skip-link" href="#main">Skip to content</a>
 
-    <header>
-        <h1>Giveaway Admin</h1>
-        <p>Crew Management — Draws, Prizes & a Clean Market</p>
+    <header class="topbar">
+        <div class="wrap">
+            <a class="brand" href="index.html" aria-label="PD2Hub home">PD2<b>HUB</b></a>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Menu"></button>
+            <nav class="nav-links" id="navLinks" aria-label="Main">
+                <a href="index.html">Home</a>
+                <a href="market.html">Market</a>
+                <a href="giveaway.html">Giveaway</a>
+                <a href="trade.html">Trading</a>
+                <a href="rules.html">Rules</a>
+            </nav>
+            <div class="nav-auth" id="navAuthContainer">
+                <a href="#" class="steam-login-btn" id="steamAuthBtn">
+                    <img src="https://community.cloudflare.steamstatic.com/public/images/signinthroughsteam/sits_01.png" width="180" height="35" alt="Sign in through Steam">
+                </a>
+                <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Switch theme"></button>
+            </div>
+        </div>
     </header>
 
-    <nav>
-        <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
-        <div class="nav-links" id="navLinks">
-            <a href="index.html">Home</a>
-            <a href="trade.html">Trading</a>
-            <a href="market.html">Market</a>
-            <a href="giveaway.html">Giveaway</a>
+    <main id="main">
+        <div class="wrap page-head">
+            <h1>Admin</h1>
+            <p>Draws, prizes and a clean market.</p>
         </div>
-        <div style="display: flex; gap: 0.5rem; align-items: center;" id="navAuthContainer">
-            <a href="#" class="steam-login-btn" id="steamAuthBtn">
-                <img src="https://community.cloudflare.steamstatic.com/public/images/signinthroughsteam/sits_01.png" alt="Sign in through STEAM" style="vertical-align: middle;">
-            </a>
-            <button class="theme-toggle-btn" id="themeToggleBtn">☀️ Light Mode</button>
-        </div>
-    </nav>
+        <div class="wrap"><div class="wall"><span class="door door-bottom"></span></div></div>
 
-    <div class="container">
+        <div class="wrap page-end">
 
-        <p class="admin-status" id="adminStatus"></p>
+            <p class="admin-status" id="adminStatus" aria-live="polite"></p>
 
-        <div id="adminPanel" hidden>
-            <section>
-                <h2 class="section-title">Draw a Winner</h2>
-                <div class="card">
-                    <p class="current-prize" id="currentPrize"></p>
-                    <p class="entry-count" id="entryCount">0</p>
-                    <p class="entry-count-label">Giveaway entries</p>
+            <div id="adminPanel" class="admin-grid" hidden>
+                <div>
+                    <section class="section">
+                        <h2>Draw a winner</h2>
+                        <div class="panel">
+                            <p class="current-prize" id="currentPrize"></p>
+                            <p class="entry-count" id="entryCount">0</p>
+                            <p class="entry-count-label">Giveaway entries</p>
 
-                    <button type="button" class="btn-submit" id="drawBtn">Draw Winner</button>
-                    <label id="perPrizeRow" style="display: none; align-items: center; gap: 0.5rem; margin-top: 0.75rem; cursor: pointer; font-size: 0.9rem;">
-                        <input type="checkbox" id="perPrizeChk" style="width: 1.05rem; height: 1.05rem; accent-color: var(--accent-blue); cursor: pointer;">
-                        <span>One winner per prize (the pool has several items)</span>
-                    </label>
-                    <p class="draw-help">
-                        Every entry has the same chance. Past winners are skipped, so if a winner never
-                        accepts the trade you can draw again to pick someone new.
-                    </p>
+                            <button type="button" class="btn-submit" id="drawBtn">Draw winner</button>
+                            <label id="perPrizeRow" class="per-prize is-off">
+                                <input type="checkbox" id="perPrizeChk">
+                                <span>One winner per prize (the pool has several items)</span>
+                            </label>
+                            <p class="draw-help">
+                                Every entry has the same chance. Past winners are skipped, so if a winner never
+                                accepts the trade you can draw again to pick someone new.
+                            </p>
+                        </div>
+                    </section>
+
+                    <section class="section">
+                        <h2>Past draws</h2>
+                        <div class="panel" id="winnersList"></div>
+                    </section>
+
+                    <section class="section">
+                        <h2>Reported listings</h2>
+                        <div class="panel" id="reportsList"></div>
+                    </section>
                 </div>
-            </section>
 
-            <section>
-                <h2 class="section-title">Past Draws</h2>
-                <div class="card" id="winnersList"></div>
-            </section>
+                <section class="section">
+                    <h2>Start a new giveaway</h2>
+                    <div class="panel">
+                        <button type="button" class="btn btn-quiet" id="pickPrizeBtn">Pick skins from my inventory</button>
+                        <p class="draw-help" id="prizePickHint">Picking a skin shows its picture and colors on the giveaway page. Or just type a prize name below.</p>
+                        <div class="inv-grid is-off" id="prizeGrid"></div>
+                        <div id="prizePoolList"></div>
 
-            <section>
-                <h2 class="section-title">Start New Giveaway</h2>
-                <div class="card">
-                    <button type="button" class="btn-submit" id="pickPrizeBtn" style="margin-bottom: 0.75rem;">📦 Pick a Skin from My Inventory</button>
-                    <p class="winner-meta" id="prizePickHint" style="margin-bottom: 1rem;">Picking a skin shows its picture and colors on the giveaway page. Or just type a prize name below.</p>
-                    <div class="inv-grid" id="prizeGrid" style="display: none;"></div>
-                    <div id="prizePoolList" style="margin-bottom: 1rem;"></div>
+                        <div class="field">
+                            <label class="field-label" for="newPrizeName">Giveaway title</label>
+                            <input type="text" class="admin-input" id="newPrizeName" placeholder="e.g. January Loot Drop" minlength="3" maxlength="80" aria-describedby="titleHelp">
+                            <p class="winner-meta" id="titleHelp">With skins in the pool, this is the headline shown above them (leave empty for an automatic one). Without skins, it is the prize itself.</p>
+                        </div>
+                        <div class="field">
+                            <label class="field-label" for="giveawayDays">Runs for (days)</label>
+                            <input type="number" class="admin-input" id="giveawayDays" min="1" max="60" step="1" placeholder="Empty means no end date">
+                        </div>
+                        <div class="field">
+                            <button type="button" class="btn-submit" id="startGiveawayBtn">Start new giveaway</button>
+                        </div>
+                        <p class="draw-help">
+                            This archives all current entries and winners, updates the prize shown on the
+                            giveaway page, and lets everyone, including past winners, enter again.
+                        </p>
 
-                    <label for="newPrizeName" style="display:block; font-weight:bold; font-size:0.9rem; text-transform:uppercase; margin-bottom:0.4rem;">Giveaway title</label>
-                    <input type="text" class="admin-input" id="newPrizeName" placeholder="e.g. September Loot Drop — optional when skins are picked" minlength="3" maxlength="80">
-                    <p class="winner-meta" style="margin: -0.5rem 0 1rem;">With skins in the pool this is the headline shown above them (leave empty for an automatic one). Without skins, it IS the prize.</p>
-                    <label for="giveawayDays" style="display:block; font-weight:bold; font-size:0.9rem; text-transform:uppercase; margin-bottom:0.4rem;">Runs for (days)</label>
-                    <input type="number" class="admin-input" id="giveawayDays" min="1" max="60" step="1" placeholder="Optional — empty means no end date">
-                    <button type="button" class="btn-submit btn-danger" id="startGiveawayBtn">Start New Giveaway</button>
-                    <p class="draw-help">
-                        This archives all current entries and winners, updates the prize shown on the
-                        giveaway page, and lets everyone — including past winners — enter again.
-                    </p>
+                        <hr>
 
-                    <hr style="border: none; border-top: 1px solid var(--border-color); margin: 1.5rem 0;">
+                        <button type="button" class="btn btn-danger" id="cancelGiveawayBtn">Cancel current giveaway</button>
+                        <p class="draw-help">
+                            Stops the current giveaway without drawing a winner. Entries are archived and the
+                            giveaway page tells visitors there is nothing running until you start a new one.
+                        </p>
+                    </div>
+                </section>
+            </div>
 
-                    <button type="button" class="btn-submit" id="cancelGiveawayBtn" style="background: transparent; border: 2px solid var(--accent-red); color: var(--accent-red);">Cancel Current Giveaway</button>
-                    <p class="draw-help">
-                        Stops the current giveaway without drawing a winner. Entries are archived and the
-                        giveaway page tells visitors there is nothing running until you start a new one.
-                    </p>
-                </div>
-            </section>
-
-            <section>
-                <h2 class="section-title">Reported Listings</h2>
-                <div class="card" id="reportsList"></div>
-            </section>
         </div>
+    </main>
 
-    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <div id="toast" class="toast" role="status" aria-live="polite">Action completed successfully!</div>
-
-    <footer>
-        <p>Built by a fan, for the crew. PAYDAY 2 is a registered trademark of Starbreeze Studios AB. All assets belong to their respective owners.</p>
+    <footer class="site-foot">
+        <div class="wrap">
+            <nav aria-label="Footer">
+                <a href="index.html">Home</a>
+                <a href="market.html">Market</a>
+                <a href="giveaway.html">Giveaway</a>
+                <a href="trade.html">Trading</a>
+                <a href="rules.html">Rules</a>
+            </nav>
+            <p>Built by a fan, for the crew. PAYDAY 2 is a registered trademark of Starbreeze Studios AB. All assets belong to their respective owners.</p>
+        </div>
     </footer>
 
     <script src="main.js"></script>

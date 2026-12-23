@@ -2,415 +2,107 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://pd2hub-backend.onrender.com; img-src 'self' data: https://community.cloudflare.steamstatic.com https://community.steamstatic.com https://avatars.steamstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'self'; object-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://pd2hub-backend.onrender.com; img-src 'self' https://community.cloudflare.steamstatic.com https://community.steamstatic.com https://avatars.steamstatic.com; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Community Giveaways | PD2Hub Central</title>
-    <meta name="description" content="Enter the monthly PAYDAY 2 weapon skin giveaway. Sign in with Steam, drop your trade URL, and you're in the drawing.">
+    <title>Skin Giveaway | PD2Hub</title>
+    <meta name="description" content="Free PAYDAY 2 weapon skin giveaways. Sign in with Steam, add your trade URL, and you’re in the draw.">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Monthly PAYDAY 2 Skin Giveaway – PD2Hub Central">
-    <meta property="og:description" content="Sign in with Steam, drop your trade URL, and you're in the drawing. Free to enter.">
+    <meta property="og:title" content="PAYDAY 2 skin giveaway | PD2Hub">
+    <meta property="og:description" content="Sign in with Steam, add your trade URL, and you’re in the draw. Free to enter.">
     <meta property="og:image" content="https://haxtonsalepd.github.io/pd2hub/og-banner.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta property="og:url" content="https://haxtonsalepd.github.io/pd2hub/giveaway.html">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Allerta+Stencil&family=Oswald:wght@500;600&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="preconnect" href="https://pd2hub-backend.onrender.com"><link rel="preconnect" href="https://community.cloudflare.steamstatic.com"><link rel="preconnect" href="https://avatars.steamstatic.com">
-    <style>
-        :root {
-            --bg-dark: #0c0b09;
-            --card-bg: #15130f;
-            --accent-blue: #ffc21a;
-            --accent-red: #e5484d;
-            --text-main: #e0e0e0;
-            --text-muted: #a0a0a0;
-            --nav-bg: #12100c;
-            --border-color: #2e2a22;
-            --input-bg: #0d0c09;
-        }
-
-        body.light-theme {
-            --bg-dark: #f2efe8;
-            --card-bg: #fffdf7;
-            --accent-blue: #8a6a00;
-            --accent-red: #c92a2a;
-            --text-main: #1c1e21;
-            --text-muted: #606770;
-            --nav-bg: #e9e4d8;
-            --border-color: #d6cfc0;
-            --input-bg: #faf8f2;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Barlow', 'Segoe UI', Tahoma, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            line-height: 1.6;
-            transition: background-color 0.3s ease, color 0.3s ease;
-        }
-
-        header {
-            background: linear-gradient(rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.95)),
-                        radial-gradient(circle, #241c0d 0%, #0c0b09 100%);
-            border-bottom: 3px solid var(--accent-blue);
-            padding: 2.5rem 1rem;
-            text-align: center;
-        }
-
-        header h1 {
-            font-size: 2.5rem;
-            letter-spacing: 4px;
-            color: #fff;
-            text-transform: uppercase;
-            text-shadow: 0 0 10px rgba(255, 194, 26, 0.5);
-        }
-
-        header p {
-            color: var(--accent-blue);
-            font-weight: 600;
-            letter-spacing: 2px;
-            margin-top: 0.5rem;
-        }
-
-        nav {
-            background-color: var(--nav-bg);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            border-bottom: 1px solid var(--border-color);
-            transition: background-color 0.3s ease;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 1.5rem;
-            align-items: center;
-        }
-
-        nav a {
-            color: var(--text-main);
-            text-decoration: none;
-            font-weight: bold;
-            text-transform: uppercase;
-            font-size: 0.9rem;
-            padding: 0.4rem 0.8rem;
-            border-radius: 4px;
-            transition: all 0.2s ease;
-        }
-
-        nav a:hover, nav a.active {
-            color: var(--accent-blue);
-            background-color: rgba(255, 194, 26, 0.1);
-        }
-
-        .nav-toggle {
-            display: none;
-            background: transparent;
-            border: 2px solid var(--accent-blue);
-            color: var(--text-main);
-            font-size: 1.2rem;
-            padding: 0.2rem 0.6rem;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        .theme-toggle-btn {
-            background: transparent;
-            border: 2px solid var(--accent-blue);
-            color: var(--text-main);
-            padding: 0.3rem 0.8rem;
-            border-radius: 20px;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 0.85rem;
-            transition: all 0.2s ease;
-        }
-
-        .theme-toggle-btn:hover {
-            background-color: var(--accent-blue);
-            color: #000;
-        }
-
-        @media (max-width: 768px) {
-            .nav-toggle {
-                display: block;
-            }
-
-            nav {
-                flex-wrap: wrap;
-            }
-
-            .nav-links {
-                display: none;
-                flex-direction: column;
-                width: 100%;
-                gap: 0.5rem;
-                padding-top: 1rem;
-            }
-
-            .nav-links.active {
-                display: flex;
-            }
-
-            .nav-links a {
-                width: 100%;
-                text-align: center;
-                padding: 0.6rem;
-            }
-        }
-
-        .container {
-            max-width: 800px;
-            margin: 2rem auto;
-            padding: 0 1rem;
-        }
-
-        .section-title {
-            font-size: 1.8rem;
-            text-transform: uppercase;
-            border-left: 4px solid var(--accent-blue);
-            padding-left: 0.75rem;
-            margin-bottom: 1.5rem;
-            color: var(--text-main);
-        }
-
-        .card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-            transition: transform 0.3s ease, border-color 0.3s ease;
-        }
-
-        .card:hover {
-            border-color: var(--accent-blue);
-        }
-
-        .form-group {
-            margin-bottom: 1.2rem;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 0.4rem;
-            color: var(--text-main);
-            font-weight: bold;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-        }
-
-        .form-group input {
-            width: 100%;
-            padding: 0.8rem;
-            background-color: var(--input-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            color: var(--text-main);
-            font-size: 1rem;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .form-group input:focus {
-            outline: none;
-            border-color: var(--accent-blue);
-            box-shadow: 0 0 8px rgba(255, 194, 26, 0.3);
-        }
-
-        .btn-submit {
-            display: block;
-            width: 100%;
-            background-color: var(--accent-blue);
-            color: #000;
-            font-weight: bold;
-            font-size: 1rem;
-            text-transform: uppercase;
-            padding: 0.8rem;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .btn-submit:hover {
-            background-color: #fff;
-            transform: translateY(-2px) scale(1.01);
-            box-shadow: 0 4px 12px rgba(255, 194, 26, 0.4);
-        }
-
-        .btn-submit:active {
-            transform: translateY(1px) scale(0.98);
-            box-shadow: none;
-        }
-
-        .toast {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background-color: var(--card-bg);
-            color: var(--text-main);
-            border: 2px solid var(--accent-blue);
-            padding: 1rem 1.5rem;
-            border-radius: 6px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(20px);
-            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
-            z-index: 2000;
-        }
-
-        .toast.show {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
-        }
-
-        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
-            outline: 2px solid var(--accent-blue);
-            outline-offset: 2px;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation: none !important;
-                transition: none !important;
-            }
-            html {
-                scroll-behavior: auto;
-            }
-        }
-
-        footer {
-            text-align: center;
-            padding: 2rem;
-            background-color: var(--nav-bg);
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            border-top: 1px solid var(--border-color);
-        }
-        /* Light theme: the dark gold needs white text to stay readable */
-        body.light-theme .btn-submit,
-        body.light-theme .btn-trade,
-        body.light-theme .btn {
-            color: #fff;
-        }
-
-        /* --- PAYDAY THEME --- */
-        header h1 {
-            font-family: 'Allerta Stencil', Impact, 'Arial Black', sans-serif;
-            text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
-        }
-
-        header {
-            border-bottom: 8px solid;
-            border-image: repeating-linear-gradient(-45deg, var(--accent-blue) 0 16px, #0b0a08 16px 32px) 8;
-        }
-
-        .section-title, nav a, .theme-toggle-btn, button, .btn, .btn-trade, .btn-submit,
-        .btn-trade-offer, .btn-remove, .btn-import, .btn-small {
-            font-family: 'Oswald', 'Barlow', sans-serif;
-            letter-spacing: 1px;
-        }
-
-    </style>
-
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="site.css">
+    <script src="theme.js"></script>
 </head>
 <body>
+    <a class="skip-link" href="#main">Skip to content</a>
 
-    <header>
-        <h1>Loot Safehouse</h1>
-        <p>Free Loot. Fair Draws. Every Month. No Strings.</p>
+    <header class="topbar">
+        <div class="wrap">
+            <a class="brand" href="index.html" aria-label="PD2Hub home">PD2<b>HUB</b></a>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Menu"></button>
+            <nav class="nav-links" id="navLinks" aria-label="Main">
+                <a href="index.html">Home</a>
+                <a href="market.html">Market</a>
+                <a href="giveaway.html" class="active" aria-current="page">Giveaway</a>
+                <a href="trade.html">Trading</a>
+                <a href="rules.html">Rules</a>
+            </nav>
+            <div class="nav-auth" id="navAuthContainer">
+                <a href="#" class="steam-login-btn" id="steamAuthBtn">
+                    <img src="https://community.cloudflare.steamstatic.com/public/images/signinthroughsteam/sits_01.png" width="180" height="35" alt="Sign in through Steam">
+                </a>
+                <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Switch theme"></button>
+            </div>
+        </div>
     </header>
 
-    <nav>
-        <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
-        <div class="nav-links" id="navLinks">
-            <a href="index.html">Home</a>
-            <a href="trade.html">Trading</a>
-            <a href="market.html">Market</a>
-            <a href="giveaway.html" class="active">Giveaway</a>
+    <main id="main">
+        <div class="wrap page-head">
+            <h1>Giveaway</h1>
+            <p>Free loot, fair draws, no strings.</p>
         </div>
-        <div style="display: flex; gap: 0.5rem; align-items: center;" id="navAuthContainer">
-            <a href="#" class="steam-login-btn" id="steamAuthBtn">
-                <img src="https://community.cloudflare.steamstatic.com/public/images/signinthroughsteam/sits_01.png" alt="Sign in through STEAM" style="vertical-align: middle;">
-            </a>
-            <button class="theme-toggle-btn" id="themeToggleBtn">☀️ Light Mode</button>
-        </div>
-    </nav>
+        <div class="wrap"><div class="wall"><span class="door door-bottom"></span></div></div>
 
-    <div class="container">
+        <div class="wrap giveaway" id="giveawayArea">
 
-        <section>
-            <h2 class="section-title">Active Giveaway</h2>
+            <section aria-live="polite">
+                <img id="prizeImage" class="prize-img is-off" alt="">
+                <h2 id="prizeName">Checking the vault…</h2>
+                <div class="prize-lines">
+                    <p id="prizeMeta" class="muted is-off"></p>
+                    <p id="giveawayEnds" class="prize-ends is-off"></p>
+                    <p id="giveawayEntryCount" class="is-off"></p>
+                    <p id="lastWinner" class="muted is-off"></p>
+                </div>
+                <div id="prizePool" class="prize-pool is-off"></div>
+            </section>
 
-            <div class="card">
-                <img id="prizeImage" alt="" style="display: none; width: 100%; max-width: 340px; height: 130px; object-fit: contain; background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, rgba(0, 0, 0, 0.3) 100%); border-radius: 6px; margin-bottom: 0.9rem;">
-                <h3 id="prizeName" style="color: var(--accent-blue); font-size: 1.5rem; margin-bottom: 0.5rem;">Mint-Condition Epic Weapon Skin</h3>
-                <p id="prizeMeta" style="display: none; color: var(--text-muted); font-size: 0.9rem; margin: -0.3rem 0 1rem;"></p>
-                <div id="prizePool" style="display: none; margin-bottom: 1.25rem;"></div>
-                <p id="lastWinner" style="display: none; align-items: center; gap: 0.5rem; color: var(--text-muted); font-size: 0.9rem; margin: -0.5rem 0 1.25rem;"></p>
-                <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
-                    Sign in with Steam and enter your trade URL below to participate in this month's drawing.
+            <form id="giveawayForm" class="panel">
+                <div class="form-group">
+                    <label for="username">Steam name</label>
+                    <input type="text" id="username" name="username" placeholder="Sign in with Steam at the top" required readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="tradelink">Steam trade URL</label>
+                    <input type="url" id="tradelink" name="tradelink" placeholder="https://steamcommunity.com/tradeoffer/new/..." required autocomplete="off">
+                    <p class="form-help"><a href="https://steamcommunity.com/my/tradeoffers/privacy" target="_blank" rel="noopener noreferrer">Where do I find my trade URL?</a></p>
+                </div>
+
+                <button type="submit" class="btn-submit">Enter the giveaway</button>
+                <p class="form-help">
+                    By entering you agree to the <a href="rules.html#giveaway-rules">giveaway rules</a>. Entering is always free.
                 </p>
-                <p id="giveawayEntryCount" style="display: none; color: var(--text-muted); font-size: 0.9rem; margin: -1rem 0 1.5rem;"></p>
-                <p id="giveawayEnds" style="display: none; color: var(--accent-blue); font-weight: 600; font-size: 0.95rem; margin: -1rem 0 1.5rem;"></p>
+            </form>
+        </div>
 
-                <form id="giveawayForm">
-                    <div class="form-group">
-                        <label for="username">Steam Community Name</label>
-                        <input type="text" id="username" name="username" placeholder="Sign in with Steam above" required readonly>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="tradelink">Steam Trade URL</label>
-                        <input type="url" id="tradelink" name="tradelink" placeholder="https://steamcommunity.com/tradeoffer/new/..." required autocomplete="off">
-                        <p style="margin-top: 0.4rem; font-size: 0.85rem;"><a href="https://steamcommunity.com/my/tradeoffers/privacy" target="_blank" rel="noopener noreferrer" style="color: var(--accent-blue);">Where do I find my Trade URL?</a></p>
-                    </div>
-
-                    <button type="submit" class="btn-submit">Enter Giveaway</button>
-                    <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.6rem; text-align: center;">
-                        By entering you agree to the <a href="rules.html#giveaway-rules" style="color: var(--accent-blue);">giveaway rules</a>. Free to enter, always.
-                    </p>
-                </form>
-            </div>
-
-            <div class="card">
-                <h3 style="color: var(--accent-blue); margin-bottom: 0.75rem;">How It Works</h3>
-                <ol style="padding-left: 1.2rem; color: var(--text-muted);">
-                    <li style="margin-bottom: 0.5rem;"><strong>Sign in through Steam.</strong> We only ever see your public profile name, avatar and Steam ID — never your password or your items.</li>
-                    <li style="margin-bottom: 0.5rem;"><strong>Paste your Trade URL and enter.</strong> One entry per Steam account. Entering is always free.</li>
-                    <li><strong>A winner is drawn at random</strong> at the end of the month and receives the prize as a normal Steam trade offer. We will never ask a winner to send items, money or codes first — anyone who does is a scammer.</li>
-                </ol>
-            </div>
+        <section class="wrap section page-end">
+            <h2>How it works</h2>
+            <ol class="steps prose">
+                <li><span><strong>Sign in through Steam.</strong> We only ever see your public profile name, avatar and Steam ID, never your password.</span></li>
+                <li><span><strong>Paste your trade URL and enter.</strong> One entry per Steam account.</span></li>
+                <li><span><strong>A winner is drawn at random</strong> when the round ends, and gets the prize as a normal Steam trade offer. We will never ask a winner to send items, money or codes first. Anyone who does is a scammer.</span></li>
+            </ol>
         </section>
+    </main>
 
-    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <div id="toast" class="toast" role="status" aria-live="polite">Action completed successfully!</div>
-
-    <footer>
-        <p style="margin-bottom: 0.5rem;">
-            <a href="index.html" style="color: var(--text-muted);">Home</a> &middot;
-            <a href="trade.html" style="color: var(--text-muted);">Trading</a> &middot;
-            <a href="market.html" style="color: var(--text-muted);">Market</a> &middot;
-            <a href="giveaway.html" style="color: var(--text-muted);">Giveaway</a> &middot;
-            <a href="rules.html" style="color: var(--text-muted);">Rules</a>
-        </p>
-        <p>Built by a fan, for the crew. PAYDAY 2 is a registered trademark of Starbreeze Studios AB. All assets belong to their respective owners.</p>
+    <footer class="site-foot">
+        <div class="wrap">
+            <nav aria-label="Footer">
+                <a href="index.html">Home</a>
+                <a href="market.html">Market</a>
+                <a href="giveaway.html">Giveaway</a>
+                <a href="trade.html">Trading</a>
+                <a href="rules.html">Rules</a>
+            </nav>
+            <p>Built by a fan, for the crew. PAYDAY 2 is a registered trademark of Starbreeze Studios AB. All assets belong to their respective owners.</p>
+        </div>
     </footer>
 
     <script src="main.js"></script>

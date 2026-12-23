@@ -2,1007 +2,192 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://pd2hub-backend.onrender.com; img-src 'self' data: https://community.cloudflare.steamstatic.com https://community.steamstatic.com https://avatars.steamstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'self'; object-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://pd2hub-backend.onrender.com; img-src 'self' https://community.cloudflare.steamstatic.com https://community.steamstatic.com https://avatars.steamstatic.com; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Skin Market | PD2Hub Central</title>
+    <title>Skin Market | PD2Hub</title>
     <meta name="description" content="List your PAYDAY 2 skins and browse community listings. Skins trade for skins of similar Steam Market value through normal Steam trade offers.">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="PAYDAY 2 Skin Market – PD2Hub Central">
-    <meta property="og:description" content="List your skins and browse community listings. Skins trade for skins through normal Steam trade offers — never for money.">
+    <meta property="og:title" content="PAYDAY 2 skin market | PD2Hub">
+    <meta property="og:description" content="List your skins and browse community listings. Skins trade for skins through normal Steam trade offers, never for money.">
     <meta property="og:image" content="https://haxtonsalepd.github.io/pd2hub/og-banner.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta property="og:url" content="https://haxtonsalepd.github.io/pd2hub/market.html">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Allerta+Stencil&family=Oswald:wght@500;600&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="preconnect" href="https://pd2hub-backend.onrender.com"><link rel="preconnect" href="https://community.cloudflare.steamstatic.com"><link rel="preconnect" href="https://avatars.steamstatic.com">
-    <style>
-        :root {
-            --bg-dark: #0c0b09;
-            --card-bg: #15130f;
-            --accent-blue: #ffc21a;
-            --accent-red: #e5484d;
-            --text-main: #e0e0e0;
-            --text-muted: #a0a0a0;
-            --nav-bg: #12100c;
-            --border-color: #2e2a22;
-            --input-bg: #0d0c09;
-            --rarity-common: #b0b0b0;
-            --rarity-uncommon: #4caf50;
-            --rarity-rare: #2196f3;
-            --rarity-epic: #a64dff;
-            --rarity-legendary: #ffa726;
-        }
-
-        body.light-theme {
-            --bg-dark: #f2efe8;
-            --card-bg: #fffdf7;
-            --accent-blue: #8a6a00;
-            --accent-red: #c92a2a;
-            --text-main: #1c1e21;
-            --text-muted: #606770;
-            --nav-bg: #e9e4d8;
-            --border-color: #d6cfc0;
-            --input-bg: #faf8f2;
-            --rarity-common: #757575;
-            --rarity-uncommon: #2e7d32;
-            --rarity-rare: #1565c0;
-            --rarity-epic: #7b1fa2;
-            --rarity-legendary: #e65100;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Barlow', 'Segoe UI', Tahoma, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            line-height: 1.6;
-            transition: background-color 0.3s ease, color 0.3s ease;
-        }
-
-        header {
-            background: linear-gradient(rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.95)),
-                        radial-gradient(circle, #241c0d 0%, #0c0b09 100%);
-            border-bottom: 3px solid var(--accent-blue);
-            padding: 2.5rem 1rem;
-            text-align: center;
-        }
-
-        header h1 {
-            font-size: 2.5rem;
-            letter-spacing: 4px;
-            color: #fff;
-            text-transform: uppercase;
-            text-shadow: 0 0 10px rgba(255, 194, 26, 0.5);
-        }
-
-        header p {
-            color: var(--accent-blue);
-            font-weight: 600;
-            letter-spacing: 2px;
-            margin-top: 0.5rem;
-        }
-
-        nav {
-            background-color: var(--nav-bg);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            border-bottom: 1px solid var(--border-color);
-            transition: background-color 0.3s ease;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 1.5rem;
-            align-items: center;
-        }
-
-        nav a {
-            color: var(--text-main);
-            text-decoration: none;
-            font-weight: bold;
-            text-transform: uppercase;
-            font-size: 0.9rem;
-            padding: 0.4rem 0.8rem;
-            border-radius: 4px;
-            transition: all 0.2s ease;
-        }
-
-        nav a:hover, nav a.active {
-            color: var(--accent-blue);
-            background-color: rgba(255, 194, 26, 0.1);
-        }
-
-        .nav-toggle {
-            display: none;
-            background: transparent;
-            border: 2px solid var(--accent-blue);
-            color: var(--text-main);
-            font-size: 1.2rem;
-            padding: 0.2rem 0.6rem;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        .theme-toggle-btn {
-            background: transparent;
-            border: 2px solid var(--accent-blue);
-            color: var(--text-main);
-            padding: 0.3rem 0.8rem;
-            border-radius: 20px;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 0.85rem;
-            transition: all 0.2s ease;
-        }
-
-        .theme-toggle-btn:hover {
-            background-color: var(--accent-blue);
-            color: #000;
-        }
-
-        @media (max-width: 768px) {
-            .nav-toggle {
-                display: block;
-            }
-
-            nav {
-                flex-wrap: wrap;
-            }
-
-            .nav-links {
-                display: none;
-                flex-direction: column;
-                width: 100%;
-                gap: 0.5rem;
-                padding-top: 1rem;
-            }
-
-            .nav-links.active {
-                display: flex;
-            }
-
-            .nav-links a {
-                width: 100%;
-                text-align: center;
-                padding: 0.6rem;
-            }
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: 2rem auto;
-            padding: 0 1rem;
-        }
-
-        .section-title {
-            font-size: 1.8rem;
-            text-transform: uppercase;
-            border-left: 4px solid var(--accent-blue);
-            padding-left: 0.75rem;
-            margin-bottom: 1.5rem;
-            color: var(--text-main);
-        }
-
-        .card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-            transition: transform 0.3s ease, border-color 0.3s ease;
-        }
-
-        .card:hover {
-            border-color: var(--accent-blue);
-        }
-
-        .card-tag {
-            display: inline-block;
-            background-color: rgba(229, 72, 77, 0.15);
-            color: var(--accent-red);
-            font-size: 0.75rem;
-            font-weight: bold;
-            padding: 0.2rem 0.5rem;
-            border-radius: 3px;
-            text-transform: uppercase;
-        }
-
-        .notice {
-            border-left: 4px solid var(--accent-red);
-            background-color: rgba(229, 72, 77, 0.08);
-            padding: 0.8rem 1rem;
-            border-radius: 4px;
-            margin-bottom: 2rem;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-        }
-
-        .notice strong {
-            color: var(--text-main);
-        }
-
-        .notice summary {
-            cursor: pointer;
-            list-style: none;
-        }
-
-        .notice summary::-webkit-details-marker {
-            display: none;
-        }
-
-        .notice-toggle {
-            color: var(--text-muted);
-            font-weight: normal;
-            font-size: 0.85rem;
-        }
-
-        details[open] .notice-toggle {
-            display: none;
-        }
-
-        /* --- SELL FORM --- */
-        .form-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 0 1rem;
-        }
-
-        .form-group {
-            margin-bottom: 1.2rem;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 0.4rem;
-            color: var(--text-main);
-            font-weight: bold;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-        }
-
-        .form-group input,
-        .form-group select,
-        .toolbar input,
-        .toolbar select {
-            width: 100%;
-            padding: 0.8rem;
-            background-color: var(--input-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            color: var(--text-main);
-            font-size: 1rem;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .form-group input:focus,
-        .form-group select:focus,
-        .toolbar input:focus,
-        .toolbar select:focus {
-            outline: none;
-            border-color: var(--accent-blue);
-            box-shadow: 0 0 8px rgba(255, 194, 26, 0.3);
-        }
-
-        .form-help {
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            margin: -0.6rem 0 1.2rem;
-        }
-
-        .login-hint {
-            color: var(--accent-red);
-            font-weight: bold;
-            margin-bottom: 1rem;
-        }
-
-        .btn-import {
-            background: transparent;
-            border: 2px solid var(--accent-blue);
-            color: var(--accent-blue);
-            padding: 0.5rem 1rem;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 0.9rem;
-            transition: all 0.2s ease;
-        }
-
-        .btn-import:hover {
-            background-color: var(--accent-blue);
-            color: #000;
-        }
-
-        .btn-import:disabled {
-            opacity: 0.6;
-            cursor: wait;
-        }
-
-        .inv-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: 0.75rem;
-            margin-top: 0.9rem;
-            max-height: 420px;
-            overflow-y: auto;
-            padding: 0.25rem;
-        }
-
-        .inv-tile {
-            background-color: var(--input-bg);
-            border: 2px solid var(--border-color);
-            border-radius: 6px;
-            padding: 0.6rem;
-            cursor: pointer;
-            text-align: center;
-            transition: border-color 0.15s ease, transform 0.15s ease;
-        }
-
-        .inv-tile:hover {
-            border-color: var(--accent-blue);
-            transform: translateY(-2px);
-        }
-
-        .inv-tile.selected {
-            border-color: var(--accent-blue);
-            box-shadow: 0 0 10px rgba(255, 194, 26, 0.35);
-        }
-
-        /* Loading placeholders (see showSkeletonTiles in main.js) */
-        .inv-skeleton {
-            pointer-events: none;
-            cursor: default;
-            animation: skeleton-pulse 1.2s ease-in-out infinite alternate;
-        }
-
-        .inv-skeleton .sk-img {
-            height: 64px;
-            border-radius: 4px;
-            background-color: var(--border-color);
-            margin-bottom: 0.5rem;
-        }
-
-        .inv-skeleton .sk-line {
-            height: 0.7rem;
-            width: 80%;
-            margin: 0.35rem auto 0;
-            border-radius: 3px;
-            background-color: var(--border-color);
-        }
-
-        .inv-skeleton .sk-line.short {
-            width: 50%;
-        }
-
-        @keyframes skeleton-pulse {
-            from { opacity: 1; }
-            to { opacity: 0.45; }
-        }
-
-        .inv-tile img {
-            width: 100%;
-            height: 64px;
-            object-fit: contain;
-            margin-bottom: 0.4rem;
-        }
-
-        .inv-name {
-            font-weight: 600;
-            font-size: 0.82rem;
-            line-height: 1.25;
-            overflow-wrap: anywhere;
-        }
-
-        .inv-meta {
-            color: var(--text-muted);
-            font-size: 0.72rem;
-            margin-top: 0.25rem;
-        }
-
-        .selected-item {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            background-color: var(--input-bg);
-            border: 1px solid var(--accent-blue);
-            border-radius: 6px;
-            padding: 0.8rem;
-        }
-
-        .selected-item img {
-            width: 90px;
-            height: 60px;
-            object-fit: contain;
-            flex-shrink: 0;
-        }
-
-        .btn-submit {
-            display: block;
-            width: 100%;
-            background-color: var(--accent-blue);
-            color: #000;
-            font-weight: bold;
-            font-size: 1rem;
-            text-transform: uppercase;
-            padding: 0.8rem;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .btn-submit:hover {
-            background-color: #fff;
-            transform: translateY(-2px) scale(1.01);
-            box-shadow: 0 4px 12px rgba(255, 194, 26, 0.4);
-        }
-
-        .btn-submit:active {
-            transform: translateY(1px) scale(0.98);
-            box-shadow: none;
-        }
-
-        .btn-submit:disabled {
-            opacity: 0.6;
-            cursor: wait;
-        }
-
-        /* --- LISTINGS --- */
-        .inline-panel {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-end;
-            gap: 0.4rem;
-            margin-top: 0.4rem;
-            padding: 0.6rem;
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            background-color: var(--input-bg);
-        }
-
-        .inline-panel label {
-            flex: 1 1 100%;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-        }
-
-        .inline-panel input {
-            display: block;
-            width: 100%;
-            margin-top: 0.3rem;
-            padding: 0.45rem;
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            color: var(--text-main);
-            font-size: 0.9rem;
-        }
-
-        .btn-small-inline {
-            flex: 1;
-            padding: 0.45rem 0.6rem;
-            border-radius: 4px;
-            border: 1px solid var(--border-color);
-            background: transparent;
-            color: var(--text-main);
-            font-weight: bold;
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            cursor: pointer;
-        }
-
-        .btn-small-inline.primary {
-            background-color: var(--accent-blue);
-            border-color: var(--accent-blue);
-            color: #000;
-        }
-
-        /* Light theme: the dark gold needs white text to stay readable */
-        body.light-theme .btn-submit,
-        body.light-theme .btn-trade-offer,
-        body.light-theme .btn-small-inline.primary {
-            color: #fff;
-        }
-
-        .market-tabs {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-            margin-bottom: 1.5rem;
-        }
-
-        .market-tab {
-            background: transparent;
-            border: 2px solid var(--border-color);
-            color: var(--text-muted);
-            padding: 0.55rem 1.2rem;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            transition: all 0.2s ease;
-        }
-
-        .market-tab:hover {
-            border-color: var(--accent-blue);
-            color: var(--text-main);
-        }
-
-        .market-tab.active {
-            border-color: var(--accent-blue);
-            color: var(--accent-blue);
-            background-color: rgba(255, 194, 26, 0.08);
-        }
-
-        .toggle-row {
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-            font-weight: bold;
-            text-transform: uppercase;
-            font-size: 0.9rem;
-            cursor: pointer;
-        }
-
-        .toggle-row input {
-            width: 1.15rem;
-            height: 1.15rem;
-            accent-color: var(--accent-blue);
-            cursor: pointer;
-        }
-
-        .toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.75rem;
-            margin-bottom: 0.75rem;
-        }
-
-        .toolbar input[type="search"] {
-            flex: 1 1 220px;
-        }
-
-        .toolbar select {
-            flex: 0 1 170px;
-        }
-
-        .listings-status {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            margin-bottom: 1rem;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 3rem;
-        }
-
-        .listing-card {
-            display: flex;
-            flex-direction: column;
-            padding: 1.25rem;
-            margin-bottom: 0;
-            border-top: 4px solid var(--rarity-color);
-        }
-
-        .listing-card:hover {
-            transform: translateY(-4px);
-        }
-
-        .rarity-common { --rarity-color: var(--rarity-common); }
-        .rarity-uncommon { --rarity-color: var(--rarity-uncommon); }
-        .rarity-rare { --rarity-color: var(--rarity-rare); }
-        .rarity-epic { --rarity-color: var(--rarity-epic); }
-        .rarity-legendary { --rarity-color: var(--rarity-legendary); }
-
-        .listing-img {
-            width: 100%;
-            height: 110px;
-            object-fit: contain;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, rgba(0, 0, 0, 0.3) 100%);
-            border-radius: 4px;
-            margin-bottom: 0.75rem;
-        }
-
-        .listing-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.4rem;
-            margin-bottom: 0.6rem;
-        }
-
-        .rarity-tag {
-            color: var(--rarity-color);
-            background-color: transparent;
-            border: 1px solid var(--rarity-color);
-        }
-
-        .condition-tag {
-            color: var(--text-muted);
-            background-color: rgba(128, 128, 128, 0.15);
-        }
-
-        .mine-tag {
-            color: var(--accent-blue);
-            background-color: transparent;
-            border: 1px solid var(--accent-blue);
-        }
-
-        .listing-card h3 {
-            color: var(--text-main);
-            font-size: 1.1rem;
-            line-height: 1.3;
-            margin-bottom: 0.3rem;
-            overflow-wrap: anywhere;
-        }
-
-        .listing-price {
-            color: var(--accent-blue);
-            font-size: 1.5rem;
-            font-weight: bold;
-            line-height: 1.2;
-        }
-
-        .listing-price-label {
-            color: var(--text-muted);
-            font-size: 0.8rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .listing-card {
-            position: relative;
-        }
-
-        .discount-badge {
-            position: absolute;
-            top: 0.75rem;
-            right: 0.75rem;
-            padding: 0.2rem 0.55rem;
-            border-radius: 4px;
-            font-weight: 600;
-            font-size: 0.9rem;
-            letter-spacing: 0.5px;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-        }
-
-        .discount-badge.good {
-            background-color: #1e7e34;
-            color: #fff;
-        }
-
-        .discount-badge.bad {
-            background-color: #c0392b;
-            color: #fff;
-        }
-
-        .listing-note {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            margin-bottom: 0.75rem;
-            overflow-wrap: anywhere;
-        }
-
-        .listing-seller {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: var(--text-main);
-            text-decoration: none;
-            font-size: 0.9rem;
-            font-weight: 600;
-            margin-top: auto;
-        }
-
-        .listing-seller:hover {
-            color: var(--accent-blue);
-        }
-
-        .listing-seller img {
-            border-radius: 50%;
-        }
-
-        .listing-date {
-            color: var(--text-muted);
-            font-size: 0.8rem;
-            margin-bottom: 0.75rem;
-        }
-
-        .listing-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 0.4rem;
-        }
-
-        .btn-report {
-            background: transparent;
-            border: none;
-            color: var(--text-muted);
-            font-size: 0.8rem;
-            cursor: pointer;
-            align-self: center;
-            padding: 0.2rem 0.5rem;
-        }
-
-        .btn-report:hover {
-            color: var(--accent-red);
-        }
-
-        .btn-trade-offer,
-        .btn-remove {
-            display: block;
-            width: 100%;
-            text-align: center;
-            font-weight: bold;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            text-decoration: none;
-            padding: 0.6rem;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: background-color 0.2s ease, color 0.2s ease;
-        }
-
-        .btn-trade-offer {
-            background-color: var(--accent-blue);
-            color: #000;
-            border: none;
-        }
-
-        .btn-trade-offer:hover {
-            background-color: #fff;
-        }
-
-        .btn-remove {
-            background: transparent;
-            color: var(--accent-red);
-            border: 2px solid var(--accent-red);
-        }
-
-        .btn-remove:hover {
-            background-color: var(--accent-red);
-            color: #fff;
-        }
-
-        .toast {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background-color: var(--card-bg);
-            color: var(--text-main);
-            border: 2px solid var(--accent-blue);
-            padding: 1rem 1.5rem;
-            border-radius: 6px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(20px);
-            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
-            z-index: 2000;
-        }
-
-        .toast.show {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
-        }
-
-        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
-            outline: 2px solid var(--accent-blue);
-            outline-offset: 2px;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation: none !important;
-                transition: none !important;
-            }
-            html {
-                scroll-behavior: auto;
-            }
-        }
-
-        footer {
-            text-align: center;
-            padding: 2rem;
-            background-color: var(--nav-bg);
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            border-top: 1px solid var(--border-color);
-        }
-        /* --- PAYDAY THEME --- */
-        header h1 {
-            font-family: 'Allerta Stencil', Impact, 'Arial Black', sans-serif;
-            text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
-        }
-
-        header {
-            border-bottom: 8px solid;
-            border-image: repeating-linear-gradient(-45deg, var(--accent-blue) 0 16px, #0b0a08 16px 32px) 8;
-        }
-
-        .section-title, nav a, .theme-toggle-btn, button, .btn, .btn-trade, .btn-submit,
-        .btn-trade-offer, .btn-remove, .btn-import, .btn-small {
-            font-family: 'Oswald', 'Barlow', sans-serif;
-            letter-spacing: 1px;
-        }
-
-    </style>
-
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="site.css">
+    <script src="theme.js"></script>
 </head>
 <body>
+    <a class="skip-link" href="#main">Skip to content</a>
 
-    <header>
-        <h1>Skin Market</h1>
-        <p>Player-to-Player Loot Exchange — Skins for Skins, Straight Through Steam</p>
+    <header class="topbar">
+        <div class="wrap">
+            <a class="brand" href="index.html" aria-label="PD2Hub home">PD2<b>HUB</b></a>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Menu"></button>
+            <nav class="nav-links" id="navLinks" aria-label="Main">
+                <a href="index.html">Home</a>
+                <a href="market.html" class="active" aria-current="page">Market</a>
+                <a href="giveaway.html">Giveaway</a>
+                <a href="trade.html">Trading</a>
+                <a href="rules.html">Rules</a>
+            </nav>
+            <div class="nav-auth" id="navAuthContainer">
+                <a href="#" class="steam-login-btn" id="steamAuthBtn">
+                    <img src="https://community.cloudflare.steamstatic.com/public/images/signinthroughsteam/sits_01.png" width="180" height="35" alt="Sign in through Steam">
+                </a>
+                <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Switch theme"></button>
+            </div>
+        </div>
     </header>
 
-    <nav>
-        <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
-        <div class="nav-links" id="navLinks">
-            <a href="index.html">Home</a>
-            <a href="trade.html">Trading</a>
-            <a href="market.html" class="active">Market</a>
-            <a href="giveaway.html">Giveaway</a>
+    <main id="main">
+        <div class="wrap page-head">
+            <h1>Skin market</h1>
+            <p>Swap skins with other players, straight through Steam trade offers.</p>
         </div>
-        <div style="display: flex; gap: 0.5rem; align-items: center;" id="navAuthContainer">
-            <a href="#" class="steam-login-btn" id="steamAuthBtn">
-                <img src="https://community.cloudflare.steamstatic.com/public/images/signinthroughsteam/sits_01.png" alt="Sign in through STEAM" style="vertical-align: middle;">
-            </a>
-            <button class="theme-toggle-btn" id="themeToggleBtn">☀️ Light Mode</button>
-        </div>
-    </nav>
+        <div class="wrap"><div class="wall"><span class="door door-bottom"></span></div></div>
 
-    <div class="container">
+        <div class="wrap page-end">
 
-        <details class="notice" id="marketNotice">
-            <summary><strong>Skins are traded for skins, never for money.</strong> <span class="notice-toggle">— tap for the house rules</span></summary>
-            Each listing shows what the seller wants in return, measured in Steam Community Market value.
-            To buy, send the seller a Steam trade offer with skins worth about that much.
-            Never send money or gift codes outside Steam. PD2Hub does not hold items, so check the seller's
-            profile and read every item in a trade offer carefully before you accept it.
-            Every listing is checked against the seller’s public Steam inventory when it’s
-            created and re-checked afterwards — items the seller no longer owns come off the
-            market automatically. Item name, condition, rarity and picture come straight
-            from the seller’s Steam inventory — sellers only set the asking value.
-            Listings expire after 30 days. Full rules: <a href="rules.html#market-rules" style="color: var(--accent-blue);">house rules</a>.
-        </details>
+            <details class="notice" id="marketNotice">
+                <summary><strong>Skins for skins, never for money.</strong> Anyone asking for cash or gift codes is a scammer. <span>How trading here works</span></summary>
+                <p>
+                    Each listing shows what the seller wants in return, measured in Steam Community Market value.
+                    To buy, send the seller a Steam trade offer with skins worth about that much.
+                    PD2Hub does not hold items, so check the seller’s profile and read every item in a trade offer
+                    carefully before you accept it.
+                </p>
+                <p>
+                    Every listing is checked against the seller’s public Steam inventory when it’s created and
+                    re-checked afterwards. Items the seller no longer owns come off the market automatically.
+                    Item name, condition, rarity and picture come straight from Steam; sellers only set the asking value.
+                    Listings expire after 30 days. Full rules: <a href="rules.html#market-rules">house rules</a>.
+                </p>
+            </details>
 
-        <div class="market-tabs" role="tablist">
-            <button type="button" class="market-tab active" data-tab="browse" role="tab" id="tab-browse" aria-controls="listings" aria-selected="true">Browse Listings</button>
-            <button type="button" class="market-tab" data-tab="sell" role="tab" id="tab-sell" aria-controls="sell" aria-selected="false">Sell a Skin</button>
-            <button type="button" class="market-tab" data-tab="mine" role="tab" id="tab-mine" aria-controls="mylistings" aria-selected="false">My Listings</button>
-        </div>
+            <div class="market-tabs" role="tablist" aria-label="Market">
+                <button type="button" class="market-tab active" data-tab="browse" role="tab" id="tab-browse" aria-controls="listings" aria-selected="true">Browse</button>
+                <button type="button" class="market-tab" data-tab="sell" role="tab" id="tab-sell" aria-controls="sell" aria-selected="false">List a skin</button>
+                <button type="button" class="market-tab" data-tab="mine" role="tab" id="tab-mine" aria-controls="mylistings" aria-selected="false">My listings</button>
+            </div>
 
-        <section id="sell" role="tabpanel" aria-labelledby="tab-sell" hidden>
-            <h2 class="section-title">Sell a Skin</h2>
+            <section id="listings" role="tabpanel" aria-labelledby="tab-browse">
+                <div class="toolbar">
+                    <input type="search" id="searchInput" placeholder="Search skins" aria-label="Search skins" maxlength="60">
+                    <select id="rarityFilter" aria-label="Filter by rarity">
+                        <option value="">Any rarity</option>
+                        <option value="Common">Common</option>
+                        <option value="Uncommon">Uncommon</option>
+                        <option value="Rare">Rare</option>
+                        <option value="Epic">Epic</option>
+                        <option value="Legendary">Legendary</option>
+                    </select>
+                    <select id="conditionFilter" aria-label="Filter by condition">
+                        <option value="">Any condition</option>
+                        <option value="Mint-Condition">Mint-Condition</option>
+                        <option value="Fine">Fine</option>
+                        <option value="Well-Used">Well-Used</option>
+                        <option value="Broken-In">Broken-In</option>
+                        <option value="Battle-Worn">Battle-Worn</option>
+                    </select>
+                    <select id="sortSelect" aria-label="Sort listings">
+                        <option value="newest">Newest first</option>
+                        <option value="discount">Biggest discount</option>
+                        <option value="price_asc">Value: low to high</option>
+                        <option value="price_desc">Value: high to low</option>
+                    </select>
+                </div>
 
-            <div class="card">
-                <p class="login-hint" id="sellLoginHint">Sign in with Steam above to list a skin.</p>
+                <p class="listings-status" id="listingsStatus" aria-live="polite"></p>
+                <div class="empty" id="listingsEmpty" hidden>
+                    <h2>The table’s empty</h2>
+                    <p>Nobody has a skin up right now. List one of yours and it will be the first thing visitors see.</p>
+                    <button type="button" class="btn" id="emptyListBtn">List a skin</button>
+                </div>
+                <div class="grid" id="listingsGrid"></div>
+                <div class="load-more">
+                    <button type="button" class="btn-import" id="loadMoreBtn" hidden>Load more listings</button>
+                </div>
+            </section>
 
-                <form id="listingForm">
-                    <div class="form-group">
-                        <label class="toggle-row">
-                            <input type="checkbox" id="showSkinsToggle">
-                            <span>Show my skins from Steam</span>
-                        </label>
-                        <p class="form-help" id="importHint" style="margin: 0.4rem 0 0;">
-                            Turn the toggle on to load your skins. Name, condition, rarity and picture are locked
-                            to what Steam says, and your inventory must be set to public.
+            <section id="sell" role="tabpanel" aria-labelledby="tab-sell" hidden>
+                <div class="panel prose">
+                    <p class="login-hint" id="sellLoginHint">Sign in with Steam at the top of the page to list a skin.</p>
+
+                    <form id="listingForm">
+                        <div class="form-group">
+                            <label class="toggle-row">
+                                <input type="checkbox" id="showSkinsToggle">
+                                <span>Show my skins from Steam</span>
+                            </label>
+                            <p class="form-help" id="importHint">
+                                Tick the box to load your skins. Your Steam inventory must be set to public.
+                                Name, condition, rarity and picture are locked to what Steam says.
+                            </p>
+                            <input type="search" id="invFilter" class="is-off" placeholder="Filter your skins" aria-label="Filter your skins">
+                            <div class="inv-grid is-off" id="inventoryGrid" role="listbox" aria-label="Your PAYDAY 2 items"></div>
+                        </div>
+
+                        <div class="form-group is-off" id="selectedItemBox">
+                            <p class="field-label">Selected skin</p>
+                            <div class="selected-item" id="selectedItemPanel"></div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group is-off" id="qtyGroup">
+                                <label for="itemQty" id="qtyLabel">Quantity</label>
+                                <input type="number" id="itemQty" min="1" value="1" step="1">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="itemPrice">Asking value (USD)</label>
+                                <input type="number" id="itemPrice" placeholder="4.99" min="0.01" max="5000" step="0.01" required aria-describedby="itemPriceHelp">
+                            </div>
+                        </div>
+
+                        <p class="form-help" id="itemPriceHelp">
+                            Buyers pay with other skins worth about this much on the Steam Community Market.
+                            Check the market price of your skin to pick a fair value.
                         </p>
-                        <input type="search" id="invFilter" placeholder="Filter your skins…" style="display: none; margin-top: 0.6rem;" aria-label="Filter your skins">
-                        <div class="inv-grid" id="inventoryGrid" style="display: none;" role="listbox" aria-label="Your PAYDAY 2 items"></div>
-                    </div>
 
-                    <div class="form-group" id="selectedItemBox" style="display: none;">
-                        <label>Selected Skin <span style="text-transform: none; color: var(--text-muted); font-weight: normal;">(locked from your inventory)</span></label>
-                        <div class="selected-item" id="selectedItemPanel"></div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group" id="qtyGroup" style="display: none;">
-                            <label for="itemQty" id="qtyLabel">Quantity</label>
-                            <input type="number" id="itemQty" min="1" value="1" step="1">
+                        <div class="form-group">
+                            <label for="itemNote">Note (optional)</label>
+                            <input type="text" id="itemNote" placeholder="e.g. Stat boost: +1 Concealment, open to offers" maxlength="140" autocomplete="off" aria-describedby="noteCounter">
+                            <p class="form-help" id="noteCounter">0/140</p>
                         </div>
 
                         <div class="form-group">
-                            <label for="itemPrice">Asking Value (USD)</label>
-                            <input type="number" id="itemPrice" placeholder="4.99" min="0.01" max="5000" step="0.01" required aria-describedby="itemPriceHelp">
+                            <label for="sellerTradeLink">Your Steam trade URL</label>
+                            <input type="url" id="sellerTradeLink" placeholder="https://steamcommunity.com/tradeoffer/new/..." required autocomplete="off">
+                            <p class="form-help"><a href="https://steamcommunity.com/my/tradeoffers/privacy" target="_blank" rel="noopener noreferrer">Where do I find my trade URL?</a></p>
                         </div>
-                    </div>
 
-                    <p class="form-help" id="itemPriceHelp">
-                        Buyers pay with other skins worth about this much on the Steam Community Market.
-                        Check the market price of your skin to pick a fair value.
-                    </p>
+                        <button type="submit" class="btn-submit">List this skin</button>
+                    </form>
+                </div>
+            </section>
 
-                    <div class="form-group">
-                        <label for="itemNote">Note (optional)</label>
-                        <input type="text" id="itemNote" placeholder="e.g. Stat boost: +1 Concealment, open to offers" maxlength="140" autocomplete="off" aria-describedby="noteCounter">
-                        <p class="form-help" id="noteCounter" style="margin: 0.3rem 0 0;">0/140</p>
-                    </div>
+            <section id="mylistings" role="tabpanel" aria-labelledby="tab-mine" hidden>
+                <p class="listings-status" id="myListingsStatus" aria-live="polite"></p>
+                <div class="grid" id="myListingsGrid"></div>
+            </section>
 
-                    <div class="form-group">
-                        <label for="sellerTradeLink">Your Steam Trade URL</label>
-                        <input type="url" id="sellerTradeLink" placeholder="https://steamcommunity.com/tradeoffer/new/..." required autocomplete="off">
-                        <p style="margin-top: 0.4rem; font-size: 0.85rem;"><a href="https://steamcommunity.com/my/tradeoffers/privacy" target="_blank" rel="noopener noreferrer" style="color: var(--accent-blue);">Where do I find my Trade URL?</a></p>
-                    </div>
+        </div>
+    </main>
 
-                    <button type="submit" class="btn-submit">List Skin</button>
-                </form>
-            </div>
-        </section>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-        <section id="listings" role="tabpanel" aria-labelledby="tab-browse">
-            <h2 class="section-title">Browse Listings</h2>
-
-            <div class="toolbar">
-                <input type="search" id="searchInput" placeholder="Search skins…" aria-label="Search skins" maxlength="60">
-                <select id="rarityFilter" aria-label="Filter by rarity">
-                    <option value="">Any rarity</option>
-                    <option value="Common">Common</option>
-                    <option value="Uncommon">Uncommon</option>
-                    <option value="Rare">Rare</option>
-                    <option value="Epic">Epic</option>
-                    <option value="Legendary">Legendary</option>
-                </select>
-                <select id="conditionFilter" aria-label="Filter by condition">
-                    <option value="">Any condition</option>
-                    <option value="Mint-Condition">Mint-Condition</option>
-                    <option value="Fine">Fine</option>
-                    <option value="Well-Used">Well-Used</option>
-                    <option value="Broken-In">Broken-In</option>
-                    <option value="Battle-Worn">Battle-Worn</option>
-                </select>
-                <select id="sortSelect" aria-label="Sort listings">
-                    <option value="newest">Newest first</option>
-                    <option value="discount">Biggest discount</option>
-                    <option value="price_asc">Value: low to high</option>
-                    <option value="price_desc">Value: high to low</option>
-                </select>
-            </div>
-
-            <p class="listings-status" id="listingsStatus"></p>
-            <div class="grid" id="listingsGrid"></div>
-            <div style="text-align: center; margin: -1.5rem 0 3rem;">
-                <button type="button" class="btn-import" id="loadMoreBtn" hidden>Load more listings</button>
-            </div>
-        </section>
-
-        <section id="mylistings" role="tabpanel" aria-labelledby="tab-mine" hidden>
-            <h2 class="section-title">My Active Listings</h2>
-            <p class="listings-status" id="myListingsStatus"></p>
-            <div class="grid" id="myListingsGrid"></div>
-        </section>
-
-    </div>
-
-    <div id="toast" class="toast" role="status" aria-live="polite">Action completed successfully!</div>
-
-    <footer>
-        <p style="margin-bottom: 0.5rem;">
-            <a href="index.html" style="color: var(--text-muted);">Home</a> &middot;
-            <a href="trade.html" style="color: var(--text-muted);">Trading</a> &middot;
-            <a href="market.html" style="color: var(--text-muted);">Market</a> &middot;
-            <a href="giveaway.html" style="color: var(--text-muted);">Giveaway</a> &middot;
-            <a href="rules.html" style="color: var(--text-muted);">Rules</a>
-        </p>
-        <p>Built by a fan, for the crew. PAYDAY 2 is a registered trademark of Starbreeze Studios AB. All assets belong to their respective owners.</p>
+    <footer class="site-foot">
+        <div class="wrap">
+            <nav aria-label="Footer">
+                <a href="index.html">Home</a>
+                <a href="market.html">Market</a>
+                <a href="giveaway.html">Giveaway</a>
+                <a href="trade.html">Trading</a>
+                <a href="rules.html">Rules</a>
+            </nav>
+            <p>Built by a fan, for the crew. PAYDAY 2 is a registered trademark of Starbreeze Studios AB. All assets belong to their respective owners.</p>
+        </div>
     </footer>
 
     <script src="main.js"></script>

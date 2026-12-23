@@ -2,395 +2,108 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://pd2hub-backend.onrender.com; img-src 'self' data: https://community.cloudflare.steamstatic.com https://community.steamstatic.com https://avatars.steamstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'self'; object-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://pd2hub-backend.onrender.com; img-src 'self' https://community.cloudflare.steamstatic.com https://community.steamstatic.com https://avatars.steamstatic.com; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trade Skins | PD2Hub Central</title>
+    <title>Trading Guide | PD2Hub</title>
     <meta name="description" content="Where to trade PAYDAY 2 skins safely: Steam Community Market, trading forums, Reddit, and the PD2Hub skin market, plus a safe trading checklist.">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Trade PAYDAY 2 Skins – PD2Hub Central">
+    <meta property="og:title" content="Trade PAYDAY 2 skins | PD2Hub">
     <meta property="og:description" content="Where to trade PAYDAY 2 skins safely, plus a safe trading checklist.">
     <meta property="og:image" content="https://haxtonsalepd.github.io/pd2hub/og-banner.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta property="og:url" content="https://haxtonsalepd.github.io/pd2hub/trade.html">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Allerta+Stencil&family=Oswald:wght@500;600&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="preconnect" href="https://pd2hub-backend.onrender.com"><link rel="preconnect" href="https://community.cloudflare.steamstatic.com"><link rel="preconnect" href="https://avatars.steamstatic.com">
-    <style>
-        :root {
-            --bg-dark: #0c0b09;
-            --card-bg: #15130f;
-            --accent-blue: #ffc21a;
-            --accent-red: #e5484d;
-            --text-main: #e0e0e0;
-            --text-muted: #a0a0a0;
-            --nav-bg: #12100c;
-            --border-color: #2e2a22;
-        }
-
-        body.light-theme {
-            --bg-dark: #f2efe8;
-            --card-bg: #fffdf7;
-            --accent-blue: #8a6a00;
-            --accent-red: #c92a2a;
-            --text-main: #1c1e21;
-            --text-muted: #606770;
-            --nav-bg: #e9e4d8;
-            --border-color: #d6cfc0;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Barlow', 'Segoe UI', Tahoma, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            line-height: 1.6;
-            transition: background-color 0.3s ease, color 0.3s ease;
-        }
-
-        header {
-            background: linear-gradient(rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.95)),
-                        radial-gradient(circle, #241c0d 0%, #0c0b09 100%);
-            border-bottom: 3px solid var(--accent-blue);
-            padding: 2.5rem 1rem;
-            text-align: center;
-        }
-
-        header h1 {
-            font-size: 2.5rem;
-            letter-spacing: 4px;
-            color: #fff;
-            text-transform: uppercase;
-            text-shadow: 0 0 10px rgba(255, 194, 26, 0.5);
-        }
-
-        header p {
-            color: var(--accent-blue);
-            font-weight: 600;
-            letter-spacing: 2px;
-            margin-top: 0.5rem;
-        }
-
-        nav {
-            background-color: var(--nav-bg);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            border-bottom: 1px solid var(--border-color);
-            transition: background-color 0.3s ease;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 1.5rem;
-            align-items: center;
-        }
-
-        nav a {
-            color: var(--text-main);
-            text-decoration: none;
-            font-weight: bold;
-            text-transform: uppercase;
-            font-size: 0.9rem;
-            padding: 0.4rem 0.8rem;
-            border-radius: 4px;
-            transition: all 0.2s ease;
-        }
-
-        nav a:hover, nav a.active {
-            color: var(--accent-blue);
-            background-color: rgba(255, 194, 26, 0.1);
-        }
-
-        .nav-toggle {
-            display: none;
-            background: transparent;
-            border: 2px solid var(--accent-blue);
-            color: var(--text-main);
-            font-size: 1.2rem;
-            padding: 0.2rem 0.6rem;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        .theme-toggle-btn {
-            background: transparent;
-            border: 2px solid var(--accent-blue);
-            color: var(--text-main);
-            padding: 0.3rem 0.8rem;
-            border-radius: 20px;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 0.85rem;
-            transition: all 0.2s ease;
-        }
-
-        .theme-toggle-btn:hover {
-            background-color: var(--accent-blue);
-            color: #000;
-        }
-
-        @media (max-width: 768px) {
-            .nav-toggle {
-                display: block;
-            }
-
-            nav {
-                flex-wrap: wrap;
-            }
-
-            .nav-links {
-                display: none;
-                flex-direction: column;
-                width: 100%;
-                gap: 0.5rem;
-                padding-top: 1rem;
-            }
-
-            .nav-links.active {
-                display: flex;
-            }
-
-            .nav-links a {
-                width: 100%;
-                text-align: center;
-                padding: 0.6rem;
-            }
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: 2rem auto;
-            padding: 0 1rem;
-        }
-
-        .section-title {
-            font-size: 1.8rem;
-            text-transform: uppercase;
-            border-left: 4px solid var(--accent-blue);
-            padding-left: 0.75rem;
-            margin-bottom: 1.5rem;
-            color: var(--text-main);
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 3rem;
-        }
-
-        .card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 1.5rem;
-            transition: transform 0.3s ease, border-color 0.3s ease;
-        }
-
-        .card:hover {
-            transform: translateY(-4px);
-            border-color: var(--accent-blue);
-        }
-
-        .card h3 {
-            color: var(--accent-blue);
-            margin-bottom: 0.5rem;
-        }
-
-        .btn {
-            display: inline-block;
-            background-color: var(--accent-blue);
-            color: #000;
-            font-weight: bold;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            text-decoration: none;
-            padding: 0.6rem 1.2rem;
-            border-radius: 4px;
-            margin-top: 1rem;
-            transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-            cursor: pointer;
-        }
-
-        .btn:hover {
-            background-color: #fff;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(255, 194, 26, 0.3);
-        }
-
-        .btn:active {
-            transform: translateY(1px) scale(0.96);
-            box-shadow: none;
-        }
-
-        .toast {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background-color: var(--card-bg);
-            color: var(--text-main);
-            border: 2px solid var(--accent-blue);
-            padding: 1rem 1.5rem;
-            border-radius: 6px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(20px);
-            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
-            z-index: 2000;
-        }
-
-        .toast.show {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
-        }
-
-        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
-            outline: 2px solid var(--accent-blue);
-            outline-offset: 2px;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation: none !important;
-                transition: none !important;
-            }
-            html {
-                scroll-behavior: auto;
-            }
-        }
-
-        footer {
-            text-align: center;
-            padding: 2rem;
-            background-color: var(--nav-bg);
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            border-top: 1px solid var(--border-color);
-        }
-        /* Light theme: the dark gold needs white text to stay readable */
-        body.light-theme .btn-submit,
-        body.light-theme .btn-trade,
-        body.light-theme .btn {
-            color: #fff;
-        }
-
-        /* --- PAYDAY THEME --- */
-        header h1 {
-            font-family: 'Allerta Stencil', Impact, 'Arial Black', sans-serif;
-            text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
-        }
-
-        header {
-            border-bottom: 8px solid;
-            border-image: repeating-linear-gradient(-45deg, var(--accent-blue) 0 16px, #0b0a08 16px 32px) 8;
-        }
-
-        .section-title, nav a, .theme-toggle-btn, button, .btn, .btn-trade, .btn-submit,
-        .btn-trade-offer, .btn-remove, .btn-import, .btn-small {
-            font-family: 'Oswald', 'Barlow', sans-serif;
-            letter-spacing: 1px;
-        }
-
-    </style>
-
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="site.css">
+    <script src="theme.js"></script>
 </head>
 <body>
+    <a class="skip-link" href="#main">Skip to content</a>
 
-    <header>
-        <h1>Trade Hub</h1>
-        <p>Where the Crew Swaps Loot — Markets, Forums & Honest Advice</p>
+    <header class="topbar">
+        <div class="wrap">
+            <a class="brand" href="index.html" aria-label="PD2Hub home">PD2<b>HUB</b></a>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Menu"></button>
+            <nav class="nav-links" id="navLinks" aria-label="Main">
+                <a href="index.html">Home</a>
+                <a href="market.html">Market</a>
+                <a href="giveaway.html">Giveaway</a>
+                <a href="trade.html" class="active" aria-current="page">Trading</a>
+                <a href="rules.html">Rules</a>
+            </nav>
+            <div class="nav-auth" id="navAuthContainer">
+                <a href="#" class="steam-login-btn" id="steamAuthBtn">
+                    <img src="https://community.cloudflare.steamstatic.com/public/images/signinthroughsteam/sits_01.png" width="180" height="35" alt="Sign in through Steam">
+                </a>
+                <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Switch theme"></button>
+            </div>
+        </div>
     </header>
 
-    <nav>
-        <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
-        <div class="nav-links" id="navLinks">
-            <a href="index.html">Home</a>
-            <a href="trade.html" class="active">Trading</a>
-            <a href="market.html">Market</a>
-            <a href="giveaway.html">Giveaway</a>
+    <main id="main">
+        <div class="wrap page-head">
+            <h1>Trading</h1>
+            <p>Trades run through Steam’s economy, so players meet elsewhere to find partners, swap bulk commons or hunt rare legacy cosmetics.</p>
         </div>
-        <div style="display: flex; gap: 0.5rem; align-items: center;" id="navAuthContainer">
-            <a href="#" class="steam-login-btn" id="steamAuthBtn">
-                <img src="https://community.cloudflare.steamstatic.com/public/images/signinthroughsteam/sits_01.png" alt="Sign in through STEAM" style="vertical-align: middle;">
-            </a>
-            <button class="theme-toggle-btn" id="themeToggleBtn">☀️ Light Mode</button>
-        </div>
-    </nav>
+        <div class="wrap"><div class="wall"><span class="door door-bottom"></span></div></div>
 
-    <div class="container">
-
-        <section style="margin-bottom: 3rem;">
-            <h2 class="section-title">Where to Trade PAYDAY 2 Items</h2>
-            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
-                Since direct trading inside PAYDAY 2 relies on Steam's economy, players use community platforms to find trading partners, swap bulk commons, or buy rare legacy cosmetics.
-            </p>
-
-            <div class="grid">
-                <div class="card">
-                    <h3>PD2Hub Skin Market</h3>
-                    <p>Browse skins listed by other PD2Hub members, or sign in with Steam to list your own. Skins are swapped for skins of similar Steam Market value through normal Steam trade offers.</p>
-                    <a href="market.html" class="btn">Browse Listings</a>
-                </div>
-
-                <div class="card">
-                    <h3>Steam Community Market</h3>
-                    <p>The safest official platform to instantly buy or sell weapon skins, armor cosmetics, and safes using Steam Wallet funds.</p>
-                    <a href="https://steamcommunity.com/market/search?appid=218620" target="_blank" rel="noopener noreferrer" class="btn">Open Market</a>
-                </div>
-
-                <div class="card">
-                    <h3>Steam Trading Forums</h3>
-                    <p>Post trade listings directly on the PAYDAY 2 Steam Trading Subforum to negotiate item-for-item swaps with other players.</p>
-                    <a href="https://steamcommunity.com/app/218620/tradingforum/" target="_blank" rel="noopener noreferrer" class="btn">Visit Forums</a>
-                </div>
-
-                <div class="card">
-                    <h3>r/Payday2Trading</h3>
-                    <p>The dedicated Reddit community for trading high-tier skins, legacy items, and arranging bulk common trades.</p>
-                    <a href="https://www.reddit.com/r/payday2trading/" target="_blank" rel="noopener noreferrer" class="btn">View Reddit</a>
-                </div>
-            </div>
+        <section class="wrap section">
+            <h2>Where to trade</h2>
+            <ul class="places">
+                <li>
+                    <div>
+                        <h3>PD2Hub skin market</h3>
+                        <p>Browse skins listed by other PD2Hub members, or sign in with Steam to list your own. Skins are swapped for skins of similar Steam Market value.</p>
+                    </div>
+                    <a href="market.html" class="btn">Browse listings</a>
+                </li>
+                <li>
+                    <div>
+                        <h3>Steam Community Market</h3>
+                        <p>The safest official platform to instantly buy or sell weapon skins, armor cosmetics and safes using Steam Wallet funds.</p>
+                    </div>
+                    <a href="https://steamcommunity.com/market/search?appid=218620" target="_blank" rel="noopener noreferrer" class="btn btn-quiet">Open the market</a>
+                </li>
+                <li>
+                    <div>
+                        <h3>Steam trading forum</h3>
+                        <p>Post on the PAYDAY 2 trading subforum to negotiate item-for-item swaps with other players.</p>
+                    </div>
+                    <a href="https://steamcommunity.com/app/218620/tradingforum/" target="_blank" rel="noopener noreferrer" class="btn btn-quiet">Visit the forum</a>
+                </li>
+                <li>
+                    <div>
+                        <h3>r/Payday2Trading</h3>
+                        <p>The Reddit community for trading high-tier skins and legacy items, and for arranging bulk common trades.</p>
+                    </div>
+                    <a href="https://www.reddit.com/r/payday2trading/" target="_blank" rel="noopener noreferrer" class="btn btn-quiet">View on Reddit</a>
+                </li>
+            </ul>
         </section>
 
-        <section style="margin-bottom: 3rem;">
-            <h2 class="section-title">Safe Trading Checklist</h2>
-            <div class="card">
-                <ul style="padding-left: 1.2rem; color: var(--text-muted);">
-                    <li style="margin-bottom: 0.5rem;"><strong>Check In-Game Stats:</strong> Steam trade windows do not display hidden stat boosts. Confirm weapon attributes in-game before trading.</li>
-                    <li style="margin-bottom: 0.5rem;"><strong>Beware 7-Day Hold:</strong> Remember that any skin bought from the Steam Market cannot be traded for 7 days.</li>
-                    <li style="margin-bottom: 0.5rem;"><strong>Avoid Off-Platform Payments:</strong> Never trade Steam items for external real-money transfers or third-party codes to avoid trade scams.</li>
-                </ul>
-            </div>
+        <section class="wrap section page-end">
+            <h2>Before you accept an offer</h2>
+            <dl class="notes prose">
+                    <div><dt>Check the stats in-game</dt><dd>Steam trade windows do not show hidden stat boosts. Confirm weapon attributes in-game before trading.</dd></div>
+                    <div><dt>Mind the 7-day hold</dt><dd>Any skin bought from the Steam Market cannot be traded for 7 days.</dd></div>
+                    <div><dt>Never pay outside Steam</dt><dd>To avoid trade scams, do not swap Steam items for real-money transfers or third-party codes.</dd></div>
+            </dl>
         </section>
+    </main>
 
-    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <div id="toast" class="toast" role="status" aria-live="polite">Action completed successfully!</div>
-
-    <footer>
-        <p style="margin-bottom: 0.5rem;">
-            <a href="index.html" style="color: var(--text-muted);">Home</a> &middot;
-            <a href="trade.html" style="color: var(--text-muted);">Trading</a> &middot;
-            <a href="market.html" style="color: var(--text-muted);">Market</a> &middot;
-            <a href="giveaway.html" style="color: var(--text-muted);">Giveaway</a> &middot;
-            <a href="rules.html" style="color: var(--text-muted);">Rules</a>
-        </p>
-        <p>Built by a fan, for the crew. PAYDAY 2 is a registered trademark of Starbreeze Studios AB. All assets belong to their respective owners.</p>
+    <footer class="site-foot">
+        <div class="wrap">
+            <nav aria-label="Footer">
+                <a href="index.html">Home</a>
+                <a href="market.html">Market</a>
+                <a href="giveaway.html">Giveaway</a>
+                <a href="trade.html">Trading</a>
+                <a href="rules.html">Rules</a>
+            </nav>
+            <p>Built by a fan, for the crew. PAYDAY 2 is a registered trademark of Starbreeze Studios AB. All assets belong to their respective owners.</p>
+        </div>
     </footer>
 
     <script src="main.js"></script>

@@ -1,61 +1,72 @@
-// --- HOME PAGE: HEISTER PROFILES ---
-// Each heister card opens a dialog with their details. Cards work with the
-// mouse and the keyboard (Tab to a card, Enter or Space to open, Escape to close),
-// and focus returns to the card the dialog was opened from.
+// --- HOME PAGE: LIVE ROOMS ---
+// The giveaway and market rooms on the floor plan show what is happening right now.
+// Uses apiRequest from main.js.
 
-let lastHeisterCard = null;
+const ROOM_WAIT_MS = 3500;
 
-function openHeisterModal(card) {
-    const d = card.dataset;
-    document.getElementById('modalTitle').textContent = d.name;
-    document.getElementById('modalTag').textContent = d.role;
-    document.getElementById('modalRealName').textContent = d.realName;
-    document.getElementById('modalEquipment').textContent = d.equipment;
-    document.getElementById('modalWeapon').textContent = d.weapon;
-    document.getElementById('modalBio').textContent = d.bio;
-
-    const modal = document.getElementById('heisterModal');
-    modal.classList.add('active');
-    modal.setAttribute('aria-hidden', 'false');
-    lastHeisterCard = card;
-    document.getElementById('modalClose').focus();
+// Shows a "waking up" line if the free server has not answered yet
+async function fillRoom(id, request, render) {
+    const line = document.getElementById(id);
+    const slow = setTimeout(() => {
+        line.textContent = 'Waking the server. This can take up to a minute.';
+    }, ROOM_WAIT_MS);
+    try {
+        const data = await request;
+        clearTimeout(slow);
+        render(line, data);
+    } catch {
+        clearTimeout(slow);
+        line.textContent = 'Could not reach the server. Try again in a minute.';
+    }
 }
 
-function closeHeisterModal() {
-    const modal = document.getElementById('heisterModal');
-    if (!modal.classList.contains('active')) return;
-    modal.classList.remove('active');
-    modal.setAttribute('aria-hidden', 'true');
-    if (lastHeisterCard) lastHeisterCard.focus();
+function renderGiveawayRoom(line, data) {
+    if (data.active === false) {
+        line.textContent = 'No round running right now. The next one will show up here.';
+        return;
+    }
+    const parts = [data.prizeName];
+    if (data.totalEntries > 0) parts.push(`${data.totalEntries} entered`);
+    const left = data.endsAt ? new Date(data.endsAt).getTime() - Date.now() : null;
+    if (left !== null) {
+        const days = Math.floor(left / 86400000);
+        const hours = Math.floor(left / 3600000);
+        parts.push(left <= 0 ? 'round ended'
+            : days > 0 ? `${days} day${days === 1 ? '' : 's'} left`
+            : hours > 0 ? `${hours} hour${hours === 1 ? '' : 's'} left`
+            : 'ends within the hour');
+    }
+    line.textContent = parts.join(', ');
+    line.classList.add('live');
+}
+
+function renderMarketRoom(line, listings) {
+    if (listings.length === 0) {
+        line.textContent = 'Nothing listed right now. Put the first skin on the table.';
+        return;
+    }
+    line.textContent = listings.length >= 100
+        ? '100+ skins up for trade'
+        : `${listings.length} skin${listings.length === 1 ? '' : 's'} up for trade`;
+    line.classList.add('live');
+
+    const pictures = listings
+        .map(l => l.imageUrl)
+        .filter(url => typeof url === 'string' && url.startsWith('https://community.cloudflare.steamstatic.com/economy/image/'))
+        .slice(0, 4);
+    if (pictures.length === 0) return;
+    const thumbs = document.getElementById('roomThumbs');
+    thumbs.replaceChildren(...pictures.map(url => {
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = '';
+        return img;
+    }));
+    thumbs.hidden = false;
+    thumbs.parentElement.querySelector('.drawing').setAttribute('hidden', '');
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('.card-clickable[data-name]').forEach(card => {
-        card.addEventListener('click', () => openHeisterModal(card));
-        card.addEventListener('keydown', e => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                openHeisterModal(card);
-            }
-        });
-    });
-
-    const modal = document.getElementById('heisterModal');
-    document.getElementById('modalClose').addEventListener('click', closeHeisterModal);
-    // Clicking the dark backdrop (not the dialog itself) closes it
-    modal.addEventListener('click', e => {
-        if (e.target === modal) closeHeisterModal();
-    });
-
-    document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') {
-            closeHeisterModal();
-            return;
-        }
-        // Keep Tab inside the dialog while it's open: the close button is its only control
-        if (e.key === 'Tab' && modal.classList.contains('active')) {
-            e.preventDefault();
-            document.getElementById('modalClose').focus();
-        }
-    });
+    fillRoom('roomGiveaway', apiRequest('/api/giveaway'), renderGiveawayRoom);
+    fillRoom('roomMarket', apiRequest('/api/listings?sort=newest'), renderMarketRoom);
 });

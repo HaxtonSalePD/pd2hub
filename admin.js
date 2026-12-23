@@ -36,12 +36,12 @@ function createWinnerRow(winner, isLatest) {
     }
 
     const drawnAt = new Date(winner.drawnAt).toLocaleString();
-    info.append(el('p', 'winner-meta', (winner.prize ? `Won: ${winner.prize} — ` : '')
+    info.append(el('p', 'winner-meta', (winner.prize ? `Won ${winner.prize}. ` : '')
         + `Drawn ${drawnAt} from ${winner.eligibleEntries} eligible entries`));
     row.append(info);
 
     if (winner.tradeLink && winner.tradeLink.startsWith('https://steamcommunity.com/tradeoffer/new/')) {
-        const tradeBtn = el('a', 'btn-trade-offer', 'Send Prize');
+        const tradeBtn = el('a', 'btn-trade-offer', 'Send prize');
         tradeBtn.href = winner.tradeLink;
         tradeBtn.target = '_blank';
         tradeBtn.rel = 'noopener noreferrer';
@@ -57,19 +57,19 @@ function renderAdminData(data) {
 
     const prizeEl = document.getElementById('currentPrize');
     if (data.active === false) {
-        prizeEl.replaceChildren('No active giveaway — start one below.');
+        prizeEl.replaceChildren('No active giveaway. Start one on this page.');
     } else {
         prizeEl.replaceChildren('Current prize: ', Object.assign(document.createElement('strong'), { textContent: data.prizeName }));
         if (data.startedAt) {
-            prizeEl.append(` — running since ${new Date(data.startedAt).toLocaleDateString()}`);
+            prizeEl.append(`, running since ${new Date(data.startedAt).toLocaleDateString()}`);
         }
         if (data.endsAt) {
             const ended = new Date(data.endsAt) < new Date();
             const endBit = document.createElement('strong');
             endBit.textContent = ended
-                ? ' — ENDED: draw the winner!'
-                : ` — ends ${new Date(data.endsAt).toLocaleString()}`;
-            if (ended) endBit.style.color = 'var(--accent-red)';
+                ? '. It has ended: draw the winner!'
+                : `, ends ${new Date(data.endsAt).toLocaleString()}`;
+            if (ended) endBit.className = 'warn';
             prizeEl.append(endBit);
         }
     }
@@ -198,10 +198,9 @@ function renderPrizePool() {
         const row = el('div', 'winner-row');
         const info = el('div', 'winner-info');
         const name = el('span', 'inv-name', entry.quantity > 1 ? `${entry.item.name} ×${entry.quantity}` : entry.item.name);
-        if (entry.item.color && /^#[0-9a-f]{6}$/i.test(entry.item.color)) name.style.color = entry.item.color;
         info.append(name);
         row.append(info);
-        const removeBtn = el('button', 'btn-small dismiss', '✕');
+        const removeBtn = el('button', 'btn-small dismiss', 'Remove');
         removeBtn.type = 'button';
         removeBtn.title = 'Remove from pool';
         removeBtn.addEventListener('click', () => {
@@ -231,12 +230,15 @@ function renderPrizeGrid(items) {
             tile.append(img);
         }
         const name = el('div', 'inv-name', item.name);
-        if (item.color && /^#[0-9a-f]{6}$/i.test(item.color)) name.style.color = item.color;
+        if (item.color && /^#[0-9a-f]{6}$/i.test(item.color)) tile.style.setProperty('--rarity-color', item.color);
         tile.append(name);
         const metaParts = [item.condition, item.rarity, item.statBoost ? 'Stat Boost' : null,
             avail < item.count ? `${avail} of ${item.count} left` : (item.count > 1 ? `${item.count} left` : null)].filter(Boolean);
         if (metaParts.length) tile.append(el('div', 'inv-meta', metaParts.join(' · ')));
 
+        tile.tabIndex = 0;
+        tile.setAttribute('role', 'button');
+        tile.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tile.click(); } });
         tile.addEventListener('click', () => {
             if (prizePool.some(entry => entry.item.name === item.name)) {
                 showToast('That item is already in the prize pool.');
@@ -257,7 +259,7 @@ function renderPrizeGrid(items) {
             renderPrizePool();
             renderPrizeGrid(prizeInvItems);
             document.getElementById('prizePickHint').textContent =
-                `${prizePool.length} item${prizePool.length === 1 ? '' : 's'} in the pool — add more, or start the giveaway.`;
+                `${prizePool.length} item${prizePool.length === 1 ? '' : 's'} in the pool. Add more, or start the giveaway.`;
         });
         return tile;
     }).filter(Boolean));
@@ -277,9 +279,9 @@ async function loadPrizeInventory() {
         }
         prizeInvItems = data.items;
         renderPrizeGrid(prizeInvItems);
-        hint.textContent = `${data.items.length} items — click one to make it the prize.`;
+        hint.textContent = `${data.items.length} items. Click one to add it to the prize pool.`;
     } catch (err) {
-        hint.textContent = 'Could not load your inventory — you can still type a prize name below.';
+        hint.textContent = 'Could not load your inventory. You can still type a prize name below.';
         showToast(err.message);
     } finally {
         clearSkeletonTiles(grid);
