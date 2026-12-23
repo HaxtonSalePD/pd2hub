@@ -555,14 +555,10 @@ const TABS = ['browse', 'sell', 'mine'];
 const tabSection = tab => document.getElementById(document.getElementById(`tab-${tab}`).getAttribute('aria-controls'));
 let myListingsLoaded = false;
 
+// The market opens on Browse; only an address like market.html#sell opens another tab
 function initialTab() {
     const fromHash = window.location.hash.replace('#', '');
-    if (TABS.includes(fromHash)) return fromHash;
-    try {
-        const saved = localStorage.getItem('pd2_market_tab');
-        if (TABS.includes(saved)) return saved;
-    } catch {}
-    return 'browse';
+    return TABS.includes(fromHash) ? fromHash : 'browse';
 }
 
 function switchTab(tab) {
@@ -573,7 +569,6 @@ function switchTab(tab) {
         tabBtn.setAttribute('aria-selected', String(key === tab));
         tabBtn.tabIndex = key === tab ? 0 : -1;
     }
-    try { localStorage.setItem('pd2_market_tab', tab); } catch {}
     history.replaceState(null, '', tab === 'browse' ? window.location.pathname : `#${tab}`);
     if (tab === 'sell' && document.getElementById('showSkinsToggle').checked && !inventoryLoaded) {
         importInventory();
@@ -739,6 +734,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    try { localStorage.removeItem('pd2_market_tab'); } catch {} // the last tab is no longer remembered
     switchTab(initialTab());
     loadListings();
 });
