@@ -1,11 +1,10 @@
 // --- GIVEAWAY PAGE: THE VAULT ---
-// Uses getSavedUser and loadGiveawayInfo from main.js, which fills in the texts and tells
+// Uses getSavedUser, fillVault and loadGiveawayInfo from main.js, which fills in the texts and tells
 // this file what it found through the 'giveawayinfo' and 'giveawayentered' events.
 //   Round running   the door swings open and shows the prizes, with a live countdown
 //   No round        the door is shut; turning the wheel says so
 //   Signed out      a sign-in button takes the place of the entry form
 
-const STEAM_IMAGE = 'https://community.cloudflare.steamstatic.com/economy/image/';
 let vaultRunning = false;  // is there a round to enter right now?
 let vaultSeen = false;     // the door opens by itself only once per visit
 let clockTimer = null;
@@ -14,21 +13,6 @@ function setVaultOpen(open) {
     const door = document.getElementById('vaultDoor');
     door.classList.toggle('open', open);
     door.setAttribute('aria-label', open ? 'Close the vault' : vaultRunning ? 'Open the vault' : 'Turn the vault wheel');
-}
-
-// Up to three prizes on show behind the door
-function fillVault(data) {
-    const prizes = Array.isArray(data.prizes) ? data.prizes : [{ image: data.prizeImage, color: data.prizeColor }];
-    const pictures = prizes.filter(p => typeof p.image === 'string' && p.image.startsWith(STEAM_IMAGE)).slice(0, 3);
-    const inside = document.getElementById('vaultInside');
-    inside.dataset.count = pictures.length;
-    inside.replaceChildren(...pictures.map(p => {
-        const img = document.createElement('img');
-        img.src = p.image;
-        img.alt = '';
-        return img;
-    }));
-    if (pictures.length === 0) inside.textContent = '?'; // a prize without a picture
 }
 
 function startClock(endsAt) {
@@ -75,7 +59,7 @@ function stampEntered() {
 document.addEventListener('giveawayinfo', e => {
     const data = e.detail; // null when the server could not be reached
     vaultRunning = !!data && data.active !== false && !(data.endsAt && new Date(data.endsAt) <= new Date());
-    if (vaultRunning) fillVault(data);
+    if (vaultRunning) fillVault(document.getElementById('vaultInside'), data);
     startClock(vaultRunning ? data.endsAt : null);
     document.getElementById('loot').hidden = !(data?.active !== false && data?.prizes?.length > 1);
     showEntryArea(data);

@@ -384,6 +384,32 @@ function centsToUsd(cents) {
     return '$' + (cents / 100).toFixed(2);
 }
 
+// --- PRIZES IN THE VAULT (home and giveaway page) ---
+// Shows up to six prizes behind the door; with more, the last place says how many are left
+const VAULT_PLACES = 6;
+function fillVault(inside, giveaway) {
+    const prizes = Array.isArray(giveaway.prizes) ? giveaway.prizes : [{ image: giveaway.prizeImage }];
+    const pictures = prizes
+        .map(p => p.image)
+        .filter(url => typeof url === 'string' && url.startsWith('https://community.cloudflare.steamstatic.com/economy/image/'));
+    const shown = pictures.length > VAULT_PLACES ? pictures.slice(0, VAULT_PLACES - 1) : pictures;
+    const items = shown.map(url => {
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = '';
+        return img;
+    });
+    if (shown.length < pictures.length) {
+        const more = document.createElement('span');
+        more.className = 'vault-more';
+        more.textContent = `+${pictures.length - shown.length}`;
+        items.push(more);
+    }
+    inside.dataset.count = items.length;
+    inside.replaceChildren(...items);
+    if (items.length === 0) inside.textContent = '?'; // a prize without a picture
+}
+
 // --- GIVEAWAY INFO (giveaway page only) ---
 let countdownTimer = null;
 async function loadGiveawayInfo() {

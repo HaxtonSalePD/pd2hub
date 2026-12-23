@@ -14,7 +14,7 @@
     <meta property="og:url" content="https://haxtonsalepd.github.io/pd2hub/index.html">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="site.css?v=4">
     <script src="theme.js"></script>
 </head>
 <body>
@@ -51,7 +51,10 @@
                     <div><a class="btn" href="market.html">Browse the skin market</a></div>
                 </div>
                 <a class="room room-vault" href="giveaway.html">
-                    <svg class="drawing" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="90"/><circle cx="100" cy="100" r="68"/><circle cx="180.0" cy="100.0" r="4"/><circle cx="169.3" cy="140.0" r="4"/><circle cx="140.0" cy="169.3" r="4"/><circle cx="100.0" cy="180.0" r="4"/><circle cx="60.0" cy="169.3" r="4"/><circle cx="30.7" cy="140.0" r="4"/><circle cx="20.0" cy="100.0" r="4"/><circle cx="30.7" cy="60.0" r="4"/><circle cx="60.0" cy="30.7" r="4"/><circle cx="100.0" cy="20.0" r="4"/><circle cx="140.0" cy="30.7" r="4"/><circle cx="169.3" cy="60.0" r="4"/><g class="dial"><circle cx="100" cy="100" r="13"/><path d="M100.0 87.0L100.0 62.0"/><circle cx="100.0" cy="57.0" r="5"/><path d="M112.4 96.0L136.1 88.3"/><circle cx="140.9" cy="86.7" r="5"/><path d="M107.6 110.5L122.3 130.7"/><circle cx="125.3" cy="134.8" r="5"/><path d="M92.4 110.5L77.7 130.7"/><circle cx="74.7" cy="134.8" r="5"/><path d="M87.6 96.0L63.9 88.3"/><circle cx="59.1" cy="86.7" r="5"/></g></svg>
+                    <span class="vault-door" id="homeVault" aria-hidden="true">
+                        <span class="vault-inside"></span>
+                        <svg class="vault-leaf" viewBox="0 0 200 200" aria-hidden="true"><rect x="1" y="62" width="12" height="18" rx="2"/><rect x="1" y="120" width="12" height="18" rx="2"/><circle class="steel" cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="90"/><circle class="plate" cx="100" cy="100" r="68"/><g class="bolts"><circle cx="180.0" cy="100.0" r="4"/><circle cx="169.3" cy="140.0" r="4"/><circle cx="140.0" cy="169.3" r="4"/><circle cx="100.0" cy="180.0" r="4"/><circle cx="60.0" cy="169.3" r="4"/><circle cx="30.7" cy="140.0" r="4"/><circle cx="20.0" cy="100.0" r="4"/><circle cx="30.7" cy="60.0" r="4"/><circle cx="60.0" cy="30.7" r="4"/><circle cx="100.0" cy="20.0" r="4"/><circle cx="140.0" cy="30.7" r="4"/><circle cx="169.3" cy="60.0" r="4"/></g><g class="dial"><circle cx="100" cy="100" r="13"/><path d="M100.0 87.0L100.0 62.0"/><circle cx="100.0" cy="57.0" r="5"/><path d="M112.4 96.0L136.1 88.3"/><circle cx="140.9" cy="86.7" r="5"/><path d="M107.6 110.5L122.3 130.7"/><circle cx="125.3" cy="134.8" r="5"/><path d="M92.4 110.5L77.7 130.7"/><circle cx="74.7" cy="134.8" r="5"/><path d="M87.6 96.0L63.9 88.3"/><circle cx="59.1" cy="86.7" r="5"/></g></svg>
+                    </span>
                     <h2>Giveaway</h2>
                     <p id="roomGiveaway" aria-live="polite">Checking the vault…</p>
                 </a>
@@ -110,8 +113,8 @@
         </div>
     </footer>
 
-    <script src="main.js"></script>
-    <script src="home.js"></script>
+    <script src="main.js?v=4"></script>
+    <script src="home.js?v=2"></script>
 
 </body>
 </html>

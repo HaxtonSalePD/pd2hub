@@ -189,7 +189,8 @@ a.room:focus-visible { outline-offset: -8px; z-index: 3; }
 }
 .room-hall p { color: var(--text); font-size: 1.15rem; max-width: 37rem; margin: 1.1rem 0 1.6rem; text-wrap: pretty; }
 .room-vault { grid-column: span 5; min-height: 25rem; }
-.room-vault .drawing { height: auto; width: min(68%, 230px); align-self: center; margin: 0.5rem 0 1.5rem; }
+.room-vault { overflow: hidden; }
+.room-vault .vault-door { flex: none; width: min(68%, 250px); align-self: center; margin: 0.25rem 0 1.5rem; }
 .room-market { grid-column: span 8; }
 .room-trade { grid-column: span 4; }
 .room-thumbs { display: flex; gap: 0.5rem; height: 92px; margin-bottom: 1.25rem; }
@@ -416,14 +417,23 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 /* The vault */
 .gate.vault { --tone: var(--tone-orange); }
 .vault-room { grid-template-rows: 1fr auto; overflow: hidden; padding: 2.2rem 1.5rem 1rem; border-left: 0; border-right: var(--wall-w) solid var(--wall); }
-.vault-door { position: relative; width: min(100%, 340px); aspect-ratio: 1; background: none; border: 0; border-radius: 50%; cursor: pointer; perspective: 1100px; transition: translate 1.5s cubic-bezier(0.3, 0, 0.15, 1) 0.8s; }
+.vault-door { display: block; position: relative; width: min(100%, 340px); aspect-ratio: 1; background: none; border: 0; border-radius: 50%; cursor: pointer; perspective: 1100px; transition: translate 1.5s cubic-bezier(0.3, 0, 0.15, 1) 0.8s; }
 /* Make room for the open door */
 .vault-door.open { translate: 13% 0; }
-.vault-inside { container-type: size; position: absolute; inset: 3%; border-radius: 50%; overflow: hidden; border: 7px solid var(--wall); display: grid; place-items: center; align-content: center; gap: 0.2rem;
+.vault-inside { container-type: size; position: absolute; inset: 3%; border-radius: 50%; overflow: hidden; border: 7px solid var(--wall); display: grid; place-items: center; align-content: center;
     background: radial-gradient(circle at 50% 62%, color-mix(in srgb, var(--tone) 75%, transparent), transparent 70%), var(--well); font: 800 7rem/1 var(--display); color: var(--text); }
-.vault-inside img { width: 82cqw; height: 62cqh; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.5)); }
-.vault-inside[data-count="2"] img { width: 66cqw; height: 36cqh; }
-.vault-inside[data-count="3"] img { width: 56cqw; height: 26cqh; }
+/* Steam leaves wide empty margins around a skin, so the pictures are larger than their places and overlap */
+.vault-inside { grid-auto-rows: 74%; }
+.vault-inside img { width: 112cqw; height: 88cqh; max-width: none; object-fit: contain; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.45)); }
+.vault-inside[data-count="2"] { grid-auto-rows: 36%; }
+.vault-inside[data-count="2"] img { width: 88cqw; height: 58cqh; }
+.vault-inside[data-count="3"] { grid-auto-rows: 26%; }
+.vault-inside[data-count="3"] img { width: 76cqw; height: 46cqh; }
+.vault-inside:is([data-count="4"], [data-count="5"], [data-count="6"]) { grid-template-columns: repeat(2, 37%); grid-auto-rows: 25%; justify-content: center; }
+.vault-inside:is([data-count="4"], [data-count="5"], [data-count="6"]) img { width: 58cqw; height: 40cqh; }
+.vault-inside[data-count="4"] { grid-auto-rows: 34%; }
+.vault-inside[data-count="5"] :nth-child(3) { grid-column: 1 / -1; }
+.vault-more { font-size: 15cqh; }
 .vault-leaf { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--tone); stroke-width: 1.5; transform-origin: 3% 50%; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
 .vault-leaf .steel, .vault-leaf rect { fill: var(--raised); }
 .vault-leaf .plate { fill: var(--ground); }
@@ -513,7 +523,9 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .room-hall .door, .room-market .door { display: none; }
     /* The vault lies down: drawing on the left, words on the right */
     .room-vault { display: grid; grid-template-columns: auto 1fr; align-content: center; align-items: center; column-gap: 1.75rem; }
-    .room-vault .drawing { width: 130px; margin: 0; grid-row: span 2; }
+    .room-vault .vault-door { width: 150px; margin: 0; grid-row: span 2; }
+    .room-vault.running .vault-door { width: 210px; }
+    .room-vault.running { column-gap: 3.75rem; }
     .room-vault h2 { align-self: end; margin: 0; }
     .room-vault p { align-self: start; }
     .admin-grid, .split { grid-template-columns: minmax(0, 1fr); }
@@ -553,7 +565,11 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .user-badge span, .room .door, .room-head .drawing { display: none; }
     .room-head:is(.at-vault, .at-market, .at-trade) .door { right: 1.25rem; }
     .room-vault { column-gap: 1.25rem; }
-    .room-vault .drawing { width: 92px; }
+    .room-vault .vault-door { width: 100px; }
+    /* A running round gets the full width, so the prizes are big enough to see */
+    .room-vault.running { display: flex; }
+    .room-vault.running h2 { align-self: flex-start; }
+    .room-vault.running .vault-door { width: min(70%, 240px); margin: 0.5rem 0 1.25rem; }
     .room { padding: 1.35rem 1.25rem; }
     .room-market, .room-trade { grid-column: 1 / -1; }
     .room-thumbs img:nth-child(n + 5) { display: none; }

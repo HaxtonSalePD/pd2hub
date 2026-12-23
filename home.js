@@ -1,6 +1,6 @@
 // --- HOME PAGE: LIVE ROOMS ---
 // The giveaway and market rooms on the floor plan show what is happening right now.
-// Uses apiRequest from main.js.
+// Uses apiRequest and fillVault from main.js.
 
 const ROOM_WAIT_MS = 3500;
 
@@ -20,12 +20,27 @@ async function fillRoom(id, request, render) {
     }
 }
 
+// The vault door swings open once it is on screen, and shows what can be won
+function openHomeVault(giveaway) {
+    const vault = document.getElementById('homeVault');
+    if (!vault) return;
+    fillVault(vault.querySelector('.vault-inside'), giveaway);
+    vault.closest('.room').classList.add('running');
+    new IntersectionObserver((entries, observer) => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        observer.disconnect();
+        setTimeout(() => vault.classList.add('open'), 400);
+    }, { threshold: 0.6 }).observe(vault);
+}
+
 function renderGiveawayRoom(line, data) {
     if (data.active === false) {
         line.textContent = 'No round running right now. The next one will show up here.';
         return;
     }
     const parts = [data.prizeName];
+    const prizeCount = (data.prizes || []).reduce((sum, p) => sum + (p.quantity || 1), 0);
+    if (prizeCount > 1) parts.push(`${prizeCount} prizes`);
     if (data.totalEntries > 0) parts.push(`${data.totalEntries} entered`);
     const left = data.endsAt ? new Date(data.endsAt).getTime() - Date.now() : null;
     if (left !== null) {
@@ -36,6 +51,7 @@ function renderGiveawayRoom(line, data) {
             : hours > 0 ? `${hours} hour${hours === 1 ? '' : 's'} left`
             : 'ends within the hour');
     }
+    if (left === null || left > 0) openHomeVault(data);
     line.textContent = parts.join(', ');
     line.classList.add('live');
 }
