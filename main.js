@@ -350,7 +350,7 @@ function markGiveawayClosed() {
     if (prizeEl) prizeEl.textContent = 'No giveaway running right now';
     const metaEl = document.getElementById('prizeMeta');
     if (metaEl) {
-        metaEl.textContent = 'The next round will show up on this page. Entering takes a Steam sign-in and your trade URL.';
+        metaEl.textContent = 'The next round will show up on this page.';
         metaEl.style.display = 'block';
     }
     const form = document.getElementById('giveawayForm');
@@ -370,7 +370,7 @@ function markGiveawayEntered() {
     if (!btn) return;
     btn.disabled = true;
     btn.textContent = 'You’re in. Good luck!';
-    document.querySelector('.at-vault .dial')?.classList.add('open'); // the vault in the page header turns
+    document.dispatchEvent(new Event('giveawayentered'));
     tradeInput.disabled = true;
 }
 
@@ -391,6 +391,8 @@ async function loadGiveawayInfo() {
     if (!prizeEl) return;
     try {
         const data = await apiRequest('/api/giveaway');
+        // Runs after the texts below are in place, whichever way this function ends
+        queueMicrotask(() => document.dispatchEvent(new CustomEvent('giveawayinfo', { detail: data })));
 
         if (data.active === false) {
             markGiveawayClosed();
@@ -440,7 +442,7 @@ async function loadGiveawayInfo() {
                 totalRow.className = 'prize-total';
                 poolEl.append(totalRow);
             }
-            poolEl.style.display = 'block';
+            poolEl.style.display = 'grid';
         } else {
             // Single prize (or free text)
             prizeEl.textContent = data.prizeName;
@@ -514,6 +516,7 @@ async function loadGiveawayInfo() {
             countEl.style.display = 'block';
         }
     } catch {
+        document.dispatchEvent(new CustomEvent('giveawayinfo', { detail: null }));
         // Never leave a made-up prize on screen when the server can't be reached
         prizeEl.textContent = 'Could not load the giveaway';
         const metaEl = document.getElementById('prizeMeta');

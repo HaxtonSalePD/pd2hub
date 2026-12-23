@@ -216,7 +216,6 @@ a.room:hover::after, a.room:focus-visible::after { opacity: 1; }
 .room-head .drawing { flex: none; height: 150px; margin: 0; align-self: center; }
 /* Keep the door clear of the drawing */
 .room-head:is(.at-vault, .at-market, .at-trade) .door { right: 45%; }
-.dial.open { transform: rotate(432deg); transition-duration: 2.2s; }
 
 /* Walking from room to room: the room you pick on the plan grows into its page.
    Browsers without this feature simply open the page. */
@@ -402,20 +401,54 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 @keyframes skeleton-pulse { to { opacity: 0.45; } }
 
 /* --- GIVEAWAY --- */
-.giveaway { display: grid; grid-template-columns: 1.15fr 1fr; gap: 2rem 3.5rem; align-items: start; padding-top: 2.5rem; }
-.giveaway.closed { grid-template-columns: 1fr; }
-.prize-img { width: 100%; max-width: 480px; height: 220px; object-fit: contain; background: var(--well); padding: 1rem; margin-bottom: 1.25rem; }
-.prize-lines { margin-top: 0.7rem; display: grid; gap: 0.3rem; }
+.prize-lines { display: grid; gap: 0.3rem; margin-top: 1rem; }
 .prize-ends { font-weight: 700; font-size: 1.15rem; }
 .prize-row { display: flex; align-items: center; gap: 1rem; padding: 0.8rem 0; border-bottom: 1px solid var(--line); }
 .prize-row img { width: 96px; height: 60px; object-fit: contain; flex: none; background: var(--well); border-bottom: 3px solid var(--rarity-color, var(--line)); }
-.prize-pool { margin-top: 1rem; border-top: var(--wall-w) solid var(--wall); }
-.prize-total { font-weight: 700; padding-top: 0.8rem; }
+.prize-pool { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.1rem; margin-top: 1.2rem; }
+.prize-pool .prize-row { flex-direction: column; align-items: stretch; gap: 0.8rem; padding: 0 0 1rem; border: 0; background: var(--raised); border-radius: 3px; }
+.prize-pool .prize-row > div { padding-inline: 1rem; }
+.prize-pool .prize-row img { width: 100%; height: 140px; padding: 0.8rem; border-bottom-width: 4px; border-radius: 3px 3px 0 0; transition: padding 0.25s;
+    background: var(--well) radial-gradient(ellipse at 50% 110%, color-mix(in srgb, var(--rarity-color, var(--line)) 50%, transparent), transparent 72%); }
+.prize-pool .prize-row:hover img { padding: 0.2rem; }
+.prize-total { grid-column: 1 / -1; font-weight: 700; font-size: 1.15rem; }
+
+/* The vault */
+.gate.vault { --tone: var(--tone-orange); }
+.vault-room { grid-template-rows: 1fr auto; overflow: hidden; padding: 2.2rem 1.5rem 1rem; border-left: 0; border-right: var(--wall-w) solid var(--wall); }
+.vault-door { position: relative; width: min(100%, 340px); aspect-ratio: 1; background: none; border: 0; border-radius: 50%; cursor: pointer; perspective: 1100px; transition: translate 1.5s cubic-bezier(0.3, 0, 0.15, 1) 0.8s; }
+/* Make room for the open door */
+.vault-door.open { translate: 13% 0; }
+.vault-inside { container-type: size; position: absolute; inset: 3%; border-radius: 50%; overflow: hidden; border: 7px solid var(--wall); display: grid; place-items: center; align-content: center; gap: 0.2rem;
+    background: radial-gradient(circle at 50% 62%, color-mix(in srgb, var(--tone) 75%, transparent), transparent 70%), var(--well); font: 800 7rem/1 var(--display); color: var(--text); }
+.vault-inside img { width: 82cqw; height: 62cqh; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.5)); }
+.vault-inside[data-count="2"] img { width: 66cqw; height: 36cqh; }
+.vault-inside[data-count="3"] img { width: 56cqw; height: 26cqh; }
+.vault-leaf { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--tone); stroke-width: 1.5; transform-origin: 3% 50%; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+.vault-leaf .steel, .vault-leaf rect { fill: var(--raised); }
+.vault-leaf .plate { fill: var(--ground); }
+.vault-leaf .bolts { fill: color-mix(in srgb, var(--tone) 35%, transparent); }
+.vault-door:hover .dial { transform: rotate(36deg); }
+/* The wheel turns first, then the door swings */
+.vault-door.open .dial { transform: rotate(360deg); transition-duration: 1s; }
+.vault-door.open .vault-leaf { transform: rotateY(-112deg); transition: transform 1.5s cubic-bezier(0.3, 0, 0.15, 1) 0.8s; }
+.vault-door.locked .dial { animation: wheel-stuck 1s ease-in-out; }
+.vault-door.locked .vault-leaf { animation: door-rattle 0.35s linear 0.55s; }
+@keyframes wheel-stuck { 45% { transform: rotate(150deg); } 55% { transform: rotate(142deg); } 65% { transform: rotate(150deg); } 100% { transform: rotate(0); } }
+@keyframes door-rattle { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+.vault-says { min-height: 1.7rem; margin-top: 1rem; font-weight: 600; text-align: center; }
+.stamp { position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: -11deg; padding: 0.35rem 1.1rem 0.2rem; border: 5px solid var(--good); border-radius: 4px; background: var(--ground); color: var(--good); font: 800 2.9rem/1 var(--display); text-transform: uppercase; white-space: nowrap; animation: stamp 0.45s cubic-bezier(0.2, 1.4, 0.5, 1); }
+@keyframes stamp { from { scale: 2.6; opacity: 0; } }
+.vault .gate-text .prize-lines p, .vault .gate-text section p { margin: 0.6rem 0 0; }
+.vault .gate-text .prize-lines p { margin: 0; font-size: 1.05rem; }
+.vault .gate-text .muted { font-size: 1rem; }
+.vault form { margin-top: 1.6rem; }
+.vault form .form-help { margin: 0.5rem 0 0; }
+.vault .gate-text .vault-ready { font-weight: 600; color: var(--good); margin-bottom: 0; }
+.clock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; max-width: 25rem; margin-top: 1.3rem; }
+.clock div { background: var(--raised); border-radius: 3px; border-bottom: 3px solid var(--action); padding: 0.7rem 0.2rem 0.45rem; text-align: center; color: var(--muted); font-size: 0.9rem; line-height: 1.3; }
+.clock b { display: block; font: 800 2.7rem/1 var(--display); color: var(--text); font-variant-numeric: tabular-nums; }
 .winner-avatar { border-radius: 3px; vertical-align: middle; margin-right: 0.5rem; }
-.steps { list-style: none; counter-reset: step; border-top: var(--wall-w) solid var(--wall); margin-top: 1rem; }
-.steps li { counter-increment: step; display: grid; grid-template-columns: 3.2rem 1fr; padding: 1.1rem 0; border-bottom: 1px solid var(--line); color: var(--muted); }
-.steps li::before { content: counter(step); font: 800 2.2rem/1 var(--display); color: var(--text); }
-.steps strong { color: var(--text); }
 
 /* --- RULES --- */
 .rules { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 0 4rem; }
@@ -483,7 +516,7 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .room-vault .drawing { width: 130px; margin: 0; grid-row: span 2; }
     .room-vault h2 { align-self: end; margin: 0; }
     .room-vault p { align-self: start; }
-    .giveaway, .admin-grid, .split { grid-template-columns: minmax(0, 1fr); }
+    .admin-grid, .split { grid-template-columns: minmax(0, 1fr); }
     .rules { grid-template-columns: minmax(0, 1fr); }
     .toc { display: none; }
     .toolbar { grid-template-columns: repeat(3, 1fr); }
@@ -493,6 +526,9 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 @media (max-width: 760px) {
     .gate { grid-template-columns: minmax(0, 1fr); }
     .gate-room, .gate-small .gate-room { order: -1; min-height: 0; padding: 2.2rem 1.25rem 1.25rem; border-left: 0; border-bottom: var(--wall-w) solid var(--wall); }
+    .gate .vault-room { border-right: 0; }
+    .vault-door { width: min(82%, 300px); }
+    .vault-door.open { translate: 6% 0; }
     .gate-room .drawing { width: min(60%, 220px); }
     .btn.steam-login-btn { display: block; }
     .gate-steps { grid-template-columns: minmax(0, 1fr); }

@@ -14,7 +14,7 @@
     <meta property="og:url" content="https://haxtonsalepd.github.io/pd2hub/giveaway.html">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="site.css?v=3">
     <script src="theme.js"></script>
 </head>
 <body>
@@ -47,52 +47,70 @@
                     <h1>Giveaway</h1>
                     <p>Free loot, fair draws, no strings.</p>
                 </div>
-                <svg class="drawing" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="90"/><circle cx="100" cy="100" r="68"/><circle cx="180.0" cy="100.0" r="4"/><circle cx="169.3" cy="140.0" r="4"/><circle cx="140.0" cy="169.3" r="4"/><circle cx="100.0" cy="180.0" r="4"/><circle cx="60.0" cy="169.3" r="4"/><circle cx="30.7" cy="140.0" r="4"/><circle cx="20.0" cy="100.0" r="4"/><circle cx="30.7" cy="60.0" r="4"/><circle cx="60.0" cy="30.7" r="4"/><circle cx="100.0" cy="20.0" r="4"/><circle cx="140.0" cy="30.7" r="4"/><circle cx="169.3" cy="60.0" r="4"/><g class="dial"><circle cx="100" cy="100" r="13"/><path d="M100.0 87.0L100.0 62.0"/><circle cx="100.0" cy="57.0" r="5"/><path d="M112.4 96.0L136.1 88.3"/><circle cx="140.9" cy="86.7" r="5"/><path d="M107.6 110.5L122.3 130.7"/><circle cx="125.3" cy="134.8" r="5"/><path d="M92.4 110.5L77.7 130.7"/><circle cx="74.7" cy="134.8" r="5"/><path d="M87.6 96.0L63.9 88.3"/><circle cx="59.1" cy="86.7" r="5"/></g></svg>
             </div>
             <div class="wall"><span class="door door-bottom"></span></div>
         </div>
 
-        <div class="wrap giveaway" id="giveawayArea">
-
-            <section aria-live="polite">
-                <img id="prizeImage" class="prize-img is-off" alt="">
-                <h2 id="prizeName">Checking the vault…</h2>
-                <div class="prize-lines">
-                    <p id="prizeMeta" class="muted is-off"></p>
-                    <p id="giveawayEnds" class="prize-ends is-off"></p>
-                    <p id="giveawayEntryCount" class="is-off"></p>
-                    <p id="lastWinner" class="muted is-off"></p>
+        <div class="wrap section page-end">
+            <div class="gate vault" id="giveawayArea">
+                <div class="gate-room vault-room">
+                    <button type="button" class="vault-door" id="vaultDoor" aria-label="Turn the vault wheel">
+                        <span class="vault-inside" id="vaultInside"></span>
+                        <svg class="vault-leaf" viewBox="0 0 200 200" aria-hidden="true"><rect x="1" y="62" width="12" height="18" rx="2"/><rect x="1" y="120" width="12" height="18" rx="2"/><circle class="steel" cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="90"/><circle class="plate" cx="100" cy="100" r="68"/><g class="bolts"><circle cx="180.0" cy="100.0" r="4"/><circle cx="169.3" cy="140.0" r="4"/><circle cx="140.0" cy="169.3" r="4"/><circle cx="100.0" cy="180.0" r="4"/><circle cx="60.0" cy="169.3" r="4"/><circle cx="30.7" cy="140.0" r="4"/><circle cx="20.0" cy="100.0" r="4"/><circle cx="30.7" cy="60.0" r="4"/><circle cx="60.0" cy="30.7" r="4"/><circle cx="100.0" cy="20.0" r="4"/><circle cx="140.0" cy="30.7" r="4"/><circle cx="169.3" cy="60.0" r="4"/></g><g class="dial"><circle cx="100" cy="100" r="13"/><path d="M100.0 87.0L100.0 62.0"/><circle cx="100.0" cy="57.0" r="5"/><path d="M112.4 96.0L136.1 88.3"/><circle cx="140.9" cy="86.7" r="5"/><path d="M107.6 110.5L122.3 130.7"/><circle cx="125.3" cy="134.8" r="5"/><path d="M92.4 110.5L77.7 130.7"/><circle cx="74.7" cy="134.8" r="5"/><path d="M87.6 96.0L63.9 88.3"/><circle cx="59.1" cy="86.7" r="5"/></g></svg>
+                        <span class="stamp" id="vaultStamp" aria-hidden="true" hidden>You’re in</span>
+                    </button>
+                    <p class="vault-says" id="vaultSays" role="status"></p>
                 </div>
+
+                <div class="gate-text">
+                    <section aria-live="polite">
+                        <h2 id="prizeName">Checking the vault…</h2>
+                        <p id="prizeMeta" class="is-off"></p>
+                        <p id="giveawayEnds" class="prize-ends is-off"></p>
+                    </section>
+                    <div class="clock" id="clock" aria-hidden="true" hidden>
+                        <div><b id="clockDays">00</b>days</div>
+                        <div><b id="clockHours">00</b>hours</div>
+                        <div><b id="clockMinutes">00</b>min</div>
+                        <div><b id="clockSeconds">00</b>sec</div>
+                    </div>
+                    <div class="prize-lines">
+                        <p id="giveawayEntryCount" class="is-off"></p>
+                        <p id="lastWinner" class="muted is-off"></p>
+                    </div>
+
+                    <div id="giveawayLogin" hidden>
+                        <p id="giveawayLoginText"></p>
+                        <a href="#" class="btn steam-login-btn">Sign in through Steam</a>
+                        <p class="form-help">You sign in on Steam’s own page. PD2Hub never sees your password.</p>
+                    </div>
+                    <p id="giveawayReady" class="vault-ready" hidden>You’re signed in, so you’re ready for the next round.</p>
+
+                    <form id="giveawayForm">
+                        <div class="form-group">
+                            <label for="tradelink">Steam trade URL</label>
+                            <input type="url" id="tradelink" name="tradelink" placeholder="https://steamcommunity.com/tradeoffer/new/..." required autocomplete="off">
+                            <p class="form-help"><a href="https://steamcommunity.com/my/tradeoffers/privacy" target="_blank" rel="noopener noreferrer">Where do I find my trade URL?</a></p>
+                        </div>
+                        <button type="submit" class="btn-submit">Enter the giveaway</button>
+                        <p class="form-help">
+                            By entering you agree to the <a href="rules.html#giveaway-rules">giveaway rules</a>. Entering is always free.
+                        </p>
+                    </form>
+                </div>
+
+                <ol class="gate-steps" aria-label="How it works">
+                    <li><strong>Sign in through Steam</strong> We only ever see your public profile name, avatar and Steam ID, never your password.</li>
+                    <li><strong>Paste your trade URL and enter</strong> One entry per Steam account.</li>
+                    <li><strong>A winner is drawn at random</strong> The prize arrives as a normal Steam trade offer. We will never ask a winner to send items, money or codes first. Anyone who does is a scammer.</li>
+                </ol>
+            </div>
+
+            <section class="section" id="loot" hidden>
+                <h2>In the vault</h2>
                 <div id="prizePool" class="prize-pool is-off"></div>
             </section>
-
-            <form id="giveawayForm" class="panel">
-                <div class="form-group">
-                    <label for="username">Steam name</label>
-                    <input type="text" id="username" name="username" placeholder="Sign in with Steam at the top" required readonly>
-                </div>
-
-                <div class="form-group">
-                    <label for="tradelink">Steam trade URL</label>
-                    <input type="url" id="tradelink" name="tradelink" placeholder="https://steamcommunity.com/tradeoffer/new/..." required autocomplete="off">
-                    <p class="form-help"><a href="https://steamcommunity.com/my/tradeoffers/privacy" target="_blank" rel="noopener noreferrer">Where do I find my trade URL?</a></p>
-                </div>
-
-                <button type="submit" class="btn-submit">Enter the giveaway</button>
-                <p class="form-help">
-                    By entering you agree to the <a href="rules.html#giveaway-rules">giveaway rules</a>. Entering is always free.
-                </p>
-            </form>
         </div>
-
-        <section class="wrap section page-end">
-            <h2>How it works</h2>
-            <ol class="steps prose">
-                <li><span><strong>Sign in through Steam.</strong> We only ever see your public profile name, avatar and Steam ID, never your password.</span></li>
-                <li><span><strong>Paste your trade URL and enter.</strong> One entry per Steam account.</span></li>
-                <li><span><strong>A winner is drawn at random</strong> when the round ends, and gets the prize as a normal Steam trade offer. We will never ask a winner to send items, money or codes first. Anyone who does is a scammer.</span></li>
-            </ol>
-        </section>
     </main>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -110,7 +128,8 @@
         </div>
     </footer>
 
-    <script src="main.js"></script>
+    <script src="main.js?v=3"></script>
+    <script src="giveaway.js"></script>
 
 </body>
 </html>
