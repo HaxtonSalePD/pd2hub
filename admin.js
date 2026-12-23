@@ -115,7 +115,10 @@ function createReportRow(report) {
     const info = el('div', 'winner-info');
 
     if (report.listing) {
-        const name = el('a', 'winner-name', `${report.listing.itemName} — ${(report.listing.priceCents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' })}`);
+        const price = report.listing.priceScrap > 0
+            ? metalText(report.listing.priceScrap)
+            : (report.listing.priceCents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+        const name = el('a', 'winner-name', `${report.listing.itemName} — ${price}`);
         name.href = `https://steamcommunity.com/profiles/${encodeURIComponent(report.listing.sellerSteamId)}`;
         name.target = '_blank';
         name.rel = 'noopener noreferrer';

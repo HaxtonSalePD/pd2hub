@@ -5,16 +5,16 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://pd2hub-backend.onrender.com; img-src 'self' https://community.cloudflare.steamstatic.com https://community.steamstatic.com https://avatars.steamstatic.com; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Skin Market | PD2Hub</title>
-    <meta name="description" content="List your PAYDAY 2 skins and browse community listings. Skins trade for skins of similar Steam Market value through normal Steam trade offers.">
+    <meta name="description" content="List your PAYDAY 2 skins and browse community listings. Skins trade for skins of similar Steam Market value, or for TF2 metal, through normal Steam trade offers.">
     <meta property="og:type" content="website">
     <meta property="og:title" content="PAYDAY 2 skin market | PD2Hub">
-    <meta property="og:description" content="List your skins and browse community listings. Skins trade for skins through normal Steam trade offers, never for money.">
+    <meta property="og:description" content="List your skins and browse community listings. Skins trade for skins or TF2 metal through normal Steam trade offers, never for money.">
     <meta property="og:image" content="https://haxtonsalepd.github.io/pd2hub/og-banner.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta property="og:url" content="https://haxtonsalepd.github.io/pd2hub/market.html">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="site.css?v=2">
+    <link rel="stylesheet" href="site.css?v=5">
     <script src="theme.js"></script>
 </head>
 <body>
@@ -55,12 +55,18 @@
         <div class="wrap page-end">
 
             <details class="notice" id="marketNotice">
-                <summary><strong>Skins for skins, never for money.</strong> Anyone asking for cash or gift codes is a scammer. <span>How trading here works</span></summary>
+                <summary><strong>Skins for skins or TF2 metal, never for money.</strong> Anyone asking for cash or gift codes is a scammer. <span>How trading here works</span></summary>
                 <p>
-                    Each listing shows what the seller wants in return, measured in Steam Community Market value.
-                    To buy, send the seller a Steam trade offer with skins worth about that much.
+                    Each listing shows what the seller wants in return. For most, that is other skins, measured in
+                    Steam Community Market value. To buy, send the seller a Steam trade offer with skins worth about that much.
                     PD2Hub does not hold items, so check the seller’s profile and read every item in a trade offer
                     carefully before you accept it.
+                </p>
+                <p>
+                    Some sellers ask for metal from Team Fortress 2 (TF2) instead, so a skin can cost less than a cent.
+                    3 scrap make 1 reclaimed, and 3 reclaimed make 1 refined. In the trade offer, switch to your
+                    Team Fortress 2 inventory and add exactly the metal shown. If yours is too big, break it down in TF2 first.
+                    The dollar value next to a metal price is only an estimate.
                 </p>
                 <p>
                     Every listing is checked against the seller’s public Steam inventory when it’s created and
@@ -106,6 +112,11 @@
                         <span aria-hidden="true">–</span>
                         <input type="number" id="maxPrice" placeholder="Max $" aria-label="Highest price in dollars" min="0.01" max="5000" step="0.01">
                     </div>
+                    <select id="payFilter" aria-label="Filter by what the seller wants">
+                        <option value="">Any payment</option>
+                        <option value="skins">Paid in skins</option>
+                        <option value="metal">Paid in TF2 metal</option>
+                    </select>
                     <select id="ageFilter" aria-label="Filter by listing age">
                         <option value="">Any age</option>
                         <option value="1">Last 24 hours</option>
@@ -172,8 +183,24 @@
                             </p>
                         </div>
                         <div class="form-group">
+                            <label for="bulkPay">Paid in</label>
+                            <select id="bulkPay" autocomplete="off">
+                                <option value="skins">PAYDAY 2 skins</option>
+                                <option value="metal">TF2 metal (can be under a cent)</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="bulkPriceGroup">
                             <label for="bulkPrice">Price for each copy (USD)</label>
                             <input type="number" id="bulkPrice" value="0.01" min="0.01" max="5000" step="0.01" required>
+                        </div>
+                        <div class="form-group" id="bulkMetal" role="group" aria-labelledby="bulkMetalLabel" hidden>
+                            <p class="field-label" id="bulkMetalLabel">Price for each copy in TF2 metal</p>
+                            <div class="metal-fields">
+                                <label>Refined <input type="number" id="bulkRefined" placeholder="0" min="0" max="1000" step="1"></label>
+                                <label>Reclaimed <input type="number" id="bulkReclaimed" placeholder="0" min="0" max="3000" step="1"></label>
+                                <label>Scrap <input type="number" id="bulkScrap" placeholder="0" min="0" max="9000" step="1" value="1"></label>
+                            </div>
+                            <p class="form-help" id="bulkMetalTotal" aria-live="polite"></p>
                         </div>
                         <button type="submit" class="btn-submit" id="bulkStartBtn">List all my skins</button>
                     </form>
@@ -225,15 +252,31 @@
                             </div>
 
                             <div class="form-group">
-                                <label for="itemPrice">Asking value (USD)</label>
-                                <input type="number" id="itemPrice" placeholder="4.99" min="0.01" max="5000" step="0.01" required aria-describedby="itemPriceHelp">
+                                <label for="itemPay">Paid in</label>
+                                <select id="itemPay" autocomplete="off">
+                                    <option value="skins">PAYDAY 2 skins</option>
+                                    <option value="metal">TF2 metal (can be under a cent)</option>
+                                </select>
                             </div>
                         </div>
 
-                        <p class="form-help" id="itemPriceHelp">
-                            Buyers pay with other skins worth about this much on the Steam Community Market.
-                            Check the market price of your skin to pick a fair value.
-                        </p>
+                        <div class="form-group" id="itemPriceGroup">
+                            <label for="itemPrice">Asking value (USD)</label>
+                            <input type="number" id="itemPrice" placeholder="4.99" min="0.01" max="5000" step="0.01" required aria-describedby="itemPriceHelp">
+                            <p class="form-help" id="itemPriceHelp">
+                                Buyers pay with other skins worth about this much on the Steam Community Market.
+                                Check the market price of your skin to pick a fair value.
+                            </p>
+                        </div>
+                        <div class="form-group" id="itemMetal" role="group" aria-labelledby="itemMetalLabel" hidden>
+                            <p class="field-label" id="itemMetalLabel">Price for each copy in TF2 metal</p>
+                            <div class="metal-fields">
+                                <label>Refined <input type="number" id="itemRefined" placeholder="0" min="0" max="1000" step="1"></label>
+                                <label>Reclaimed <input type="number" id="itemReclaimed" placeholder="0" min="0" max="3000" step="1"></label>
+                                <label>Scrap <input type="number" id="itemScrap" placeholder="0" min="0" max="9000" step="1"></label>
+                            </div>
+                            <p class="form-help" id="itemMetalTotal" aria-live="polite"></p>
+                        </div>
 
                         <div class="form-group">
                             <label for="itemNote">Note (optional)</label>
@@ -288,9 +331,9 @@
         </div>
     </footer>
 
-    <script src="main.js?v=2"></script>
-    <script src="market.js?v=5"></script>
-    <script src="market-bulk.js"></script>
+    <script src="main.js?v=5"></script>
+    <script src="market.js?v=6"></script>
+    <script src="market-bulk.js?v=2"></script>
 
 </body>
 </html>

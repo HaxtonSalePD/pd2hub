@@ -280,7 +280,8 @@ input::placeholder { color: var(--muted); opacity: 1; }
 input:disabled, input[readonly] { color: var(--muted); }
 input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color: var(--link); cursor: pointer; }
 .form-help { color: var(--muted); font-size: 0.95rem; margin-top: 0.4rem; }
-.form-row + .form-help { margin: -0.7rem 0 1.3rem; }
+.metal-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+.form-group .metal-fields label { font-weight: 400; margin: 0; }
 .form-group label.toggle-row, .toggle-row { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; cursor: pointer; margin: 0; }
 
 /* --- MARKET --- */
@@ -324,6 +325,7 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .mine-tag { color: var(--text); font-weight: 700; }
 .listing-card h3 { margin-top: 0.2rem; overflow-wrap: anywhere; }
 .listing-price { font-weight: 700; font-size: 1.6rem; line-height: 1.2; margin-top: 0.6rem; }
+.listing-price.in-metal { font-size: 1.3rem; }
 .steam-price { color: var(--muted); font-size: 1.1rem; font-weight: 400; margin-left: 0.3rem; }
 .steam-compare { font-weight: 600; font-size: 0.98rem; margin-top: 0.3rem; }
 .steam-compare.good { color: var(--good); }
@@ -576,7 +578,7 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .places li { grid-template-columns: minmax(0, 1fr); }
     .places .btn { justify-self: start; }
     .toolbar { grid-template-columns: 1fr 1fr; }
-    .toolbar #sortSelect, .toolbar .price-range, .toolbar #clearFiltersBtn { grid-column: 1 / -1; }
+    .toolbar #sortSelect, .toolbar #payFilter, .toolbar .price-range, .toolbar #clearFiltersBtn { grid-column: 1 / -1; }
     .market-tab { padding-inline: 0.8rem; font-size: 1.05rem; }
     /* Tables become one block per row, with the column name in front of each value */
     .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

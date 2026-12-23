@@ -384,6 +384,22 @@ function centsToUsd(cents) {
     return '$' + (cents / 100).toFixed(2);
 }
 
+// --- TF2 METAL ---
+// Metal prices are counted in scrap: 3 scrap = 1 reclaimed, 9 scrap = 1 refined
+function metalText(scrap) {
+    return [
+        [Math.floor(scrap / 9), 'refined'],
+        [Math.floor(scrap % 9 / 3), 'reclaimed'],
+        [scrap % 3, 'scrap']
+    ].filter(([n]) => n > 0).map(([n, name]) => `${n.toLocaleString('en-US')} ${name}`).join(', ');
+}
+
+// Metal can be worth a fraction of a cent, so small amounts get a third decimal
+function metalValueText(cents) {
+    return 'about ' + (cents / 100).toLocaleString('en-US',
+        { style: 'currency', currency: 'USD', maximumFractionDigits: cents < 10 ? 3 : 2 });
+}
+
 // --- PRIZES IN THE VAULT (home and giveaway page) ---
 // Shows up to six prizes behind the door; with more, the last place says how many are left
 const VAULT_PLACES = 6;

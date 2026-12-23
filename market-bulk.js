@@ -1,12 +1,13 @@
 // --- "LIST ALL MY SKINS" (market page, "List a skin" tab) ---
 // Uses apiRequest, getSavedUser, tradeLinkProblem and showToast from main.js, and el, formatPrice,
-// steamName and selectInvItem from market.js.
+// steamName, selectInvItem and the asking price functions from market.js.
 //
 // Steam only answers a few price lookups per minute, so the server looks them up slowly
 // and this page asks again until every skin has an answer. The seller can confirm at any
 // time; only the skins on screen at that moment are listed.
 
 const BULK_POLL_MS = 6000;
+const BULK_PRICE_FIELDS = ['bulkPay', 'bulkPrice', 'bulkRefined', 'bulkReclaimed', 'bulkScrap'];
 let bulkPlan = null;            // the server's latest preview
 let bulkOutdated = 0;           // own listings whose trade URL differs from the pasted one
 let bulkRun = 0;                // goes up on every start or cancel, so late answers are ignored
@@ -64,7 +65,7 @@ function priceItMyself(skin) {
     btn.addEventListener('click', () => {
         selectInvItem(skin, null);
         document.getElementById('selectedItemBox').scrollIntoView({ block: 'start' });
-        document.getElementById('itemPrice').focus({ preventScroll: true });
+        focusPrice('item');
     });
     return btn;
 }
@@ -95,17 +96,13 @@ function bulkSelection() {
     return { going: wanted.slice(0, bulkPlan.room), over: wanted.slice(bulkPlan.room) };
 }
 
-function bulkPriceCents() {
-    return Math.round(Number(document.getElementById('bulkPrice').value) * 100);
-}
-
 function renderBulkTotals() {
     const { going, over } = bulkSelection();
     const confirmBtn = document.getElementById('bulkConfirmBtn');
     const summary = document.getElementById('bulkSummary');
 
     summary.textContent = going.length > 0
-        ? `${skinCount(going.length)} (${copyCount(sumCopies(going))}) will go up at ${formatPrice(bulkPriceCents())} each`
+        ? `${skinCount(going.length)} (${copyCount(sumCopies(going))}) will go up at ${askingPriceText('bulk')} each`
         : 'No skins to list right now';
 
     // Only speaks up when something needs attention. Steam keeps one trade URL per account
@@ -196,9 +193,10 @@ async function onListingsChange() {
 
 function setBulkBusy(busy) {
     bulkBusy = busy;
-    for (const id of ['bulkStartBtn', 'bulkConfirmBtn', 'bulkRetryBtn', 'bulkCancelBtn', 'bulkTradeLink', 'bulkPrice']) {
+    for (const id of ['bulkStartBtn', 'bulkConfirmBtn', 'bulkRetryBtn', 'bulkCancelBtn', 'bulkTradeLink', ...BULK_PRICE_FIELDS]) {
         document.getElementById(id).disabled = busy;
     }
+    if (!busy) updatePriceFields('bulk'); // the price fields not in use stay disabled
 }
 
 function closeBulkReview() {
@@ -286,7 +284,7 @@ async function handleBulkConfirm() {
     const isUnknown = new Set(bulkPlan.unknown.map(steamName));
     const tradeLink = document.getElementById('bulkTradeLink').value.trim();
     const body = {
-        price: document.getElementById('bulkPrice').value,
+        ...askingPrice('bulk'),
         tradeLink,
         skins: going.map(steamName).filter(name => !isUnknown.has(name)),
         includeUnknown: going.map(steamName).filter(name => isUnknown.has(name))
@@ -346,7 +344,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!form) return;
     form.addEventListener('submit', handleBulkStart);
     // Changing the link or price after the check starts over, so the summary is always what gets sent
-    for (const id of ['bulkTradeLink', 'bulkPrice']) document.getElementById(id).addEventListener('input', closeBulkReview);
+    for (const id of ['bulkTradeLink', ...BULK_PRICE_FIELDS]) document.getElementById(id).addEventListener('input', closeBulkReview);
     document.addEventListener('mylistingschange', onListingsChange);
     document.getElementById('bulkConfirmBtn').addEventListener('click', handleBulkConfirm);
     document.getElementById('bulkRetryBtn').addEventListener('click', handleBulkRetry);

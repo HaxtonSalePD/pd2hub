@@ -1,5 +1,5 @@
 // --- SKIN MARKET PAGE ---
-// Uses getSavedUser, apiRequest and showToast from main.js
+// Uses getSavedUser, apiRequest, loadMe, metalText, metalValueText and showToast from main.js
 
 const RARITY_CLASSES = {
     Common: 'common',
@@ -157,13 +157,17 @@ function createListingCard(listing, currentUser) {
         tags.append(el('span', 'mine-tag', 'Your listing'));
     }
 
-    const priceLine = el('p', 'listing-price', formatPrice(listing.priceCents) + (listing.quantity > 1 ? ' each' : ''));
+    const inMetal = listing.priceScrap > 0;
+    const priceLine = el('p', inMetal ? 'listing-price in-metal' : 'listing-price',
+        (inMetal ? metalText(listing.priceScrap) : formatPrice(listing.priceCents)) + (listing.quantity > 1 ? ' each' : ''));
 
     card.append(
         tags,
         el('h3', null, listing.itemName),
         priceLine,
-        el('p', 'listing-price-label', 'in skins, at Steam prices')
+        el('p', 'listing-price-label', inMetal
+            ? `in TF2 metal, ${metalValueText(listing.priceCents)}`
+            : 'in skins, at Steam prices')
     );
 
     // Comparison with the Steam Community Market: a corner badge for scanning,
@@ -178,6 +182,10 @@ function createListingCard(listing, currentUser) {
         const steamPrice = formatPrice(listing.steamPriceCents);
         if (pct < 3) {
             card.append(el('p', 'steam-compare', `Close to the Steam price (${steamPrice})`));
+        } else if (inMetal) {
+            // The value of metal is an estimate, so the percentage is one too
+            card.append(el('p', `steam-compare ${diff > 0 ? 'good' : 'bad'}`,
+                `About ${pct}% ${diff > 0 ? 'below' : 'above'} the Steam price (${steamPrice})`));
         } else if (diff > 0) {
             const old = el('s', 'steam-price');
             old.append(el('span', 'sr-only', 'Steam price '), steamPrice);
@@ -250,6 +258,7 @@ const FILTER_CONTROLS = {
     search: 'searchInput',
     rarity: 'rarityFilter',
     condition: 'conditionFilter',
+    pay: 'payFilter',
     minPrice: 'minPrice',
     maxPrice: 'maxPrice',
     maxAgeDays: 'ageFilter',
@@ -344,6 +353,55 @@ function announceListingsChange() {
     document.dispatchEvent(new Event('mylistingschange'));
 }
 
+// --- ASKING PRICE: SKINS OR TF2 METAL ---
+// Both listing forms have the same price fields; their ids start with "item" or "bulk"
+let refinedCents = null; // what 1 refined is worth, from the server
+const priceField = (form, name) => document.getElementById(form + name);
+const paysInMetal = form => priceField(form, 'Pay').value === 'metal';
+
+function askedScrap(form) {
+    const amount = name => Number(priceField(form, name).value) || 0;
+    return amount('Refined') * 9 + amount('Reclaimed') * 3 + amount('Scrap');
+}
+
+// The part of a listing request that says what the seller wants
+function askingPrice(form) {
+    return paysInMetal(form) ? { priceScrap: askedScrap(form) } : { price: priceField(form, 'Price').value };
+}
+
+function askingPriceText(form) {
+    return paysInMetal(form)
+        ? metalText(askedScrap(form))
+        : formatPrice(Math.round(Number(priceField(form, 'Price').value) * 100));
+}
+
+function focusPrice(form) {
+    priceField(form, paysInMetal(form) ? 'Refined' : 'Price').focus({ preventScroll: true });
+}
+
+function updatePriceFields(form) {
+    const metal = paysInMetal(form);
+    priceField(form, 'PriceGroup').hidden = metal;
+    priceField(form, 'Metal').hidden = !metal;
+    // The browser skips disabled fields when it checks the form
+    priceField(form, 'Price').disabled = metal;
+    for (const name of ['Refined', 'Reclaimed', 'Scrap']) priceField(form, name).disabled = !metal;
+
+    const scrap = askedScrap(form);
+    const problem = scrap < 1 ? 'Enter at least 1 scrap.' : scrap > 9000 ? 'The highest metal price is 1,000 refined.' : '';
+    priceField(form, 'Scrap').setCustomValidity(problem);
+    priceField(form, 'MetalTotal').textContent = problem || !Number.isInteger(scrap)
+        ? problem || 'Use whole numbers.'
+        : `Buyers pay ${metalText(scrap)} for each copy${refinedCents ? `, worth ${metalValueText(scrap * refinedCents / 9)}` : ''}.`;
+}
+
+function initPriceFields(form) {
+    for (const name of ['Pay', 'Refined', 'Reclaimed', 'Scrap']) {
+        priceField(form, name).addEventListener('input', () => updatePriceFields(form));
+    }
+    updatePriceFields(form);
+}
+
 async function handleListingSubmit(event) {
     event.preventDefault();
 
@@ -368,7 +426,7 @@ async function handleListingSubmit(event) {
                 itemName: selectedInvItem.name,
                 marketName: selectedInvItem.marketName,
                 quantity: Math.max(1, parseInt(document.getElementById('itemQty').value, 10) || 1),
-                price: document.getElementById('itemPrice').value,
+                ...askingPrice('item'),
                 note: document.getElementById('itemNote').value,
                 tradeLink: document.getElementById('sellerTradeLink').value.trim()
             })
@@ -379,9 +437,10 @@ async function handleListingSubmit(event) {
         selectedInvItem = null;
         document.querySelectorAll('.inv-tile.selected').forEach(t => t.classList.remove('selected'));
         document.getElementById('selectedItemBox').style.display = 'none';
-        ['itemPrice', 'itemNote'].forEach(id => {
+        ['itemPrice', 'itemRefined', 'itemReclaimed', 'itemScrap', 'itemNote'].forEach(id => {
             document.getElementById(id).value = '';
         });
+        updatePriceFields('item');
         document.getElementById('noteCounter').textContent = '0/140';
         document.getElementById('qtyGroup').style.display = 'none';
         document.getElementById('itemQty').value = 1;
@@ -749,6 +808,14 @@ document.addEventListener('DOMContentLoaded', () => {
         skinsToggle.checked = localStorage.getItem('pd2_show_skins') === '1' && !!getSavedUser();
     } catch {}
     initNoteCounter();
+    // Right after an update the browser can hold an older copy of the page than of this script
+    if (document.getElementById('itemPay')) {
+        for (const form of ['item', 'bulk']) initPriceFields(form);
+        loadMe().then(me => {
+            refinedCents = me?.refinedCents || null;
+            for (const form of ['item', 'bulk']) updatePriceFields(form);
+        });
+    }
     document.getElementById('invFilter').addEventListener('input', onInvFilter);
     // Press "/" anywhere on the Browse tab to jump into the search box
     document.addEventListener('keydown', e => {
@@ -759,7 +826,7 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         document.getElementById('searchInput').focus();
     });
-    for (const id of ['sortSelect', 'rarityFilter', 'conditionFilter', 'ageFilter', 'discountFilter']) {
+    for (const id of ['sortSelect', 'rarityFilter', 'conditionFilter', 'payFilter', 'ageFilter', 'discountFilter']) {
         document.getElementById(id).addEventListener('change', () => loadListings());
     }
     document.getElementById('clearFiltersBtn').addEventListener('click', clearFilters);
