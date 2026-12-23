@@ -482,9 +482,9 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 /* The vault */
 .gate.vault { --tone: var(--tone-orange); }
 .vault-room { grid-template-rows: 1fr auto; overflow: hidden; padding: 2.2rem 1.5rem 1rem; border-left: 0; border-right: var(--wall-w) solid var(--wall); }
-.vault-door { display: block; position: relative; width: min(100%, 340px); aspect-ratio: 1; background: none; border: 0; border-radius: 50%; cursor: pointer; perspective: 1100px; transition: translate 1.5s cubic-bezier(0.3, 0, 0.15, 1) 0.8s; }
+.vault-door { display: block; position: relative; width: min(100%, 340px); aspect-ratio: 1; background: none; border: 0; border-radius: 50%; cursor: pointer; perspective: 1100px; transition: translate 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
 /* Make room for the open door */
-.vault-door.open { translate: 13% 0; }
+.vault-door.open { translate: 13% 0; transition: translate 1.5s cubic-bezier(0.3, 0, 0.15, 1) 0.8s; }
 .vault-inside { container-type: size; position: absolute; inset: 3%; border-radius: 50%; overflow: hidden; border: 7px solid var(--wall); display: grid; place-items: center; align-content: center;
     background: radial-gradient(circle at 50% 62%, color-mix(in srgb, var(--tone) 75%, transparent), transparent 70%), var(--well); font: 800 7rem/1 var(--display); color: var(--text); }
 /* Steam leaves wide empty margins around a skin, so the pictures are larger than their places and overlap */
@@ -507,6 +507,10 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 /* The wheel turns first, then the door swings */
 .vault-door.open .dial { transform: rotate(360deg); transition-duration: 1s; }
 .vault-door.open .vault-leaf { transform: rotateY(-112deg); transition: transform 1.5s cubic-bezier(0.3, 0, 0.15, 1) 0.8s; }
+/* On the home page it follows the mouse, so it has to be quicker */
+.room-vault .vault-door.open { transition-duration: 0.9s; transition-delay: 0.25s; }
+.room-vault .vault-door.open .dial { transition-duration: 0.5s; }
+.room-vault .vault-door.open .vault-leaf { transition-duration: 0.9s; transition-delay: 0.25s; }
 .vault-door.locked .dial { animation: wheel-stuck 1s ease-in-out; }
 .vault-door.locked .vault-leaf { animation: door-rattle 0.35s linear 0.55s; }
 @keyframes wheel-stuck { 45% { transform: rotate(150deg); } 55% { transform: rotate(142deg); } 65% { transform: rotate(150deg); } 100% { transform: rotate(0); } }

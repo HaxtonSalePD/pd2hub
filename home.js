@@ -20,12 +20,22 @@ async function fillRoom(id, request, render) {
     }
 }
 
-// The vault door swings open once it is on screen, and shows what can be won
+// The vault shows what can be won: it is open while the mouse points at the room (or the
+// keyboard is on it) and shut otherwise. Touch screens can't point, so there it opens once
+// it is on screen and stays open.
 function openHomeVault(giveaway) {
     const vault = document.getElementById('homeVault');
     if (!vault) return;
     fillVault(vault.querySelector('.vault-inside'), giveaway);
-    vault.closest('.room').classList.add('running');
+    const room = vault.closest('.room');
+    room.classList.add('running');
+
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        const update = () => vault.classList.toggle('open', room.matches(':hover, :focus-visible'));
+        for (const change of ['mouseenter', 'mouseleave', 'focus', 'blur']) room.addEventListener(change, update);
+        update(); // the mouse may already be there when the answer arrives
+        return;
+    }
     new IntersectionObserver((entries, observer) => {
         if (!entries.some(entry => entry.isIntersecting)) return;
         observer.disconnect();
