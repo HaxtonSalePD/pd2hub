@@ -279,8 +279,6 @@ input::placeholder { color: var(--muted); opacity: 1; }
 input:disabled, input[readonly] { color: var(--muted); }
 input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color: var(--link); cursor: pointer; }
 .form-help { color: var(--muted); font-size: 0.95rem; margin-top: 0.4rem; }
-.metal-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
-.form-group .metal-fields label { font-weight: 400; margin: 0; }
 .form-group label.toggle-row, .toggle-row { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; cursor: pointer; margin: 0; }
 
 /* --- MARKET --- */
@@ -372,9 +370,77 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 /* --- LIST SKINS --- */
 .pick-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
 .pick-actions .btn-small-inline { flex: 0 1 auto; }
-.pick-notice { border-left: 4px solid var(--action); padding: 0.2rem 0 0.2rem 0.9rem; margin-bottom: 1.3rem; }
-.form-group label.pick-qty { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-weight: 400; }
-.pick-qty input:not([type="checkbox"]) { width: 5.5rem; min-height: 2.5rem; }
+/* Two rooms: the seller's skins on the left, what goes up for trade and its price on the right */
+.sell { --tone: var(--tone-blue); display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); border: var(--wall-w) solid var(--wall); }
+.sell-stash, .sell-counter { padding: clamp(1.25rem, 2.6vw, 1.9rem); min-width: 0; }
+.sell-stash { display: flex; flex-direction: column; }
+.sell-counter { border-left: var(--wall-w) solid var(--wall);
+    background-image: linear-gradient(to top, color-mix(in srgb, var(--tone) 38%, transparent), transparent 80%), linear-gradient(var(--paper-line) 1px, transparent 1px), linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
+    background-size: auto, 28px 28px, 28px 28px; }
+.sell-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1.5rem; }
+.sell-head h2 { font-size: clamp(2rem, 3.8vw, 2.7rem); }
+.switch { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; cursor: pointer; }
+.switch input[type="checkbox"] { appearance: none; position: relative; width: 2.7rem; height: 1.5rem; border-radius: 1rem; background: var(--line); transition: background-color 0.15s; }
+.switch input[type="checkbox"]::before { content: ''; position: absolute; left: 0.2rem; top: 0.2rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #ffffff; transition: translate 0.15s; }
+.switch input[type="checkbox"]:checked { background: var(--action-deep); }
+.switch input[type="checkbox"]:checked::before { translate: 1.2rem 0; }
+.stash-closed { flex: 1; display: grid; place-items: center; align-content: center; gap: 1.2rem; min-height: 24rem; padding: 1.5rem 0; text-align: center; }
+.stash-closed p { max-width: 24rem; font-size: 1.1rem; }
+.bag { width: min(70%, 250px); fill: none; stroke: var(--tone); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.sell #invFilter { margin-top: 1.1rem; }
+
+.sell .inv-grid { flex: 1 1 auto; align-content: start; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); max-height: 44rem; }
+.sell .inv-tile { position: relative; padding: 0 0 0.65rem; border: 0; background: var(--raised); text-align: left; transition: translate 0.15s, background-color 0.15s; }
+.sell .inv-tile:hover { background: color-mix(in srgb, var(--raised) 86%, var(--text)); }
+.sell .inv-tile.selected { outline: 3px solid var(--action); }
+.sell .inv-tile:focus-visible { outline: 3px solid var(--text); }
+.sell .inv-tile > :not(.tile-picture) { padding-inline: 0.65rem; }
+.tile-picture { position: relative; height: 96px; margin-bottom: 0.5rem; border-bottom: 3px solid var(--rarity-color, var(--line)); border-radius: 3px 3px 0 0; background: var(--well) radial-gradient(ellipse at 50% 110%, color-mix(in srgb, var(--rarity-color, var(--line)) 45%, transparent), transparent 72%); }
+.sell .tile-picture img { width: 100%; height: 100%; margin: 0; padding: 0.4rem; transition: padding 0.2s; }
+.sell .inv-tile:hover .tile-picture img { padding: 0; }
+.tile-count, .tile-price { position: absolute; bottom: 0.3rem; padding: 0.05rem 0.4rem; border-radius: 3px; background: color-mix(in srgb, var(--ground) 80%, transparent); font-size: 0.85rem; font-weight: 700; line-height: 1.45; }
+.tile-count { left: 0.35rem; }
+.tile-price { right: 0.35rem; color: var(--good); }
+.tile-price:empty { display: none; }
+.sell .inv-tile.selected::after { content: ''; position: absolute; top: 0.35rem; right: 0.35rem; width: 1.6rem; height: 1.6rem; border-radius: 3px; background: var(--action); clip-path: none; animation: stamp-in 0.2s cubic-bezier(0.2, 1.4, 0.5, 1); }
+.sell .inv-tile.selected::before { content: ''; position: absolute; z-index: 1; top: 0.62rem; right: 0.88rem; width: 0.5rem; height: 0.85rem; border: solid var(--action-ink); border-width: 0 3px 3px 0; rotate: 42deg; }
+@keyframes stamp-in { from { scale: 1.8; opacity: 0; } }
+.sell .inv-skeleton { padding: 0.7rem; }
+
+.picked-title { font: 800 clamp(1.7rem, 2.8vw, 2.2rem)/1.05 var(--display); text-transform: uppercase; }
+.picked-empty { margin-top: 0.4rem; padding: 1.4rem 1rem; border: 2px dashed var(--line); text-align: center; color: var(--muted); }
+.sell #pickedRows { max-height: 17rem; margin-top: 0.6rem; padding: 0 0.5rem 0 0; }
+.sell #pickedRows .prize-row { gap: 0.75rem; padding: 0.55rem 0; animation: row-in 0.2s ease-out; }
+@keyframes row-in { from { translate: -0.8rem 0; opacity: 0; } }
+.stepper { display: flex; border: 1px solid var(--line); border-radius: 3px; background: var(--well); }
+.stepper button, .btn-drop { width: 2.1rem; min-height: 2.3rem; border: 0; background: none; font-size: 1.25rem; font-weight: 700; line-height: 1; cursor: pointer; }
+.stepper button:hover { background: var(--raised); }
+.stepper input:not([type="checkbox"]) { width: 3.2rem; min-height: 2.3rem; padding: 0; border: 0; background: none; text-align: center; font-weight: 700; }
+.btn-drop { color: var(--muted); font-size: 1.5rem; }
+.btn-drop:hover { color: var(--danger); }
+.stepper input, .sell .calc-tile input { appearance: textfield; }
+.stepper input::-webkit-inner-spin-button, .sell .calc-tile input::-webkit-inner-spin-button { appearance: none; }
+
+.pay-with { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin: 1.5rem 0 0.6rem; border: 0; }
+.pay-with legend { margin-bottom: 0.5rem; font-size: 1.1rem; font-weight: 700; }
+.pay-option { position: relative; padding: 0.7rem 0.9rem; border: 2px solid var(--line); border-radius: 3px; background: color-mix(in srgb, var(--ground) 70%, transparent); color: var(--muted); font-size: 0.92rem; line-height: 1.35; cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
+.pay-option strong { display: block; color: var(--text); font-size: 1.05rem; }
+.pay-option:hover { border-color: var(--wall); }
+.pay-option:has(:checked) { border-color: var(--action); background: var(--raised); }
+.pay-option:has(:focus-visible) { outline: 3px solid var(--link); outline-offset: 2px; }
+.pay-option input:not([type="checkbox"]) { position: absolute; width: 1px; min-height: 0; height: 1px; opacity: 0; }
+.ask-total { min-height: 1.6rem; margin: 0.7rem 0; font-weight: 600; }
+.pick-notice { border-left: 4px solid var(--action); padding: 0.2rem 0 0.2rem 0.9rem; margin-bottom: 1rem; }
+.sell-more { border-top: 1px solid var(--line); padding: 0.75rem 0; }
+.sell-more summary { cursor: pointer; font-weight: 600; }
+.sell-more[open] summary { margin-bottom: 0.6rem; }
+.sell-more input:not([type="checkbox"]) { background: var(--ground); }
+#linkState { margin-left: 0.4rem; font-weight: 700; }
+#linkState.good { color: var(--good); }
+#linkState.needed { color: var(--danger); }
+.sell .btn-submit { margin-top: 0.6rem; padding-block: 1.05rem; font-size: 1.25rem; }
+.list-result { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.5rem 1.5rem; margin-top: 1.25rem; padding: 1.1rem 1.4rem; border-left: 5px solid var(--good); border-radius: 3px; background: var(--raised); }
+.list-result > :not(h3, button) { grid-column: 1 / -1; margin: 0; }
 .skin-group { margin-top: 1.1rem; border-top: 1px solid var(--line); padding-top: 0.9rem; }
 .skin-group summary { cursor: pointer; font-weight: 700; }
 .skin-group .form-help { margin-top: 0.2rem; }
@@ -382,7 +448,6 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .skin-rows .prize-row { flex-wrap: wrap; }
 .skin-rows .prize-row img { width: 72px; height: 45px; }
 .skin-text { flex: 1 1 9rem; min-width: 0; }
-.prose .skin-rows .btn-small-inline { flex: 0 0 auto; }
 
 /* --- INVENTORY PICKER --- */
 .inv-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; max-height: 440px; overflow-y: auto; margin-top: 1rem; padding: 4px; }
@@ -632,6 +697,11 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .gate-room, .gate-small .gate-room { order: -1; min-height: 0; padding: 2.2rem 1.25rem 1.25rem; border-left: 0; border-bottom: var(--wall-w) solid var(--wall); }
     .gate .vault-room { border-right: 0; }
     .gate.calc { grid-template-columns: minmax(0, 1fr); }
+    .sell { grid-template-columns: minmax(0, 1fr); }
+    .sell-counter { border-left: 0; border-top: var(--wall-w) solid var(--wall); }
+    .stash-closed { min-height: 0; }
+    .sell .inv-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); max-height: 32rem; }
+    .list-result { grid-template-columns: 1fr; }
     .gate .calc-room { order: 0; border-top: var(--wall-w) solid var(--wall); border-bottom: 0; }
     .calc-table { min-height: 10rem; width: calc(100% - 6rem); }
     .vault-door { width: min(82%, 300px); }

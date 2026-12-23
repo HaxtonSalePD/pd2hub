@@ -14,7 +14,7 @@
     <meta property="og:url" content="https://haxtonsalepd.github.io/pd2hub/market.html">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="site.css?v=10">
+    <link rel="stylesheet" href="site.css?v=11">
     <script src="theme.js"></script>
 </head>
 <body>
@@ -166,91 +166,106 @@
                     </ol>
                 </div>
 
-                <div class="panel prose needs-login">
-                    <h2>List your skins</h2>
-                    <p class="form-help">Pick one skin, or as many as you like, and set one price for all of them.</p>
-                    <form id="listingForm" class="field">
-                        <div class="form-group">
-                            <label class="toggle-row">
+                <form id="listingForm" class="sell needs-login">
+                    <div class="sell-stash">
+                        <div class="sell-head">
+                            <h2>List your skins</h2>
+                            <label class="switch" id="stashSwitch" hidden>
                                 <input type="checkbox" id="showSkinsToggle">
-                                <span>Show my skins from Steam</span>
+                                <span>Show my skins</span>
                             </label>
-                            <p class="form-help" id="importHint">
-                                Tick the box to load your skins. Your Steam inventory must be set to public.
-                                Name, condition, rarity and picture are locked to what Steam says.
-                            </p>
-                            <input type="search" id="invFilter" class="is-off" placeholder="Filter your skins" aria-label="Filter your skins">
-                            <div class="pick-actions" id="pickActions" hidden>
-                                <button type="button" class="btn-small-inline" id="pickAllBtn">Select all</button>
-                                <button type="button" class="btn-small-inline" id="pickCheapBtn" hidden></button>
-                                <button type="button" class="btn-small-inline" id="pickNoneBtn" hidden>Clear selection</button>
-                                <button type="button" class="btn-small-inline" id="retryPricesBtn" hidden>Look up missing Steam prices again</button>
-                            </div>
-                            <div class="inv-grid is-off" id="inventoryGrid" role="listbox" aria-multiselectable="true" aria-label="Your PAYDAY 2 items"></div>
-                            <p class="form-help" id="priceStatus"></p>
                         </div>
+                        <div class="stash-closed" id="stashClosed">
+                            <svg class="bag" viewBox="0 0 200 110" aria-hidden="true"><path d="M30 42H170Q188 42 188 60V84Q188 102 170 102H30Q12 102 12 84V60Q12 42 30 42Z"/><path d="M62 42V102M138 42V102M62 58H138M94 58V68H106V58"/><path d="M70 42C70 2 130 2 130 42M80 42C80 16 120 16 120 42"/></svg>
+                            <p>Pick one skin, or as many as you like, and set one price for all of them.</p>
+                            <button type="button" class="btn" id="openStashBtn">Show my skins</button>
+                        </div>
+                        <input type="search" id="invFilter" class="is-off" placeholder="Filter your skins" aria-label="Filter your skins">
+                        <div class="pick-actions" id="pickActions" hidden>
+                            <button type="button" class="btn-small-inline" id="pickAllBtn">Select all</button>
+                            <button type="button" class="btn-small-inline" id="pickCheapBtn" hidden></button>
+                            <button type="button" class="btn-small-inline" id="pickNoneBtn" hidden>Clear selection</button>
+                            <button type="button" class="btn-small-inline" id="retryPricesBtn" hidden>Look up missing Steam prices again</button>
+                        </div>
+                        <div class="inv-grid is-off" id="inventoryGrid" role="listbox" aria-multiselectable="true" aria-label="Your PAYDAY 2 items"></div>
+                        <p class="form-help" id="importHint">Your Steam inventory must be set to public.</p>
+                        <p class="form-help" id="priceStatus"></p>
+                    </div>
 
-                        <div class="form-group" id="pickedBox" hidden>
-                            <p class="field-label" id="pickedTitle" aria-live="polite"></p>
+                    <div class="sell-counter">
+                        <h3 class="picked-title" id="pickedTitle" aria-live="polite">Nothing selected yet</h3>
+                        <p class="picked-empty" id="pickedEmpty">Click the skins you want to list, and they show up here.</p>
+                        <div id="pickedBox" hidden>
+                            <div class="skin-rows" id="pickedRows"></div>
                             <div class="pick-actions" id="copyActions">
                                 <button type="button" class="btn-small-inline" id="everyCopyBtn">Select every copy</button>
                                 <button type="button" class="btn-small-inline" id="oneCopyBtn">Select 1 copy of each</button>
                             </div>
-                            <div class="skin-rows" id="pickedRows"></div>
                         </div>
 
-                        <div class="form-group">
-                            <label for="itemPay">Paid in</label>
-                            <select id="itemPay" autocomplete="off">
-                                <option value="skins">PAYDAY 2 skins</option>
-                                <option value="metal">TF2 metal (can be under a cent)</option>
-                            </select>
+                        <fieldset class="pay-with">
+                            <legend>What do you want for each copy?</legend>
+                            <label class="pay-option">
+                                <input type="radio" name="pay" id="paySkins" autocomplete="off" checked>
+                                <span><strong>Other skins</strong> worth a dollar amount</span>
+                            </label>
+                            <label class="pay-option">
+                                <input type="radio" name="pay" id="payMetal" autocomplete="off">
+                                <span><strong>TF2 metal</strong> can be under a cent</span>
+                            </label>
+                        </fieldset>
+                        <div id="itemPriceGroup">
+                            <label class="calc-tile calc-money">
+                                <span class="calc-amount">$<input type="number" id="itemPrice" placeholder="0.01" min="0.01" max="5000" step="0.01" inputmode="decimal" required aria-label="Price for each copy in US dollars" aria-describedby="itemPriceHelp"></span>
+                                <span id="itemPriceHelp">in skins, at Steam prices</span>
+                            </label>
                         </div>
-
-                        <div class="form-group" id="itemPriceGroup">
-                            <label for="itemPrice">Price for each copy (USD)</label>
-                            <input type="number" id="itemPrice" placeholder="4.99" min="0.01" max="5000" step="0.01" required aria-describedby="itemPriceHelp">
-                            <p class="form-help" id="itemPriceHelp">
-                                Buyers pay with other skins worth about this much on the Steam Community Market.
-                                The Steam price is shown with each skin you select.
-                            </p>
-                        </div>
-                        <div class="form-group" id="itemMetal" role="group" aria-labelledby="itemMetalLabel" hidden>
-                            <p class="field-label" id="itemMetalLabel">Price for each copy in TF2 metal</p>
-                            <div class="metal-fields">
-                                <label>Refined <input type="number" id="itemRefined" placeholder="0" min="0" max="1000" step="1"></label>
-                                <label>Reclaimed <input type="number" id="itemReclaimed" placeholder="0" min="0" max="3000" step="1"></label>
-                                <label>Scrap <input type="number" id="itemScrap" placeholder="0" min="0" max="9000" step="1"></label>
+                        <div id="itemMetal" role="group" aria-label="Price for each copy in TF2 metal" hidden>
+                            <div class="calc-tiles">
+                                <label class="calc-tile">
+                                    <img class="metal metal-refined" src="https://community.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEbZQsUYhTkhzJWhsO1Mv6NGucF1Ygzt8ZQijJukFMiMrbhYDEwI1yRVKNfD6xorQ3qW3Jr6546DNPuou9IOVK4p4kWJaA/192fx192f" width="192" height="128" alt="">
+                                    <input type="number" id="itemRefined" placeholder="0" min="0" max="1000" step="1" inputmode="numeric">
+                                    <span>Refined</span>
+                                </label>
+                                <label class="calc-tile">
+                                    <img class="metal metal-reclaimed" src="https://community.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEbZQsUYhTkhzJWhsO0Mv6NGucF1YJlscMEgDdvxVYsMLPkMmFjI1OSUvMHDPBp9lu0CnVluZQxA9Gwp-hIOVK4sMMNWF4/192fx192f" width="192" height="128" alt="">
+                                    <input type="number" id="itemReclaimed" placeholder="0" min="0" max="3000" step="1" inputmode="numeric">
+                                    <span>Reclaimed</span>
+                                </label>
+                                <label class="calc-tile">
+                                    <img class="metal metal-scrap" src="https://community.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEbZQsUYhTkhzJWhsPZAfOeD-VOn4phtsdQ32ZtxFYoN7PkYmVmIgeaUKNaX_Rjpwy8UHMz6pcxAIfnovUWJ1t9nYFqYw/192fx192f" width="192" height="128" alt="">
+                                    <input type="number" id="itemScrap" placeholder="0" min="0" max="9000" step="1" inputmode="numeric">
+                                    <span>Scrap</span>
+                                </label>
                             </div>
-                            <p class="form-help" id="itemMetalTotal" aria-live="polite"></p>
                         </div>
-
+                        <p class="ask-total" id="askTotal" aria-live="polite"></p>
                         <p class="pick-notice" id="pickNotice" role="status" hidden></p>
 
-                        <div class="form-group">
-                            <label for="itemNote">Note (optional, shown on each listing)</label>
-                            <input type="text" id="itemNote" placeholder="e.g. Stat boost: +1 Concealment, open to offers" maxlength="140" autocomplete="off" aria-describedby="noteCounter">
+                        <details class="sell-more">
+                            <summary>Add a note</summary>
+                            <input type="text" id="itemNote" placeholder="e.g. Stat boost: +1 Concealment, open to offers" maxlength="140" autocomplete="off" aria-label="Note, shown on each listing" aria-describedby="noteCounter">
                             <p class="form-help" id="noteCounter">0/140</p>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="sellerTradeLink">Your Steam trade URL</label>
-                            <input type="url" id="sellerTradeLink" placeholder="https://steamcommunity.com/tradeoffer/new/..." required autocomplete="off">
+                        </details>
+                        <details class="sell-more" id="linkBox">
+                            <summary>Your Steam trade URL <span id="linkState"></span></summary>
+                            <input type="url" id="sellerTradeLink" placeholder="https://steamcommunity.com/tradeoffer/new/..." autocomplete="off" aria-label="Your Steam trade URL">
                             <p class="form-help">
                                 Copy it from <a href="https://steamcommunity.com/my/tradeoffers/privacy" target="_blank" rel="noopener noreferrer">your Steam trade settings</a>.
                                 When you list, it also replaces the trade URL on the listings you already have.
                             </p>
                             <div class="pick-actions"><button type="button" class="btn-small-inline" id="relinkBtn" hidden></button></div>
-                        </div>
+                        </details>
 
                         <button type="submit" class="btn-submit" id="listBtn">List skins</button>
-                    </form>
-
-                    <div id="listResult" class="field" hidden>
-                        <h3 id="listResultTitle" tabindex="-1"></h3>
-                        <p class="form-help" id="listResultHelp"></p>
-                        <div class="skin-rows" id="listResultRows"></div>
                     </div>
+                </form>
+
+                <div id="listResult" class="list-result" hidden>
+                    <h3 id="listResultTitle" tabindex="-1"></h3>
+                    <button type="button" class="btn-small" id="seeListingsBtn">See my listings</button>
+                    <p class="form-help" id="listResultHelp"></p>
+                    <div class="skin-rows" id="listResultRows"></div>
                 </div>
             </section>
 
@@ -292,7 +307,7 @@
 
     <script src="main.js?v=7"></script>
     <script src="market.js?v=7"></script>
-    <script src="market-sell.js"></script>
+    <script src="market-sell.js?v=2"></script>
 
 </body>
 </html>

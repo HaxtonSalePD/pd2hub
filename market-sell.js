@@ -47,10 +47,17 @@ function skinRow(skin, details) {
 }
 
 // --- THE SELLER'S SKINS ---
+// Closed, a button invites the seller to show their skins; open, a switch can hide them again
+function showStash(open) {
+    byId('stashClosed').hidden = open;
+    byId('stashSwitch').hidden = !open;
+}
+
 async function importInventory() {
     const hint = byId('importHint');
     const grid = byId('inventoryGrid');
     hint.textContent = 'Opening your stash… (this can take a few seconds)';
+    showStash(true);
     showSkeletonTiles(grid);
     try {
         const { items } = await apiRequest('/api/inventory');
@@ -61,7 +68,7 @@ async function importInventory() {
         drawTiles();
         hint.textContent = items.length === 0
             ? 'No unlisted, tradable PAYDAY 2 items found in your inventory.'
-            : `${plural(items.length, 'item', 'items')}. Click every skin you want to list. Name, condition and rarity are locked to Steam’s data.`;
+            : `${plural(items.length, 'item', 'items')}. Name, condition and rarity are locked to Steam’s data.`;
         if (items.length > 0) loadSteamPrices();
     } catch (err) {
         hint.textContent = 'Could not load your inventory. Make sure it is set to public, then try again.';
@@ -85,17 +92,23 @@ function drawTiles() {
         tile.dataset.skin = skin.marketName;
         tile.tabIndex = 0;
         if (/^#[0-9a-f]{6}$/i.test(skin.color || '')) tile.style.setProperty('--rarity-color', skin.color);
+        const picture = el('div', 'tile-picture');
         if (skin.image) {
             const img = el('img');
             img.src = skin.image;
             img.alt = '';
             img.loading = 'lazy';
-            tile.append(img);
+            picture.append(img);
         }
         const left = skin.available ?? skin.count;
-        const meta = [skin.condition, skin.rarity, skin.statBoost ? 'Stat Boost' : null,
-            left < skin.count ? `${left} of ${skin.count} left` : (skin.count > 1 ? `${skin.count} left` : null)].filter(Boolean);
-        tile.append(el('div', 'inv-name', skin.name), el('div', 'inv-meta', meta.join(' · ')), el('div', 'inv-meta tile-price'));
+        if (left > 1) picture.append(el('span', 'tile-count', `×${left}`));
+        picture.append(el('span', 'tile-price'));
+        // "WEAPON | Skin": the skin's own name is what tells them apart
+        const [weapon, ...rest] = skin.name.split(' | ');
+        const meta = [skin.condition, skin.statBoost ? 'Stat Boost' : null,
+            left < skin.count ? `${left} of ${skin.count} left` : null].filter(Boolean);
+        tile.append(picture, el('div', 'inv-name', rest.join(' | ') || weapon),
+            el('div', 'inv-meta', rest.length ? weapon : ''), el('div', 'inv-meta', meta.join(' · ')));
 
         const toggle = () => {
             if (listingBusy) return;
@@ -128,7 +141,8 @@ function onSkinsToggle() {
     byId('inventoryGrid').style.display = 'none';
     byId('invFilter').style.display = 'none';
     byId('priceStatus').textContent = '';
-    byId('importHint').textContent = 'Tick the box to load your skins from Steam.';
+    byId('importHint').textContent = 'Your Steam inventory must be set to public.';
+    showStash(false);
     renderPicks();
 }
 
@@ -177,7 +191,7 @@ function pickSkin(skin, copies) {
     const row = skinRow(skin, '');
     const pick = { skin, row, details: row.querySelector('.inv-meta'), qty: null };
     if (copiesLeft(skin) > 1) {
-        const label = el('label', 'pick-qty', 'Copies ');
+        const stepper = el('div', 'stepper');
         pick.qty = el('input');
         pick.qty.type = 'number';
         pick.qty.min = 1;
@@ -187,17 +201,27 @@ function pickSkin(skin, copies) {
         pick.qty.value = Math.min(copies, copiesLeft(skin));
         pick.qty.setAttribute('aria-label', `Copies of ${skin.name}`);
         pick.qty.addEventListener('input', renderPicks);
-        label.append(pick.qty);
-        row.append(label);
+        const step = (sign, by, name) => {
+            const btn = el('button', null, sign);
+            btn.type = 'button';
+            btn.setAttribute('aria-label', `${name} ${skin.name}`);
+            btn.addEventListener('click', () => {
+                pick.qty.value = Math.min(Math.max((Number(pick.qty.value) || 0) + by, 1), copiesLeft(skin));
+                renderPicks();
+            });
+            return btn;
+        };
+        stepper.append(step('−', -1, 'One copy less of'), pick.qty, step('+', 1, 'One more copy of'));
+        row.append(stepper);
     }
-    const removeBtn = el('button', 'btn-small-inline', 'Remove');
+    const removeBtn = el('button', 'btn-drop', '×');
     removeBtn.type = 'button';
     removeBtn.setAttribute('aria-label', `Remove ${skin.name}`);
     removeBtn.addEventListener('click', () => {
         const next = row.nextElementSibling || row.previousElementSibling;
         unpickSkin(skin.marketName);
         renderPicks();
-        (next?.querySelector('button') || byId('showSkinsToggle')).focus({ preventScroll: true });
+        (next?.querySelector('.btn-drop') || byId('showSkinsToggle')).focus({ preventScroll: true });
     });
     row.append(removeBtn);
     picked.set(skin.marketName, pick);
@@ -244,7 +268,8 @@ function renderPicks() {
         tile.classList.toggle('selected', on);
         tile.setAttribute('aria-selected', String(on));
         const cents = steamPrices.get(tile.dataset.skin);
-        tile.querySelector('.tile-price').textContent = cents > 0 ? `${formatPrice(cents)} on Steam` : '';
+        tile.querySelector('.tile-price').textContent = cents > 0 ? formatPrice(cents) : '';
+        tile.querySelector('.tile-price').title = 'Steam price';
     }
     for (const { skin, details } of picks) {
         details.textContent = [skin.condition, skin.statBoost ? 'Stat Boost' : null,
@@ -252,7 +277,9 @@ function renderPicks() {
     }
 
     byId('pickedBox').hidden = picks.length === 0;
-    byId('pickedTitle').textContent = `Selected: ${skinCount(picks.length)} (${copyCount(copies)})`;
+    byId('pickedEmpty').hidden = picks.length > 0;
+    byId('pickedTitle').textContent = picks.length === 0 ? 'Nothing selected yet' : `${skinCount(picks.length)}, ${copyCount(copies)}`;
+    byId('askTotal').textContent = askTotalText(copies);
     byId('copyActions').hidden = !picks.some(pick => pick.qty);
     byId('listBtn').textContent = picks.length === 0 ? 'List skins' : `List ${skinCount(picks.length)} (${copyCount(copies)})`;
 
@@ -293,7 +320,7 @@ function setAllCopies(copiesOf) {
 
 // --- ASKING PRICE: SKINS OR TF2 METAL ---
 const METAL_FIELDS = ['itemRefined', 'itemReclaimed', 'itemScrap'];
-const paysInMetal = () => byId('itemPay').value === 'metal';
+const paysInMetal = () => byId('payMetal').checked;
 
 function askedScrap() {
     const [refined, reclaimed, scrap] = METAL_FIELDS.map(id => Number(byId(id).value) || 0);
@@ -311,10 +338,24 @@ function updatePriceFields() {
     const scrap = askedScrap();
     const problem = scrap < 1 ? 'Enter at least 1 scrap.' : scrap > 9000 ? 'The highest metal price is 1,000 refined.' : '';
     byId('itemScrap').setCustomValidity(problem);
-    byId('itemMetalTotal').textContent = problem || !Number.isInteger(scrap)
-        ? problem || 'Use whole numbers.'
-        : `Buyers pay ${metalText(scrap)} for each copy${refinedCents ? `, worth ${metalValueText(scrap * refinedCents / 9)}` : ''}.`;
+    // The dollar sign stays next to the number
+    byId('itemPrice').style.width = `${Math.max(byId('itemPrice').value.length, 4)}ch`;
     renderPicks();
+}
+
+// What the price comes to, below the price boxes
+function askTotalText(copies) {
+    if (!paysInMetal()) {
+        const cents = askedCents();
+        return cents && copies > 1 ? `${copyCount(copies)} together: ${formatPrice(cents * copies)}.` : '';
+    }
+    const scrap = askedScrap();
+    if (byId('itemScrap').validationMessage && (scrap < 1 || scrap > 9000)) return byId('itemScrap').validationMessage;
+    if (!Number.isInteger(scrap)) return 'Use whole numbers.';
+    const worth = n => (refinedCents ? `, ${metalValueText(n * refinedCents / 9)}` : '');
+    return copies > 1
+        ? `Each copy: ${metalText(scrap)}${worth(scrap)}. ${copyCount(copies)} together: ${metalText(scrap * copies)}${worth(scrap * copies)}.`
+        : `Each copy: ${metalText(scrap)}${worth(scrap)}.`;
 }
 
 function updateNoteCounter() {
@@ -329,12 +370,19 @@ async function checkOldLinks() {
     const link = byId('sellerTradeLink').value.trim();
     const user = getSavedUser();
     button.hidden = true;
-    if (!user || tradeLinkProblem(link, user.steamId)) return;
+    const usable = !!user && !tradeLinkProblem(link, user.steamId);
+    byId('linkState').textContent = usable ? 'ready' : 'needed';
+    byId('linkState').className = usable ? 'good' : 'needed';
+    if (!usable) {
+        byId('linkBox').open = true;
+        return;
+    }
     const mine = await apiRequest('/api/listings/mine').catch(() => []);
     if (byId('sellerTradeLink').value.trim() !== link) return;
     const old = mine.filter(listing => listing.tradeLink !== link).length;
     button.textContent = `Use this trade URL on my ${plural(old, 'older listing', 'older listings')} too`;
     button.hidden = old === 0;
+    if (old > 0) byId('linkBox').open = true;
 }
 
 async function updateOldLinks() {
@@ -367,6 +415,7 @@ async function handleListingSubmit(event) {
     const problem = tradeLinkProblem(linkInput.value.trim(), getSavedUser()?.steamId ?? 0);
     if (problem) {
         showToast(problem);
+        byId('linkBox').open = true;
         linkInput.focus();
         return;
     }
@@ -417,6 +466,12 @@ function initSellTab() {
     const toggle = byId('showSkinsToggle');
     try { toggle.checked = localStorage.getItem('pd2_show_skins') === '1' && !!getSavedUser(); } catch {}
     toggle.addEventListener('change', onSkinsToggle);
+    byId('openStashBtn').addEventListener('click', () => {
+        toggle.checked = true;
+        onSkinsToggle();
+        toggle.focus();
+    });
+    byId('seeListingsBtn').addEventListener('click', () => byId('tab-mine').click());
     byId('invFilter').addEventListener('input', drawTiles);
     byId('invFilter').addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); }); // would submit the form
     byId('pickAllBtn').addEventListener('click', () => pickMany(shownSkins()));
@@ -430,7 +485,7 @@ function initSellTab() {
     byId('everyCopyBtn').addEventListener('click', () => setAllCopies(copiesLeft));
     byId('oneCopyBtn').addEventListener('click', () => setAllCopies(() => 1));
 
-    for (const id of ['itemPay', 'itemPrice', ...METAL_FIELDS]) byId(id).addEventListener('input', updatePriceFields);
+    for (const id of ['paySkins', 'payMetal', 'itemPrice', ...METAL_FIELDS]) byId(id).addEventListener('input', updatePriceFields);
     byId('itemNote').addEventListener('input', updateNoteCounter);
     byId('sellerTradeLink').addEventListener('input', checkOldLinks);
     byId('relinkBtn').addEventListener('click', updateOldLinks);
