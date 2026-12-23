@@ -27,6 +27,44 @@ function formatPrice(priceCents) {
     return (priceCents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 }
 
+// --- WHAT TF2 METAL IS WORTH ---
+const METAL_RATE_REFRESH_MS = 5 * 60 * 1000;
+let refinedCents = null; // what 1 refined metal is worth, from the server
+
+// A dollar price in the closest amount of metal. Above 10 refined, the small change is left out.
+function centsInMetal(cents) {
+    const scrap = Math.max(Math.round(cents * 9 / refinedCents), 1);
+    return metalText(scrap > 90 ? Math.round(scrap / 9) * 9 : scrap);
+}
+
+// Fills in the metal value on cards priced in dollars. Cards can be there before the rate is.
+function showMetalWorth(cards) {
+    if (!refinedCents) return;
+    for (const card of cards) {
+        const line = card.querySelector('.listing-metal');
+        if (line) line.textContent = `about ${centsInMetal(Number(line.dataset.cents))} in TF2 metal`;
+    }
+}
+
+async function loadMetalRate() {
+    try {
+        const rate = await apiRequest('/api/metal-rate');
+        if (!(rate.refinedCents > 0)) return;
+        refinedCents = rate.refinedCents;
+        for (const [name, cents] of [['Scrap', refinedCents / 9], ['Reclaimed', refinedCents / 3], ['Refined', refinedCents]]) {
+            document.querySelector(`#now${name} strong`).textContent = `$${(cents / 100).toFixed(4)}`;
+        }
+        document.getElementById('nowKey').hidden = !rate.keyRefined;
+        if (rate.keyRefined) document.querySelector('#nowKey strong').textContent = `${rate.keyRefined}\u00a0ref, ${formatPrice(rate.keyCents)}`;
+        document.getElementById('metalNow').hidden = false;
+        showMetalWorth(document.querySelectorAll('.listing-card'));
+        updatePriceFields(); // the "List skins" tab shows metal values too
+    } catch {
+        // Everything else works without it, and the next try follows
+        if (!refinedCents) document.getElementById('metalNow').hidden = true;
+    }
+}
+
 // Small helper so user text is always set with textContent (never innerHTML)
 function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -170,6 +208,12 @@ function createListingCard(listing, currentUser) {
             ? `in TF2 metal, ${metalValueText(listing.priceCents)}`
             : 'in skins, at Steam prices')
     );
+    if (!inMetal) {
+        const metalLine = el('p', 'listing-metal');
+        metalLine.dataset.cents = listing.priceCents;
+        card.append(metalLine);
+        showMetalWorth([card]);
+    }
 
     // Comparison with the Steam Community Market: a corner badge for scanning,
     // plus the Steam price in words so it can be read without hovering
@@ -548,4 +592,6 @@ document.addEventListener('DOMContentLoaded', () => {
     try { localStorage.removeItem('pd2_market_tab'); } catch {} // the last tab is no longer remembered
     switchTab(initialTab());
     loadListings();
+    loadMetalRate();
+    setInterval(() => { if (!document.hidden) loadMetalRate(); }, METAL_RATE_REFRESH_MS);
 });

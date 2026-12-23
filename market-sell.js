@@ -1,8 +1,9 @@
 // --- "LIST SKINS" TAB (market page) ---
 // The seller picks one or more skins from their Steam inventory and sets one price for all.
 // Uses getSavedUser, apiRequest, loadMe, tradeLinkProblem, metalText, metalValueText, showToast and
-// the skeleton tiles from main.js, and el, formatPrice, announceListingsChange and loadListings
-// from market.js, which also calls initSellTab and openSellTab.
+// the skeleton tiles from main.js, and el, formatPrice, refinedCents, centsInMetal,
+// announceListingsChange and loadListings from market.js, which also calls initSellTab,
+// openSellTab and updatePriceFields.
 
 const PRICE_POLL_MS = 6000;
 const MAX_COPIES = 999;          // in one listing; matches the server
@@ -13,7 +14,6 @@ const picked = new Map();        // full Steam name -> { skin, row, details, qty
 const steamPrices = new Map();   // full Steam name -> cents, or null if Steam has no price
 let listingsRoom = Infinity;     // how many more listings the seller can have
 let cheapCents = 3;              // the server's limit for "Select all worth $0.03 or less"
-let refinedCents = null;         // what 1 refined metal is worth, from the server
 let priceTimer = null;
 let priceRequest = 0;            // only the newest answer counts
 let listingBusy = false;
@@ -347,7 +347,9 @@ function updatePriceFields() {
 function askTotalText(copies) {
     if (!paysInMetal()) {
         const cents = askedCents();
-        return cents && copies > 1 ? `${copyCount(copies)} together: ${formatPrice(cents * copies)}.` : '';
+        if (!cents) return '';
+        const inMetal = refinedCents ? `Each copy: about ${centsInMetal(cents)} in TF2 metal.` : '';
+        return copies > 1 ? `${inMetal} ${copyCount(copies)} together: ${formatPrice(cents * copies)}.`.trim() : inMetal;
     }
     const scrap = askedScrap();
     if (byId('itemScrap').validationMessage && (scrap < 1 || scrap > 9000)) return byId('itemScrap').validationMessage;
@@ -498,10 +500,6 @@ function initSellTab() {
     });
 
     updatePriceFields();
-    loadMe().then(me => {
-        refinedCents = me?.refinedCents || null;
-        updatePriceFields();
-    });
 }
 
 function openSellTab() {

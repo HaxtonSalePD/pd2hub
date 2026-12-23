@@ -288,6 +288,13 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .notice[open] summary { margin-bottom: 0.5rem; }
 .notice p { max-width: 50rem; }
 
+/* What metal is worth right now, above the tabs */
+.metal-now { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.7rem; margin-top: 1.4rem; padding: 0.55rem 1.1rem; list-style: none; background: var(--raised); border-left: 5px solid var(--good); border-radius: 3px; font-size: 0.97rem; }
+.metal-now li { display: flex; align-items: center; gap: 0.45rem; }
+.metal-now .metal { width: 48px; }
+.metal-now span { color: var(--muted); }
+.metal-now-more { margin-left: auto; font-weight: 600; }
+.listing-metal { color: var(--muted); font-size: 0.92rem; }
 .market-tabs { display: flex; gap: 0.25rem; margin: 1.75rem 0 1.5rem; border-bottom: 1px solid var(--line); overflow-x: auto; }
 .market-tab { background: none; border: 0; padding: 0.8rem 1.1rem; font-weight: 700; font-size: 1.1rem; color: var(--muted); cursor: pointer; white-space: nowrap; }
 .market-tab:hover { color: var(--text); }
@@ -750,6 +757,11 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .calc-tile input, .calc-amount { font-size: 2.3rem; }
     .places .btn { justify-self: start; }
     .toolbar { grid-template-columns: 1fr 1fr; }
+    .metal-now { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem 0.6rem; padding: 0.6rem 0.7rem; font-size: 0.9rem; }
+    .metal-now .metal { width: 50px; }
+    .metal-now li:not(.metal-now-more) { display: grid; grid-template-columns: auto 1fr; gap: 0 0.6rem; line-height: 1.35; }
+    .metal-now .metal { grid-row: span 2; }
+    .metal-now-more { grid-column: 1 / -1; margin: 0.2rem 0 0; }
     .toolbar #sortSelect, .toolbar #payFilter, .toolbar .price-range, .toolbar #clearFiltersBtn { grid-column: 1 / -1; }
     .market-tab { padding-inline: 0.8rem; font-size: 1.05rem; }
     /* Tables become one block per row, with the column name in front of each value */
