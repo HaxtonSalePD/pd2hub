@@ -32,6 +32,8 @@ const dollars = scrap => {
     const value = scrap * metalRate.refinedCents / 900;
     return value.toFixed(value > 0 && value < 0.1 ? 3 : 2);
 };
+// The same for a sentence, where long numbers get commas like the metal does: 1,500.00
+const dollarsText = scrap => dollars(scrap).replace(/\B(?=(\d{3})+\.)/g, ',');
 
 // Long numbers get smaller, so they always fit their box
 const ruler = document.createElement('canvas').getContext('2d');
@@ -70,7 +72,7 @@ function updateCalculator() {
         : known && amount > 0 ? 'Less than 1 scrap' : 'Nothing yet';
     calc('calcWorth').textContent = scrap > 0
         ? (lastEdited === 'calcDollars' ? 'is the closest amount of metal' : 'to hand over')
-            + (metalRate ? `, worth about $${dollars(scrap)}.` : '.')
+            + (metalRate ? `, worth about $${dollarsText(scrap)}.` : '.')
         : known ? 'Scrap is the smallest piece of metal.' : typed === '' ? 'Type an amount in any box.' : 'Please type a number.';
     layOnTable(scrap);
 }
