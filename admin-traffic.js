@@ -4,6 +4,8 @@
 
 const PAGE_NAMES = { home: 'Home', market: 'Market', giveaway: 'Giveaway', trade: 'Trading', rules: 'Rules', guide: '3-cent guide' };
 const DEVICE_NAMES = { phone: 'Phone or tablet', computer: 'Computer' };
+const countryNames = new Intl.DisplayNames(['en'], { type: 'region' });
+const countryName = code => code === '??' ? 'Unknown' : countryNames.of(code);
 const SVG_NS = 'http://www.w3.org/2000/svg';
 let trafficData = null;
 let trafficRequest = 0; // only the newest answer counts when the filters change quickly
@@ -59,6 +61,7 @@ function renderTraffic(data) {
     document.getElementById('trafficLists').replaceChildren(
         rankedList('Most viewed pages', 'page views', data.pages.map(p => ({ name: PAGE_NAMES[p.name] || p.name, count: p.count }))),
         rankedList('Where visitors came from', 'visits', data.sources),
+        rankedList('Country', 'visits', data.countries.map(c => ({ name: countryName(c.name), count: c.count }))),
         rankedList('Device', 'visits', data.devices.map(d => ({ name: DEVICE_NAMES[d.name] || d.name, count: d.count }))),
         rankedList('Website', 'visits, all addresses', data.sites.map(s => ({ name: s.host, count: s.visits })).sort((a, b) => b.count - a.count))
     );
