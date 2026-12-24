@@ -3,7 +3,7 @@
 // out sees the invitation. Everyone else sees their own invite link and the partner section.
 // Uses apiRequest, getSavedUser, invitedBy and showToast from main.js.
 
-// Links always name the short address, whichever of the two sites the player is on
+// Invite links start with this address
 const SITE_ADDRESS = 'https://pd2hub.github.io';
 
 async function copyText(text, message) {
