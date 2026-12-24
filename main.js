@@ -636,7 +636,24 @@ async function handleGiveawaySubmit(event) {
 // in the browser. The server keeps totals, plus a scrambled code for about a day so it can count
 // different visitors (see the rules page). A signed-in
 // visitor's login is sent only so the server can leave out the admin's own visits.
+//
+// Links on our own profiles carry a mark, such as ?from=tiktok, because apps hide where a click
+// came from. The mark is taken out of the address again, so a copied link doesn't pass it on.
+const LINK_MARKS = {
+    tiktok: 'tiktok.com', instagram: 'instagram.com', youtube: 'youtube.com', facebook: 'facebook.com',
+    reddit: 'reddit.com', discord: 'discord.com', steam: 'steamcommunity.com', x: 'x.com'
+};
+function takeLinkMark() {
+    const url = new URL(window.location.href);
+    const mark = url.searchParams.get('from');
+    if (mark === null) return '';
+    url.searchParams.delete('from');
+    window.history.replaceState(window.history.state, '', url);
+    return Object.hasOwn(LINK_MARKS, mark.toLowerCase()) ? LINK_MARKS[mark.toLowerCase()] : '';
+}
+
 function countPageView() {
+    const marked = takeLinkMark();
     const file = window.location.pathname.split('/').pop().replace('.html', '') || 'index';
     const page = { index: 'home', market: 'market', giveaway: 'giveaway', trade: 'trade', rules: 'rules', 'sell-cheap-payday-2-skins': 'guide' }[file];
     const opened = performance.getEntriesByType('navigation')[0]?.type;
@@ -644,6 +661,7 @@ function countPageView() {
 
     let from = '';
     try { from = new URL(document.referrer).hostname; } catch {} // no referrer: typed, bookmarked or from an app
+    if (marked) from = marked;
     const query = new URLSearchParams({ page });
     if (from !== window.location.hostname && opened !== 'back_forward') {
         query.set('visit', '1');
