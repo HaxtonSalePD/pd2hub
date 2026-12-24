@@ -71,9 +71,12 @@ function renderMarketRoom(line, listings) {
         line.textContent = 'Nothing listed right now. Put the first skin on the table.';
         return;
     }
+    // One listing can hold many copies. The server sends at most 100 listings, so with more
+    // than that the copies can't be added up here.
+    const copies = listings.reduce((sum, l) => sum + (l.quantity || 1), 0);
     line.textContent = listings.length >= 100
-        ? '100+ skins up for trade'
-        : `${listings.length} skin${listings.length === 1 ? '' : 's'} up for trade`;
+        ? '100+ listings up for trade'
+        : `${copies.toLocaleString('en-US')} skin${copies === 1 ? '' : 's'} up for trade`;
     line.classList.add('live');
 
     const pictures = listings
