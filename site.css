@@ -111,6 +111,18 @@ h3 { font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
 .nav-links a { color: var(--text); text-decoration: none; font-weight: 600; padding: 0.5rem 0.75rem; border-radius: 3px; }
 .nav-links a:hover { background: var(--raised); }
 .nav-links a.active { box-shadow: inset 0 -3px 0 var(--action); border-radius: 0; }
+/* The Trading button and its list (built in main.js) */
+.nav-group { position: relative; }
+.nav-group > button { font: inherit; font-weight: 600; color: var(--text); background: none; border: 0; padding: 0.5rem 0.75rem; border-radius: 3px; cursor: pointer; }
+.nav-group > button:hover, .nav-group > button[aria-expanded="true"] { background: var(--raised); }
+.nav-group > button.active { box-shadow: inset 0 -3px 0 var(--action); border-radius: 0; }
+.nav-links :is(a[href="trade.html"], .nav-group > button)::after { content: ''; display: inline-block; width: 0.42em; height: 0.42em; margin-left: 0.5em; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-0.2em) rotate(45deg); }
+.nav-links .nav-group > button[aria-expanded="true"]::after { transform: translateY(0.05em) rotate(225deg); }
+.nav-menu { position: absolute; top: calc(100% + 0.4rem); left: 0; min-width: 14.5rem; padding: 0.4rem; background: var(--raised); border: 1px solid var(--line); border-top: 3px solid var(--action); border-radius: 3px; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35); }
+.nav-menu:not([hidden]) { display: grid; }
+.nav-menu a { padding: 0.65rem 0.75rem; }
+.nav-menu a:hover, .nav-menu a:focus-visible { background: var(--ground); }
+.nav-menu a[aria-current] { color: var(--link); }
 .nav-auth { display: flex; align-items: center; gap: 0.6rem; }
 .steam-login-btn { display: block; line-height: 0; }
 .nav-toggle, .theme-toggle-btn { flex: none; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; background: none; border: 1px solid var(--line); border-radius: 3px; cursor: pointer; }
@@ -815,6 +827,9 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .nav-links.active { display: flex; }
     .nav-links a { padding: 0.8rem 0.25rem; border-top: 1px solid var(--line); border-radius: 0; }
     .nav-links a.active { box-shadow: inset 4px 0 0 var(--action); padding-left: 1rem; }
+    .nav-group > button { width: 100%; text-align: left; padding: 0.8rem 0.25rem; border-top: 1px solid var(--line); border-radius: 0; }
+    .nav-group > button.active { box-shadow: inset 4px 0 0 var(--action); padding-left: 1rem; }
+    .nav-menu { position: static; border: 0; box-shadow: none; padding: 0 0 0.4rem 1rem; background: none; }
     .steam-login-btn img { width: 150px; height: auto; }
     .topbar .brand { font-size: 1.6rem; }
 }

@@ -39,6 +39,62 @@ function initNavToggle() {
     }
 }
 
+// The Trading button in the menu opens a list. Without JavaScript it stays a normal link.
+// Add an entry here to show it on every page.
+const TRADING_MENU = [
+    ['trade.html#where', 'Where to trade'],
+    ['trade.html#metal', 'TF2 metal calculator'],
+    ['sell-cheap-payday-2-skins.html', 'Sell 3-cent skins'],
+    ['trade.html#safety', 'Trade safely']
+];
+
+function initTradingMenu() {
+    const link = document.querySelector('#navLinks a[href="trade.html"]');
+    if (!link) return;
+    const group = document.createElement('div');
+    group.className = 'nav-group';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = link.textContent;
+    button.className = link.className;
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-controls', 'tradingMenu');
+    const list = document.createElement('div');
+    list.id = 'tradingMenu';
+    list.className = 'nav-menu';
+    list.hidden = true;
+    const here = window.location.pathname.split('/').pop();
+    list.append(...TRADING_MENU.map(([href, label]) => {
+        const a = document.createElement('a');
+        a.href = href;
+        a.textContent = label;
+        if (href === here) a.setAttribute('aria-current', 'page');
+        return a;
+    }));
+    group.append(button, list);
+    link.replaceWith(group);
+
+    const setOpen = open => {
+        list.hidden = !open;
+        button.setAttribute('aria-expanded', String(open));
+    };
+    button.addEventListener('click', () => setOpen(list.hidden));
+    // An entry on the page that is already open only scrolls, so put the menu away
+    list.addEventListener('click', event => {
+        if (!event.target.closest('a')) return;
+        setOpen(false);
+        document.getElementById('navLinks').classList.remove('active');
+        document.getElementById('navToggle')?.setAttribute('aria-expanded', 'false');
+    });
+    document.addEventListener('click', event => { if (!group.contains(event.target)) setOpen(false); });
+    group.addEventListener('focusout', event => { if (event.relatedTarget && !group.contains(event.relatedTarget)) setOpen(false); });
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || list.hidden) return;
+        setOpen(false);
+        button.focus();
+    });
+}
+
 // --- TOAST NOTIFICATIONS ---
 let toastTimer = null;
 function showToast(message) {
@@ -701,6 +757,7 @@ document.addEventListener('DOMContentLoaded', () => {
     processSteamLogin();
     initTheme();
     initNavToggle();
+    initTradingMenu();
     initSteamLoginLink();
     renderSteamUserBadge();
     const giveawayForm = document.getElementById('giveawayForm');
