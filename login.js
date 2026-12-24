@@ -5,7 +5,7 @@
 // state value and stores the token (the same path as before).
 // Uses BACKEND_URL from main.js.
 
-const LOGIN_RETURN_PAGES = ['index', 'trade', 'giveaway', 'market', 'admin', 'rules'];
+const LOGIN_RETURN_PAGES = ['index', 'trade', 'giveaway', 'market', 'admin', 'rules', 'sell-cheap-payday-2-skins'];
 
 document.addEventListener('DOMContentLoaded', async () => {
     const params = new URLSearchParams(window.location.search);

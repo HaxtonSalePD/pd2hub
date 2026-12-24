@@ -625,7 +625,7 @@ async function handleGiveawaySubmit(event) {
 // visitor's login is sent only so the server can leave out the admin's own visits.
 function countPageView() {
     const file = window.location.pathname.split('/').pop().replace('.html', '') || 'index';
-    const page = { index: 'home', market: 'market', giveaway: 'giveaway', trade: 'trade', rules: 'rules' }[file];
+    const page = { index: 'home', market: 'market', giveaway: 'giveaway', trade: 'trade', rules: 'rules', 'sell-cheap-payday-2-skins': 'guide' }[file];
     const opened = performance.getEntriesByType('navigation')[0]?.type;
     if (!page || opened === 'reload' || navigator.webdriver) return;
 

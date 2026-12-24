@@ -2,7 +2,7 @@
 // Uses apiRequest from main.js and el from admin.js, which calls loadTraffic() once the
 // server has confirmed that this is an admin. Only totals exist; see the rules page.
 
-const PAGE_NAMES = { home: 'Home', market: 'Market', giveaway: 'Giveaway', trade: 'Trading', rules: 'Rules' };
+const PAGE_NAMES = { home: 'Home', market: 'Market', giveaway: 'Giveaway', trade: 'Trading', rules: 'Rules', guide: '3-cent guide' };
 const DEVICE_NAMES = { phone: 'Phone or tablet', computer: 'Computer' };
 const SVG_NS = 'http://www.w3.org/2000/svg';
 let trafficData = null;
