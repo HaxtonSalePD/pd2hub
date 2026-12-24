@@ -444,6 +444,13 @@ function fillVault(inside, giveaway) {
 }
 
 // --- GIVEAWAY INFO (giveaway page only) ---
+// A round stays on the page after its end until the admin starts or closes one
+function endedRoundText(data) {
+    if (data.totalEntries === 0) return 'This round has ended. Nobody entered this time.';
+    const drawn = data.lastWinner && data.startedAt && new Date(data.lastWinner.drawnAt) >= new Date(data.startedAt);
+    return drawn ? 'This round has ended. The winner has been drawn.' : 'This round has ended. Winner incoming!';
+}
+
 let countdownTimer = null;
 async function loadGiveawayInfo() {
     const prizeEl = document.getElementById('prizeName');
@@ -540,7 +547,7 @@ async function loadGiveawayInfo() {
             const renderCountdown = () => {
                 const ms = new Date(data.endsAt).getTime() - Date.now();
                 if (ms <= 0) {
-                    endsEl.textContent = 'This round has ended. Winner incoming!';
+                    endsEl.textContent = endedRoundText(data);
                     const tradeInput = document.getElementById('tradelink');
                     const btn = tradeInput?.closest('form')?.querySelector('button[type="submit"]');
                     if (tradeInput) tradeInput.disabled = true;
@@ -559,15 +566,21 @@ async function loadGiveawayInfo() {
             endsEl.style.display = 'block';
             clearInterval(countdownTimer);
             if (!renderCountdown()) {
-                countdownTimer = setInterval(() => { if (renderCountdown()) clearInterval(countdownTimer); }, 60000);
+                countdownTimer = setInterval(() => {
+                    if (!renderCountdown()) return;
+                    clearInterval(countdownTimer);
+                    loadGiveawayInfo(); // the entries may have changed since the page was opened
+                }, 60000);
             }
         }
         const countEl = document.getElementById('giveawayEntryCount');
         if (countEl) {
-            countEl.textContent = data.totalEntries === 1
-                ? '1 heister has entered so far.'
-                : `${data.totalEntries} heisters have entered so far.`;
-            countEl.style.display = 'block';
+            const ended = data.endsAt && new Date(data.endsAt) <= new Date();
+            const heisters = data.totalEntries === 1 ? '1 heister' : `${data.totalEntries} heisters`;
+            countEl.textContent = ended ? `${heisters} entered.`
+                : data.totalEntries === 0 ? 'Nobody has entered yet. Be the first!'
+                : `${heisters} ${data.totalEntries === 1 ? 'has' : 'have'} entered so far.`;
+            countEl.style.display = ended && data.totalEntries === 0 ? 'none' : 'block';
         }
     } catch {
         document.dispatchEvent(new CustomEvent('giveawayinfo', { detail: null }));

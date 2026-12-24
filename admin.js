@@ -67,7 +67,7 @@ function renderAdminData(data) {
             const ended = new Date(data.endsAt) < new Date();
             const endBit = document.createElement('strong');
             endBit.textContent = ended
-                ? '. It has ended: draw the winner!'
+                ? (data.totalEntries === 0 ? '. It has ended and nobody entered: start a new round.' : '. It has ended: draw the winner!')
                 : `, ends ${new Date(data.endsAt).toLocaleString()}`;
             if (ended) endBit.className = 'warn';
             prizeEl.append(endBit);
