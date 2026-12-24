@@ -168,10 +168,12 @@ async function loadGiveawayAdmin() {
         renderAdminData(data);
         loadReports();
         loadTraffic();
+        loadSignIns();
     } catch (err) {
         status.textContent = err.message;
         panel.hidden = true;
         document.getElementById('trafficPanel').hidden = true;
+        document.getElementById('signInPanel').hidden = true;
     }
 }
 

@@ -1,6 +1,7 @@
-// --- ADMIN PAGE: VISITOR STATISTICS ---
-// Uses apiRequest from main.js and el from admin.js, which calls loadTraffic() once the
-// server has confirmed that this is an admin. Only totals exist; see the rules page.
+// --- ADMIN PAGE: VISITOR STATISTICS AND SIGN-INS ---
+// Uses apiRequest and isSteamAvatar from main.js and el from admin.js, which calls loadTraffic()
+// and loadSignIns() once the server has confirmed that this is an admin. Visits exist only as
+// totals; sign-ins are kept with the account for 90 days. See the rules page.
 
 const PAGE_NAMES = { home: 'Home', market: 'Market', giveaway: 'Giveaway', trade: 'Trading', rules: 'Rules', guide: '3-cent guide' };
 const DEVICE_NAMES = { phone: 'Phone or tablet', computer: 'Computer' };
@@ -224,9 +225,73 @@ function renderTrafficTable(data) {
     }));
 }
 
+// --- SIGN-INS: which accounts signed in on which day ---
+let signInRequest = 0; // only the newest answer counts, as with the visits
+
+async function loadSignIns() {
+    const body = document.getElementById('signInBody');
+    const note = document.getElementById('signInNote');
+    const request = ++signInRequest;
+    const length = document.getElementById('signInDays').value;
+    document.getElementById('signInPanel').hidden = false;
+    try {
+        const data = await apiRequest(`/api/admin/sign-ins?days=${length}`);
+        if (request !== signInRequest) return;
+        const today = data.days.find(d => d.day === data.today);
+        document.getElementById('signInTiles').replaceChildren(
+            statTile('Accounts signed in today', count(today ? today.accounts.length : 0)),
+            statTile(`Different accounts, last ${length} days`, count(data.differentAccounts)),
+            statTile(`Sign-ins, last ${length} days`, count(data.signIns))
+        );
+        document.getElementById('signInList').replaceChildren(...(data.days.length > 0
+            ? data.days.map((d, i) => signInDay(d, i === 0))
+            : [el('p', 'winner-meta', `Nobody signed in during the last ${length} days.`)]));
+        body.hidden = false;
+        note.textContent = 'Only you can see this list. Your own sign-ins are left out.';
+    } catch (err) {
+        if (request === signInRequest) note.textContent = `Could not load the sign-ins: ${err.message}`;
+    }
+}
+
+// One day, folded up except for the newest
+function signInDay({ day, accounts }, open) {
+    const box = el('details', 'skin-group');
+    box.open = open;
+    box.append(el('summary', null, `${fullDay(day)}: ${count(accounts.length)} account${accounts.length === 1 ? '' : 's'}`));
+    const rows = el('div', 'skin-rows');
+    rows.append(...accounts.map(signInRow));
+    box.append(rows);
+    return box;
+}
+
+function signInRow(account) {
+    const row = el('div', 'winner-row');
+    if (isSteamAvatar(account.avatar)) {
+        const avatar = el('img');
+        avatar.src = account.avatar;
+        avatar.alt = '';
+        avatar.width = 48;
+        avatar.height = 48;
+        row.append(avatar);
+    }
+    const info = el('div', 'winner-info');
+    const name = el('a', 'winner-name', account.username);
+    name.href = `https://steamcommunity.com/profiles/${encodeURIComponent(account.steamId)}`;
+    name.target = '_blank';
+    name.rel = 'noopener noreferrer';
+    name.title = 'View Steam profile';
+    const time = new Date(account.lastAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    info.append(name, el('p', 'winner-meta', account.count === 1
+        ? `Signed in at ${time}`
+        : `Signed in ${count(account.count)} times, last at ${time}`));
+    row.append(info);
+    return row;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const box = document.getElementById('trafficChart');
     if (!box) return;
+    document.getElementById('signInDays').addEventListener('change', loadSignIns);
     for (const id of ['trafficDays', 'trafficSite']) document.getElementById(id).addEventListener('change', loadTraffic);
 
     // Anywhere above or below a day counts as pointing at it, not just its bar

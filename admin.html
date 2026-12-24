@@ -96,6 +96,31 @@
                 </div>
             </section>
 
+            <section id="signInPanel" class="section traffic" aria-labelledby="signInTitle" hidden>
+                <h2 id="signInTitle">Sign-ins</h2>
+                <div class="traffic-filters">
+                    <select id="signInDays" aria-label="Period for sign-ins">
+                        <option value="7">Last 7 days</option>
+                        <option value="30">Last 30 days</option>
+                        <option value="90">Last 90 days</option>
+                    </select>
+                </div>
+                <p class="winner-meta" id="signInNote" role="status">Loading the sign-ins…</p>
+
+                <div id="signInBody" hidden>
+                    <div class="stat-tiles" id="signInTiles"></div>
+                    <div class="panel">
+                        <h3>Accounts per day</h3>
+                        <div id="signInList"></div>
+                    </div>
+                    <p class="draw-help">
+                        A name opens that player’s Steam profile. A sign-in lasts 7 days, so someone who comes back within
+                        a week is usually still signed in and isn’t listed again. The list starts on 24 December 2026, and each
+                        entry is deleted after 90 days. The rules page tells visitors about it.
+                    </p>
+                </div>
+            </section>
+
             <div id="adminPanel" class="admin-grid" hidden>
                 <div>
                     <section class="section">
@@ -186,8 +211,8 @@
     </footer>
 
     <script src="main.js?v=14"></script>
-    <script src="admin.js?v=7"></script>
-    <script src="admin-traffic.js?v=6"></script>
+    <script src="admin.js?v=8"></script>
+    <script src="admin-traffic.js?v=7"></script>
 
 </body>
 </html>
