@@ -83,12 +83,13 @@ function statTile(label, value, change) {
     return tile;
 }
 
-// "+12% vs the 7 days before", or nothing while there is no full earlier period
+// "+12%, last 7 full days vs the 7 before", or nothing while there is no full earlier period.
+// Today is left out, because a day that isn't over would always look like a drop.
 function changeSince(data, what) {
     if (!data.previous || data.previous[what] === 0) return null;
-    const percent = Math.round((data.total[what] - data.previous[what]) / data.previous[what] * 100);
+    const percent = Math.round((data.fullDays[what] - data.previous[what]) / data.previous[what] * 100);
     const direction = percent > 0 ? 'good' : percent < 0 ? 'bad' : '';
-    return el('p', `stat-change ${direction}`, `${percent > 0 ? '▲ +' : percent < 0 ? '▼ −' : ''}${Math.abs(percent)}% vs the ${data.days.length} days before`);
+    return el('p', `stat-change ${direction}`, `${percent > 0 ? '▲ +' : percent < 0 ? '▼ −' : ''}${Math.abs(percent)}%, last ${data.days.length} full days vs the ${data.days.length} before`);
 }
 
 // Ranked bars. One colour, because the length already says how much.

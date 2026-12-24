@@ -111,9 +111,10 @@
                                 <span>One winner per prize. Untick it to give all prizes to one person. Visitors see your choice on the giveaway page.</span>
                             </label>
                             <p class="draw-help">
-                                Every entry has the same chance. Past winners are skipped, so if a winner never
-                                accepts the trade you can draw again to pick someone new. A round with an end date
-                                can only be drawn after that date, and admins can’t enter.
+                                Every entry has the same chance. If a winner never accepts the trade, press “Draw
+                                again” next to their name to pick someone new for that prize; nobody can win twice
+                                in a round. Do that before you start or close a round. A round with an end date can
+                                only be drawn after that date, and admins can’t enter.
                             </p>
                         </div>
                     </section>
@@ -157,7 +158,7 @@
                         <hr>
 
                         <button type="button" class="btn btn-danger" id="cancelGiveawayBtn">Cancel current giveaway</button>
-                        <p class="draw-help">
+                        <p class="draw-help" id="cancelHelp">
                             Stops the current giveaway without drawing a winner. Entries are archived and the
                             giveaway page tells visitors there is nothing running until you start a new one.
                         </p>
@@ -185,8 +186,8 @@
     </footer>
 
     <script src="main.js?v=14"></script>
-    <script src="admin.js?v=6"></script>
-    <script src="admin-traffic.js?v=5"></script>
+    <script src="admin.js?v=7"></script>
+    <script src="admin-traffic.js?v=6"></script>
 
 </body>
 </html>

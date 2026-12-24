@@ -10,7 +10,8 @@ function el(tag, className, text) {
     return node;
 }
 
-function createWinnerRow(winner, isLatest) {
+// `canRedraw` is only for winners of the current round
+function createWinnerRow(winner, isLatest, canRedraw) {
     const row = el('div', isLatest ? 'winner-row latest' : 'winner-row');
 
     if (isSteamAvatar(winner.avatar)) {
@@ -34,13 +35,14 @@ function createWinnerRow(winner, isLatest) {
     if (isLatest) {
         info.append(el('span', 'winner-badge', 'Latest winner'));
     }
+    if (winner.replaced) info.append(el('p', 'winner-meta', 'Replaced: someone else was drawn for this prize.'));
 
     const drawnAt = new Date(winner.drawnAt).toLocaleString();
     info.append(el('p', 'winner-meta', (winner.prize ? `Won ${winner.prize}. ` : '')
         + `Drawn ${drawnAt} from ${winner.eligibleEntries} eligible entries`));
     row.append(info);
 
-    if (winner.tradeLink && winner.tradeLink.startsWith('https://steamcommunity.com/tradeoffer/new/')) {
+    if (!winner.replaced && winner.tradeLink && winner.tradeLink.startsWith('https://steamcommunity.com/tradeoffer/new/')) {
         const tradeBtn = el('a', 'btn-trade-offer', 'Send prize');
         tradeBtn.href = winner.tradeLink;
         tradeBtn.target = '_blank';
@@ -48,32 +50,56 @@ function createWinnerRow(winner, isLatest) {
         tradeBtn.title = 'Opens a Steam trade offer to this winner';
         row.append(tradeBtn);
     }
+    if (canRedraw && !winner.replaced) {
+        const redrawBtn = el('button', 'btn-small dismiss', 'Draw again');
+        redrawBtn.type = 'button';
+        redrawBtn.title = 'Draws someone else for this prize';
+        redrawBtn.addEventListener('click', () => drawAgain(winner, redrawBtn));
+        row.append(redrawBtn);
+    }
 
     return row;
 }
 
-// How many prizes the current round has, and whether a name is drawn already
+// Is a round running, how many prizes does it have, how many of them have no winner yet,
+// and is a name drawn already?
+let roundActive = false;
 let roundPrizes = 0;
+let prizesLeft = 0;
 let roundHasWinners = false;
 const drawsPerPrize = () => roundPrizes > 1 && document.getElementById('perPrizeChk').checked;
-const drawLabel = () => (drawsPerPrize() ? `Draw ${roundPrizes} winners` : 'Draw winner');
+const winnersToDraw = () => (roundHasWinners ? prizesLeft : drawsPerPrize() ? roundPrizes : 1);
 
-// Saves the choice with the round. After the first draw it only counts for the next press of
-// the draw button, so one unclaimed prize can be drawn again without drawing for all of them.
+// The buttons only offer what the round allows right now
+function updateRoundButtons() {
+    const n = winnersToDraw();
+    const drawBtn = document.getElementById('drawBtn');
+    drawBtn.disabled = !roundActive || n === 0;
+    drawBtn.textContent = roundActive && n === 0 ? 'Every prize has a winner'
+        : roundHasWinners ? `Draw ${n} more winner${n === 1 ? '' : 's'}`
+        : n > 1 ? `Draw ${n} winners` : 'Draw winner';
+    document.getElementById('perPrizeChk').disabled = roundHasWinners; // fixed once a name is drawn
+    const cancelBtn = document.getElementById('cancelGiveawayBtn');
+    cancelBtn.disabled = !roundActive;
+    cancelBtn.textContent = roundHasWinners ? 'Close finished giveaway' : 'Cancel current giveaway';
+    document.getElementById('cancelHelp').textContent = roundHasWinners
+        ? 'Ends this round without starting a new one. Its winners stay listed under past draws, with their trade links, but you can no longer draw again for them.'
+        : 'Stops the current giveaway without drawing a winner. Entries are archived and the giveaway page tells visitors there is nothing running until you start a new one.';
+}
+
+// Saves the choice with the round, because visitors see it on the giveaway page
 async function changeWinners() {
     const chk = document.getElementById('perPrizeChk');
-    document.getElementById('drawBtn').textContent = drawLabel();
-    if (roundHasWinners) return;
+    updateRoundButtons();
     chk.disabled = true;
     try {
         const data = await apiRequest('/api/admin/giveaway/winners', { method: 'POST', body: JSON.stringify({ perPrize: chk.checked }) });
         showToast(data.message);
     } catch (err) {
         chk.checked = !chk.checked;
-        document.getElementById('drawBtn').textContent = drawLabel();
         showToast(err.message);
     } finally {
-        chk.disabled = false;
+        updateRoundButtons();
     }
 }
 
@@ -98,22 +124,30 @@ function renderAdminData(data) {
             prizeEl.append(endBit);
         }
     }
-    const perPrizeRow = document.getElementById('perPrizeRow');
-    if (perPrizeRow) {
-        roundPrizes = data.active !== false ? data.prizeUnits : 0;
-        roundHasWinners = data.winners.length > 0;
-        perPrizeRow.style.display = roundPrizes > 1 ? 'flex' : 'none';
-        const perPrizeChk = document.getElementById('perPrizeChk');
-        perPrizeChk.checked = data.perPrize === true;
-        document.getElementById('drawBtn').textContent = drawLabel();
-    }
+    roundActive = data.active !== false;
+    roundPrizes = roundActive ? data.prizeUnits : 0;
+    prizesLeft = data.prizesLeft;
+    roundHasWinners = data.winners.length > 0;
+    document.getElementById('perPrizeRow').style.display = roundPrizes > 1 ? 'flex' : 'none';
+    document.getElementById('perPrizeChk').checked = data.perPrize === true;
+    updateRoundButtons();
 
-    const winnersList = document.getElementById('winnersList');
-    if (data.winners.length === 0) {
-        winnersList.replaceChildren(el('p', 'winner-meta', 'No winners drawn yet.'));
-        return;
-    }
-    winnersList.replaceChildren(...data.winners.map((winner, i) => createWinnerRow(winner, i === 0)));
+    document.getElementById('winnersList').replaceChildren(
+        ...(roundHasWinners
+            ? data.winners.map((winner, i) => createWinnerRow(winner, i === 0, true))
+            : [el('p', 'winner-meta', roundActive ? 'No winners drawn yet in this round.' : 'No giveaway is running.')]),
+        ...data.pastRounds.map(createPastRound)
+    );
+}
+
+// An earlier round, folded up. Its winners may still be waiting for their prize.
+function createPastRound(round) {
+    const box = el('details', 'skin-group');
+    box.append(el('summary', null, `${round.prizeName}, ended ${new Date(round.endedAt).toLocaleDateString()}`));
+    const rows = el('div', 'skin-rows');
+    rows.append(...round.winners.map(winner => createWinnerRow(winner, false, false)));
+    box.append(rows);
+    return box;
 }
 
 async function loadGiveawayAdmin() {
@@ -157,6 +191,7 @@ function createReportRow(report) {
         name.title = "View the seller's Steam profile";
         info.append(name);
         info.append(el('p', 'winner-meta', `Seller: ${report.listing.sellerName}`));
+        if (report.listing.note) info.append(el('p', 'winner-meta', `Seller’s note: “${report.listing.note}”`));
     } else {
         info.append(el('span', 'winner-name', '(listing already removed)'));
     }
@@ -221,6 +256,15 @@ async function dismissReports(listingId) {
 let prizePool = []; // [{ item, quantity }]
 let prizeInvItems = [];
 
+// The full Steam name, because versions of one skin share the short one
+const poolEntryText = ({ item, quantity }) => (item.marketName || item.name) + (quantity > 1 ? ` ×${quantity}` : '');
+
+function updatePrizeHint() {
+    document.getElementById('prizePickHint').textContent = prizePool.length > 0
+        ? `${prizePool.length} item${prizePool.length === 1 ? '' : 's'} in the pool. Add more, or start the giveaway.`
+        : `${prizeInvItems.length} item${prizeInvItems.length === 1 ? '' : 's'}. Click one to add it to the prize pool.`;
+}
+
 function renderPrizePool() {
     const list = document.getElementById('prizePoolList');
     if (prizePool.length === 0) {
@@ -232,7 +276,7 @@ function renderPrizePool() {
     list.replaceChildren(header, ...prizePool.map((entry, i) => {
         const row = el('div', 'winner-row');
         const info = el('div', 'winner-info');
-        const name = el('span', 'inv-name', entry.quantity > 1 ? `${entry.item.name} ×${entry.quantity}` : entry.item.name);
+        const name = el('span', 'inv-name', poolEntryText(entry));
         info.append(name);
         row.append(info);
         const removeBtn = el('button', 'btn-small dismiss', 'Remove');
@@ -241,6 +285,7 @@ function renderPrizePool() {
         removeBtn.addEventListener('click', () => {
             prizePool.splice(i, 1);
             renderPrizePool();
+            updatePrizeHint();
             if (prizeInvItems.length) renderPrizeGrid(prizeInvItems);
         });
         row.append(removeBtn);
@@ -293,8 +338,7 @@ function renderPrizeGrid(items) {
             prizePool.push({ item, quantity });
             renderPrizePool();
             renderPrizeGrid(prizeInvItems);
-            document.getElementById('prizePickHint').textContent =
-                `${prizePool.length} item${prizePool.length === 1 ? '' : 's'} in the pool. Add more, or start the giveaway.`;
+            updatePrizeHint();
         });
         return tile;
     }).filter(Boolean));
@@ -314,7 +358,7 @@ async function loadPrizeInventory() {
         }
         prizeInvItems = data.items;
         renderPrizeGrid(prizeInvItems);
-        hint.textContent = `${data.items.length} items. Click one to add it to the prize pool.`;
+        updatePrizeHint();
     } catch (err) {
         hint.textContent = 'Could not load your inventory. You can still type a prize name below.';
         showToast(err.message);
@@ -332,11 +376,19 @@ async function startNewGiveaway() {
         showToast('Pick skins for the pool, or enter a prize name (at least 3 characters).');
         return;
     }
-    const poolLabel = prizePool.map(entry => entry.quantity > 1 ? `${entry.item.name} ×${entry.quantity}` : entry.item.name).join(' + ');
+    // For something that is not a number the field reports an empty value, which would mean "no end date"
+    const daysInput = document.getElementById('giveawayDays');
+    if (!daysInput.validity.valid) {
+        showToast('“Runs for” must be a whole number of days from 1 to 60, or empty for no end date.');
+        daysInput.focus();
+        return;
+    }
+    const days = daysInput.value.trim();
+    const poolLabel = prizePool.map(poolEntryText).join(' + ');
     const label = usingPool
         ? (prizeName ? `${prizeName} (${poolLabel})` : poolLabel)
         : prizeName;
-    if (!confirm(`Start a new giveaway for "${label}"?\n\nAll current entries and winners are archived, and everyone can enter again.`)) return;
+    if (!confirm(`Start a new giveaway for "${label}"?\n\n${days ? `It runs for ${days} day${days === '1' ? '' : 's'}.` : 'It has no end date.'} All current entries and winners are archived, and everyone can enter again.`)) return;
 
     const btn = document.getElementById('startGiveawayBtn');
     btn.disabled = true;
@@ -347,12 +399,12 @@ async function startNewGiveaway() {
                 ...(usingPool
                     ? { prizes: prizePool.map(entry => ({ itemName: entry.item.name, marketName: entry.item.marketName, quantity: entry.quantity })), prizeName }
                     : { prizeName }),
-                durationDays: document.getElementById('giveawayDays').value.trim() || undefined
+                durationDays: days || undefined
             })
         });
         showToast(data.message);
         input.value = '';
-        document.getElementById('giveawayDays').value = '';
+        daysInput.value = '';
         prizePool = [];
         renderPrizePool();
         if (prizeInvItems.length) loadPrizeInventory();
@@ -365,30 +417,46 @@ async function startNewGiveaway() {
 }
 
 async function drawWinner() {
-    const what = drawsPerPrize() ? `Draw ${roundPrizes} winners now, one per prize?`
+    const n = winnersToDraw();
+    const what = roundHasWinners ? `Draw ${n} more winner${n === 1 ? '' : 's'} now, for the prize${n === 1 ? '' : 's'} nobody has won yet?`
+        : drawsPerPrize() ? `Draw ${n} winners now, one per prize?`
         : roundPrizes > 1 ? `Draw ONE winner now, who gets all ${roundPrizes} prizes?`
         : 'Draw a winner now?';
-    if (!confirm(`${what}${roundHasWinners ? '\n\nThis round already has winners. New ones are drawn on top of them.' : ''}\n\nThe result is saved and cannot be undone.`)) return;
+    if (!confirm(`${what}\n\nThe result is saved and cannot be undone.`)) return;
 
     const drawBtn = document.getElementById('drawBtn');
     drawBtn.disabled = true;
 
     try {
-        const data = await apiRequest('/api/admin/giveaway/draw', {
-            method: 'POST',
-            body: JSON.stringify({ perPrize: drawsPerPrize() })
-        });
+        const data = await apiRequest('/api/admin/giveaway/draw', { method: 'POST' });
         showToast(data.message);
         await loadGiveawayAdmin();
     } catch (err) {
         showToast(err.message);
     } finally {
-        drawBtn.disabled = false;
+        updateRoundButtons();
+    }
+}
+
+// Someone else for one prize, when its winner never accepted the trade
+async function drawAgain(winner, button) {
+    if (!confirm(`Draw someone else for ${winner.prize || 'this prize'}?\n\n${winner.username} loses the prize and can't be drawn again in this round. This cannot be undone.`)) return;
+    button.disabled = true;
+    try {
+        const data = await apiRequest('/api/admin/giveaway/draw', { method: 'POST', body: JSON.stringify({ replace: winner.id }) });
+        showToast(data.message);
+        await loadGiveawayAdmin();
+    } catch (err) {
+        showToast(err.message);
+        button.disabled = false;
     }
 }
 
 async function cancelGiveaway() {
-    if (!confirm('Cancel the current giveaway?\n\nNo winner is drawn, entries are archived, and the giveaway page closes until you start a new one.')) return;
+    const question = roundHasWinners
+        ? 'Close this finished giveaway?\n\nIts winners stay listed under past draws, but you can no longer draw again for them. The giveaway page closes until you start a new one.'
+        : 'Cancel the current giveaway?\n\nNo winner is drawn, entries are archived, and the giveaway page closes until you start a new one.';
+    if (!confirm(question)) return;
     try {
         const data = await apiRequest('/api/admin/giveaway', { method: 'DELETE' });
         showToast(data.message);
