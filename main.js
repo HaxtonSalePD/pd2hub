@@ -39,8 +39,14 @@ function initNavToggle() {
     }
 }
 
-// The Trading button in the menu opens a list. Without JavaScript it stays a normal link.
-// Add an entry here to show it on every page.
+// The Market and Trading buttons in the menu open a list. Without JavaScript they stay
+// normal links. Add an entry here to show it on every page.
+const MARKET_MENU = [
+    ['market.html#browse', 'Browse skins'],
+    ['market.html#sell', 'List your skins'],
+    ['market.html#mine', 'My listings'],
+    ['rules.html#market-rules', 'Market rules']
+];
 const TRADING_MENU = [
     ['trade.html#where', 'Where to trade'],
     ['trade.html#metal', 'TF2 metal calculator'],
@@ -48,8 +54,8 @@ const TRADING_MENU = [
     ['trade.html#safety', 'Trade safely']
 ];
 
-function initTradingMenu() {
-    const link = document.querySelector('#navLinks a[href="trade.html"]');
+function initNavMenu(page, entries) {
+    const link = document.querySelector(`#navLinks a[href="${page}.html"]`);
     if (!link) return;
     const group = document.createElement('div');
     group.className = 'nav-group';
@@ -58,13 +64,13 @@ function initTradingMenu() {
     button.textContent = link.textContent;
     button.className = link.className;
     button.setAttribute('aria-expanded', 'false');
-    button.setAttribute('aria-controls', 'tradingMenu');
+    button.setAttribute('aria-controls', `${page}Menu`);
     const list = document.createElement('div');
-    list.id = 'tradingMenu';
+    list.id = `${page}Menu`;
     list.className = 'nav-menu';
     list.hidden = true;
     const here = window.location.pathname.split('/').pop();
-    list.append(...TRADING_MENU.map(([href, label]) => {
+    list.append(...entries.map(([href, label]) => {
         const a = document.createElement('a');
         a.href = href;
         a.textContent = label;
@@ -757,7 +763,8 @@ document.addEventListener('DOMContentLoaded', () => {
     processSteamLogin();
     initTheme();
     initNavToggle();
-    initTradingMenu();
+    initNavMenu('market', MARKET_MENU);
+    initNavMenu('trade', TRADING_MENU);
     initSteamLoginLink();
     renderSteamUserBadge();
     const giveawayForm = document.getElementById('giveawayForm');

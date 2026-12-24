@@ -731,6 +731,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try { localStorage.removeItem('pd2_market_tab'); } catch {} // the last tab is no longer remembered
     switchTab(initialTab());
+    // The Market list in the menu links to a tab, also when this page is already open
+    window.addEventListener('hashchange', () => {
+        const tab = window.location.hash.replace('#', '');
+        if (!TABS.includes(tab)) return;
+        switchTab(tab);
+        document.querySelector('.market-tabs').scrollIntoView();
+    });
     loadListings();
     loadMetalRate();
     setInterval(() => { if (!document.hidden) loadMetalRate(); }, METAL_RATE_REFRESH_MS);
