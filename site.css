@@ -242,6 +242,7 @@ a.room:hover::after, a.room:focus-visible::after { opacity: 1; }
 
 .page-head { padding-block: clamp(2.25rem, 5vw, 3.75rem) 1.75rem; }
 .page-head p { font-size: 1.15rem; color: var(--muted); max-width: 42rem; margin-top: 0.8rem; }
+.page-head .crumb { font-size: 1rem; margin: 0 0 0.6rem; }
 
 
 table { width: 100%; border-collapse: collapse; }
