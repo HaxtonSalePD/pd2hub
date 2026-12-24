@@ -52,6 +52,31 @@ function createWinnerRow(winner, isLatest) {
     return row;
 }
 
+// How many prizes the current round has, and whether a name is drawn already
+let roundPrizes = 0;
+let roundHasWinners = false;
+const drawsPerPrize = () => roundPrizes > 1 && document.getElementById('perPrizeChk').checked;
+const drawLabel = () => (drawsPerPrize() ? `Draw ${roundPrizes} winners` : 'Draw winner');
+
+// Saves the choice with the round. After the first draw it only counts for the next press of
+// the draw button, so one unclaimed prize can be drawn again without drawing for all of them.
+async function changeWinners() {
+    const chk = document.getElementById('perPrizeChk');
+    document.getElementById('drawBtn').textContent = drawLabel();
+    if (roundHasWinners) return;
+    chk.disabled = true;
+    try {
+        const data = await apiRequest('/api/admin/giveaway/winners', { method: 'POST', body: JSON.stringify({ perPrize: chk.checked }) });
+        showToast(data.message);
+    } catch (err) {
+        chk.checked = !chk.checked;
+        document.getElementById('drawBtn').textContent = drawLabel();
+        showToast(err.message);
+    } finally {
+        chk.disabled = false;
+    }
+}
+
 function renderAdminData(data) {
     document.getElementById('entryCount').textContent = data.totalEntries;
 
@@ -75,7 +100,12 @@ function renderAdminData(data) {
     }
     const perPrizeRow = document.getElementById('perPrizeRow');
     if (perPrizeRow) {
-        perPrizeRow.style.display = data.active !== false && data.prizeUnits > 1 ? 'flex' : 'none';
+        roundPrizes = data.active !== false ? data.prizeUnits : 0;
+        roundHasWinners = data.winners.length > 0;
+        perPrizeRow.style.display = roundPrizes > 1 ? 'flex' : 'none';
+        const perPrizeChk = document.getElementById('perPrizeChk');
+        perPrizeChk.checked = data.perPrize === true;
+        document.getElementById('drawBtn').textContent = drawLabel();
     }
 
     const winnersList = document.getElementById('winnersList');
@@ -335,7 +365,10 @@ async function startNewGiveaway() {
 }
 
 async function drawWinner() {
-    if (!confirm('Draw a winner now? The result is saved and cannot be undone.')) return;
+    const what = drawsPerPrize() ? `Draw ${roundPrizes} winners now, one per prize?`
+        : roundPrizes > 1 ? `Draw ONE winner now, who gets all ${roundPrizes} prizes?`
+        : 'Draw a winner now?';
+    if (!confirm(`${what}${roundHasWinners ? '\n\nThis round already has winners. New ones are drawn on top of them.' : ''}\n\nThe result is saved and cannot be undone.`)) return;
 
     const drawBtn = document.getElementById('drawBtn');
     drawBtn.disabled = true;
@@ -343,7 +376,7 @@ async function drawWinner() {
     try {
         const data = await apiRequest('/api/admin/giveaway/draw', {
             method: 'POST',
-            body: JSON.stringify({ perPrize: !!document.getElementById('perPrizeChk')?.checked })
+            body: JSON.stringify({ perPrize: drawsPerPrize() })
         });
         showToast(data.message);
         await loadGiveawayAdmin();
@@ -367,6 +400,7 @@ async function cancelGiveaway() {
 
 document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('drawBtn').addEventListener('click', drawWinner);
+    document.getElementById('perPrizeChk').addEventListener('change', changeWinners);
     document.getElementById('startGiveawayBtn').addEventListener('click', startNewGiveaway);
     document.getElementById('pickPrizeBtn').addEventListener('click', loadPrizeInventory);
     document.getElementById('cancelGiveawayBtn').addEventListener('click', cancelGiveaway);

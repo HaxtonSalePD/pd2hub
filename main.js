@@ -447,8 +447,28 @@ function fillVault(inside, giveaway) {
 // A round stays on the page after its end until the admin starts or closes one
 function endedRoundText(data) {
     if (data.totalEntries === 0) return 'This round has ended. Nobody entered this time.';
+    const several = data.winnerCount > 1;
     const drawn = data.lastWinner && data.startedAt && new Date(data.lastWinner.drawnAt) >= new Date(data.startedAt);
-    return drawn ? 'This round has ended. The winner has been drawn.' : 'This round has ended. Winner incoming!';
+    if (drawn) return `This round has ended. The ${several ? 'winners have' : 'winner has'} been drawn.`;
+    return `This round has ended. ${several ? 'Winners' : 'Winner'} incoming!`;
+}
+
+// Says how many people win, next to the prize and in the "How it works" steps
+function showWinnerCount(data, prizeCount) {
+    const several = data.winnerCount > 1;
+    const step = document.getElementById('stepWinner');
+    const stepPrize = document.getElementById('stepPrize');
+    if (step) step.textContent = several ? `${data.winnerCount} winners are drawn at random` : 'A winner is drawn at random';
+    if (stepPrize) {
+        stepPrize.textContent = several ? 'Each one gets one prize, as a normal Steam trade offer.'
+            : prizeCount > 1 ? 'All prizes go to one person, as a normal Steam trade offer.'
+            : 'The prize arrives as a normal Steam trade offer.';
+    }
+    const metaEl = document.getElementById('prizeMeta');
+    if (metaEl && prizeCount > 1) {
+        metaEl.textContent = several ? `${prizeCount} prizes for ${data.winnerCount} winners, one each` : `${prizeCount} prizes for one winner`;
+        metaEl.style.display = 'block';
+    }
 }
 
 let countdownTimer = null;
@@ -525,6 +545,7 @@ async function loadGiveawayInfo() {
                 metaEl.style.display = 'block';
             }
         }
+        showWinnerCount(data, (data.prizes || []).reduce((sum, p) => sum + (p.quantity || 1), 0));
         const lastEl = document.getElementById('lastWinner');
         if (lastEl && data.lastWinner) {
             lastEl.replaceChildren();
