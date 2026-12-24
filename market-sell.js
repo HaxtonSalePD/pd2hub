@@ -10,6 +10,7 @@ const MAX_COPIES = 999;          // in one listing; matches the server
 
 let ownSkins = [];               // skins with copies that are not listed yet
 let inventoryLoaded = false;
+let inventoryRequest = 0;        // only the newest answer counts; hiding the skins cancels it
 const picked = new Map();        // full Steam name -> { skin, row, details, qty }
 const steamPrices = new Map();   // full Steam name -> cents, or null if Steam has no price
 let listingsRoom = Infinity;     // how many more listings the seller can have
@@ -51,11 +52,13 @@ function showStash(open) {
 async function importInventory() {
     const hint = byId('importHint');
     const grid = byId('inventoryGrid');
+    const request = ++inventoryRequest;
     hint.textContent = 'Opening your stash… (this can take a few seconds)';
     showStash(true);
     showSkeletonTiles(grid);
     try {
         const { items } = await apiRequest('/api/inventory');
+        if (request !== inventoryRequest) return;
         inventoryLoaded = true;
         ownSkins = items;
         keepValidPicks();
@@ -66,10 +69,12 @@ async function importInventory() {
             : `${plural(items.length, 'item', 'items')}. Name, condition and rarity are locked to Steam’s data.`;
         if (items.length > 0) loadSteamPrices();
     } catch (err) {
-        hint.textContent = 'Could not load your inventory. Make sure it is set to public, then try again.';
+        if (request !== inventoryRequest) return;
+        // The server says what went wrong: a private inventory, or Steam being busy
+        hint.textContent = `${err.message} To try again, switch “Show my skins” off and on.`;
         showToast(err.message);
     } finally {
-        clearSkeletonTiles(grid);
+        if (request === inventoryRequest) clearSkeletonTiles(grid);
     }
 }
 
@@ -124,6 +129,7 @@ function onSkinsToggle() {
     }
     clearTimeout(priceTimer);
     priceRequest++;
+    inventoryRequest++;
     inventoryLoaded = false;
     ownSkins = [];
     for (const name of [...picked.keys()]) unpickSkin(name);

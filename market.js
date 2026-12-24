@@ -147,14 +147,15 @@ function openReportPanel(actions, listingId) {
         label.append(input);
         const sendBtn = el('button', 'btn-small-inline primary', 'Send report');
         sendBtn.type = 'button';
-        sendBtn.addEventListener('click', () => {
+        sendBtn.addEventListener('click', async () => {
             if (!signedIn && input.value.trim().length < 3) {
                 showToast('Please say what is wrong with this listing.');
                 input.focus();
                 return;
             }
-            close();
-            reportListing(listingId, input.value);
+            sendBtn.disabled = true;
+            if (await reportListing(listingId, input.value)) close();
+            else sendBtn.disabled = false; // what was typed is still there to send again
         });
         const cancelBtn = el('button', 'btn-small-inline', 'Cancel');
         cancelBtn.type = 'button';
@@ -328,9 +329,12 @@ function createListingCard(listing, currentUser) {
     return card;
 }
 
-// Days until the listing expires by itself
+// Days until the listing expires by itself, by the calendar: 0 is today, 1 is tomorrow.
+// Rounded, because a day on which the clocks change is not 24 hours long.
 function daysLeft(listing) {
-    return Math.max(0, Math.ceil((new Date(listing.createdAt).getTime() + LISTING_DAYS * DAY_MS - Date.now()) / DAY_MS));
+    const midnight = time => new Date(time).setHours(0, 0, 0, 0);
+    const expires = new Date(listing.createdAt).getTime() + LISTING_DAYS * DAY_MS;
+    return Math.min(Math.max(Math.round((midnight(expires) - midnight(Date.now())) / DAY_MS), 0), LISTING_DAYS);
 }
 
 // My listings: a compact row, made for managing many at once
@@ -394,12 +398,22 @@ const FILTER_CONTROLS = {
     minDiscount: 'discountFilter'
 };
 
+// Price boxes with something in them that can't be used, such as -1. An unfinished number has an empty value.
+const unusablePrices = () => ['minPrice', 'maxPrice'].map(id => document.getElementById(id))
+    .filter(({ validity }) => validity.badInput || validity.rangeUnderflow || validity.rangeOverflow);
+
 // The rarity buttons and the number on the Filters button follow the current filters
 function showFilterState() {
+    const unusable = unusablePrices();
+    for (const id of ['minPrice', 'maxPrice']) {
+        const input = document.getElementById(id);
+        input.setAttribute('aria-invalid', String(unusable.includes(input)));
+    }
     const rarity = document.getElementById('rarityFilter').value;
     document.querySelectorAll('.chip').forEach(chip => chip.setAttribute('aria-pressed', String(chip.dataset.rarity === rarity)));
     const folded = ['conditionFilter', 'payFilter', 'minPrice', 'maxPrice', 'ageFilter', 'discountFilter']
-        .filter(id => document.getElementById(id).value.trim()).length;
+        .map(id => document.getElementById(id))
+        .filter(control => control.value.trim() && !unusable.includes(control)).length;
     document.getElementById('filtersBtn').textContent = folded > 0 ? `Filters (${folded})` : 'Filters';
 }
 
@@ -439,12 +453,14 @@ async function loadListings(append = false) {
         sort: document.getElementById('sortSelect').value,
         page: String(page)
     });
+    const unusable = unusablePrices();
     for (const [name, id] of Object.entries(FILTER_CONTROLS)) {
-        const value = document.getElementById(id).value.trim();
-        if (value) params.set(name, value);
+        const control = document.getElementById(id);
+        const value = control.value.trim();
+        if (value && !unusable.includes(control)) params.set(name, value);
     }
     const filtered = Object.keys(FILTER_CONTROLS).some(name => params.has(name));
-    document.getElementById('clearFiltersBtn').hidden = !filtered;
+    document.getElementById('clearFiltersBtn').hidden = !filtered && unusable.length === 0;
     showFilterState();
 
     // Ignore older responses if the user keeps typing
@@ -477,10 +493,18 @@ async function loadListings(append = false) {
             ? (filtered ? 'No listings match. Try fewer filters.' : '')
             : `${shownCount}${more ? '+' : ''} listing${shownCount === 1 ? '' : 's'}`;
         if (params.has('minDiscount')) status.textContent += (shownCount === 0 ? '' : '.') + ' Skins without a known Steam price are left out.';
+        if (unusable.length > 0) status.textContent += `${/[^.]$/.test(status.textContent) ? '.' : ''} The price filter works from $0.01 to $5,000, so ${unusable.length === 1 ? 'one amount is' : 'both amounts are'} ignored.`;
     } catch (err) {
         if (requestId !== latestRequestId) return;
-        if (append) showToast(err.message); else status.textContent = err.message;
-        grid.querySelectorAll('.card-placeholder').forEach(card => card.remove());
+        if (append) {
+            showToast(err.message);
+        } else {
+            // Cards from before would not match the filters that are set now
+            status.textContent = err.message;
+            grid.replaceChildren();
+            loadMoreBtn.hidden = true;
+            document.getElementById('listingsEmpty').hidden = true;
+        }
     } finally {
         loadMoreBtn.disabled = false;
     }
@@ -492,6 +516,7 @@ function announceListingsChange() {
     document.dispatchEvent(new Event('mylistingschange'));
 }
 
+// Returns whether the report arrived
 async function reportListing(listingId, reason) {
     try {
         const data = await apiRequest(`/api/listings/${encodeURIComponent(listingId)}/report`, {
@@ -499,8 +524,10 @@ async function reportListing(listingId, reason) {
             body: JSON.stringify({ reason: reason.trim().slice(0, 500) })
         });
         showToast(data.message || 'Report received.');
+        return true;
     } catch (err) {
         showToast(err.message);
+        return false;
     }
 }
 

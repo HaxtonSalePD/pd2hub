@@ -15,7 +15,7 @@
     <meta property="og:url" content="https://haxtonsalepd.github.io/pd2hub/market.html">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="site.css?v=20">
+    <link rel="stylesheet" href="site.css?v=21">
     <script src="theme.js"></script>
 </head>
 <body>
@@ -73,7 +73,7 @@
                 <p>
                     Every listing is checked against the seller’s public Steam inventory when it’s created and
                     re-checked afterwards. That covers the item, not whether the seller is honest. Items the seller no longer owns come off the market automatically.
-                    Item name, condition, rarity and picture come straight from Steam; sellers only set the asking value.
+                    Item name, condition, rarity and picture come straight from Steam; sellers only set the asking value, the number of copies and a note.
                     Listings expire after 30 days. Full rules: <a href="rules.html#market-rules">house rules</a>.
                 </p>
             </details>
@@ -264,7 +264,7 @@
                         </details>
                         <details class="sell-more" id="linkBox">
                             <summary>Your Steam trade URL <span id="linkState"></span></summary>
-                            <input type="url" id="sellerTradeLink" placeholder="https://steamcommunity.com/tradeoffer/new/..." autocomplete="off" aria-label="Your Steam trade URL">
+                            <input type="text" inputmode="url" id="sellerTradeLink" placeholder="https://steamcommunity.com/tradeoffer/new/..." autocomplete="off" aria-label="Your Steam trade URL">
                             <p class="form-help">
                                 Copy it from <a href="https://steamcommunity.com/my/tradeoffers/privacy" target="_blank" rel="noopener noreferrer">your Steam trade settings</a>.
                                 When you list, it also replaces the trade URL on the listings you already have.
@@ -335,8 +335,8 @@
     </footer>
 
     <script src="main.js?v=14"></script>
-    <script src="market.js?v=12"></script>
-    <script src="market-sell.js?v=4"></script>
+    <script src="market.js?v=13"></script>
+    <script src="market-sell.js?v=5"></script>
 
 </body>
 </html>

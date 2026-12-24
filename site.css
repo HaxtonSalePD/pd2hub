@@ -721,6 +721,7 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 #trafficBody { transition: opacity 0.15s; }
 #trafficBody.loading { opacity: 0.5; }
 .stat-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.1rem 0 1rem; }
+#mineTiles { grid-template-columns: repeat(4, 1fr); }
 .stat-tile { background: var(--raised); border-radius: 3px; padding: 1rem 1.2rem; }
 .stat-label { color: var(--muted); font-size: 0.95rem; }
 .stat-value { font-size: 2.3rem; font-weight: 700; line-height: 1.2; }
@@ -777,6 +778,7 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 
 /* --- SMALLER SCREENS --- */
 @media (max-width: 960px) {
+    #mineTiles { grid-template-columns: 1fr 1fr; }
     .room-hall, .room-vault { grid-column: 1 / -1; }
     .room-vault { min-height: 0; }
     .room-hall .door, .room-market .door { display: none; }
