@@ -5,12 +5,13 @@
 // state value and stores the token (the same path as before).
 // Uses BACKEND_URL from main.js.
 
-const LOGIN_RETURN_PAGES = ['index', 'trade', 'giveaway', 'market', 'admin', 'rules', 'sell-cheap-payday-2-skins'];
+const LOGIN_RETURN_PAGES = ['index', 'trade', 'giveaway', 'market', 'admin', 'rules', 'sell-cheap-payday-2-skins', 'invite'];
 
 document.addEventListener('DOMContentLoaded', async () => {
     const params = new URLSearchParams(window.location.search);
     const page = LOGIN_RETURN_PAGES.includes(params.get('page')) ? params.get('page') : 'index';
     const state = params.get('state') || '';
+    const invite = /^[a-z0-9]{8}$/.test(params.get('invite') || '') ? params.get('invite') : '';
     const openid = {};
     for (const [key, value] of params) {
         if (key.startsWith('openid.')) openid[key] = value;
@@ -20,7 +21,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const status = document.getElementById('loginStatus');
     const back = document.getElementById('loginBack');
-    back.href = `${page}.html`;
+    // Trying again from the invite page keeps the friend's code
+    back.href = invite ? `invite.html?by=${invite}` : `${page}.html`;
     const showProblem = message => {
         status.textContent = message;
         back.hidden = false;

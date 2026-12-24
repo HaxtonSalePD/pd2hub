@@ -188,15 +188,27 @@ function getSavedUser() {
     return null;
 }
 
+// The code in a friend's invite link (invite.html?by=...), or '' on any other page
+function invitedBy() {
+    if (!/\/invite(\.html)?$/.test(window.location.pathname)) return '';
+    const code = new URLSearchParams(window.location.search).get('by') || '';
+    return /^[a-z0-9]{8}$/.test(code) ? code : '';
+}
+
 // Sends every "Sign in through Steam" button straight to Steam. Steam returns the
 // visitor to this site's login.html, so Steam's sign-in page names this website
 // (not the backend). login.html then returns them to the current page.
+//
+// On a friend's invite link the friend's code travels along in the return address, so nothing
+// about it has to be stored in the browser. After signing in, the visitor lands on the market.
 function initSteamLoginLink() {
     const buttons = document.querySelectorAll('.steam-login-btn');
     if (buttons.length === 0) return;
     const page = window.location.pathname.split('/').pop().replace('.html', '') || 'index';
     const siteBase = window.location.origin + window.location.pathname.replace(/[^/]*$/, '');
-    const returnTo = `${siteBase}login.html?page=${encodeURIComponent(page)}&state=${getLoginState()}`;
+    const invite = invitedBy();
+    const returnTo = `${siteBase}login.html?page=${encodeURIComponent(invite ? 'market' : page)}&state=${getLoginState()}`
+        + (invite ? `&invite=${invite}` : '');
     const query = new URLSearchParams({
         'openid.ns': 'http://specs.openid.net/auth/2.0',
         'openid.mode': 'checkid_setup',
@@ -738,7 +750,7 @@ function takeLinkMark() {
 function countPageView() {
     const marked = takeLinkMark();
     const file = window.location.pathname.split('/').pop().replace('.html', '') || 'index';
-    const page = { index: 'home', market: 'market', giveaway: 'giveaway', trade: 'trade', rules: 'rules', 'sell-cheap-payday-2-skins': 'guide' }[file];
+    const page = { index: 'home', market: 'market', giveaway: 'giveaway', trade: 'trade', rules: 'rules', 'sell-cheap-payday-2-skins': 'guide', invite: 'invite' }[file];
     const opened = performance.getEntriesByType('navigation')[0]?.type;
     if (!page || opened === 'reload' || navigator.webdriver) return;
 

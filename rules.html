@@ -9,7 +9,7 @@
     <link rel="canonical" href="https://pd2hub.github.io/rules.html">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="site.css?v=22">
+    <link rel="stylesheet" href="site.css?v=23">
     <script src="theme.js"></script>
 </head>
 <body>
@@ -24,6 +24,7 @@
                 <a href="market.html">Market</a>
                 <a href="trade.html">Trading</a>
                 <a href="giveaway.html">Giveaway</a>
+                <a href="invite.html">Invite</a>
                 <a href="rules.html" class="active" aria-current="page">Rules</a>
             </nav>
             <div class="nav-auth" id="navAuthContainer">
@@ -104,6 +105,16 @@
                         <td data-label="Kept until">You remove them or mark them as sold, the item leaves your inventory, or 30 days pass</td>
                     </tr>
                     <tr>
+                        <th scope="row">Your invite link, if you create one</th>
+                        <td data-label="Why">So friends can join through it. The link holds a random code, not your name or SteamID.</td>
+                        <td data-label="Kept until">You ask for removal</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Who invited you, if you join through a friend’s link</th>
+                        <td data-label="Why">Counting each friend once. We save your SteamID, the SteamID of the player who invited you, and the time. That player sees how many friends joined, but not who.</td>
+                        <td data-label="Kept until">You or the player who invited you ask for removal</td>
+                    </tr>
+                    <tr>
                         <th scope="row">Reports you file</th>
                         <td data-label="Why">Moderating the market. If you’re signed in, your SteamID and name are stored with the report, and only the site admin can look them up. If you report while signed out, only the text you write is stored, with nothing about you.</td>
                         <td data-label="Kept until">The report is handled or the listing is gone</td>
@@ -129,9 +140,9 @@
                 <h3>Why we are allowed to</h3>
                 <p>
                     The EU’s privacy law (the GDPR) asks every site to name its legal reason. For your profile,
-                    trade URL, listings and giveaway entries, it is that you asked for a service that can’t work
+                    trade URL, listings, giveaway entries and invite link, it is that you asked for a service that can’t work
                     without them (Article 6(1)(b)). For reports, server records, visitor counts, the list of
-                    sign-ins, backups and the list of past winners, it is our legitimate interest in a safe, working and fair site
+                    sign-ins, who invited whom, backups and the list of past winners, it is our legitimate interest in a safe, working and fair site
                     (Article 6(1)(f)).
                 </p>
 
@@ -202,7 +213,7 @@
                 <p>
                     Email <a href="mailto:pd2hub@gmail.com">pd2hub@gmail.com</a> with a link to your Steam profile, or message the site admin on Steam
                     (<a href="https://steamcommunity.com/profiles/76561198251865874" target="_blank" rel="noopener noreferrer">Haxton Sale</a>),
-                    and everything stored about your account — entries, listings, trade URL, sign-ins, the lot — gets deleted.
+                    and everything stored about your account — entries, listings, trade URL, sign-ins, invites, the lot — gets deleted.
                     There is no waiting period beyond the time it takes to read the message.
                 </p>
                 <p>
@@ -298,6 +309,7 @@
                 <a href="market.html">Market</a>
                 <a href="trade.html">Trading</a>
                 <a href="giveaway.html">Giveaway</a>
+                <a href="invite.html">Invite and partners</a>
                 <a href="rules.html">Rules</a>
                 <a href="rules.html#contact">Contact</a>
             </nav>
@@ -305,7 +317,7 @@
         </div>
     </footer>
 
-    <script src="main.js?v=14"></script>
+    <script src="main.js?v=15"></script>
 
 </body>
 </html>

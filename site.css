@@ -226,6 +226,7 @@ a.room:hover::after, a.room:focus-visible::after { opacity: 1; }
 .at-vault { --tone: var(--tone-orange); }
 .at-market { --tone: var(--tone-blue); }
 .at-trade { --tone: var(--tone-green); }
+.at-crew { --tone: var(--rarity-epic); }
 .room-head .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem 3rem; }
 .room-head .page-head p { color: var(--text); }
 .room-head .drawing { flex: none; height: 150px; margin: 0; align-self: center; }
@@ -663,6 +664,15 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .winner-meta { color: var(--muted); font-size: 0.95rem; }
 .report-actions { display: flex; gap: 0.5rem; }
 
+/* --- INVITE: a crew with one spot still open --- */
+.gate.crew { --tone: var(--rarity-epic); }
+.open-spot :is(circle, path) { stroke-dasharray: 5 5; }
+.crew-room { align-content: center; gap: 1.25rem; }
+.crew-count { font-size: 1.15rem; text-align: center; }
+.crew-count b { display: block; font: 800 4.5rem/1 var(--display); }
+.copy-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.6rem; }
+:is(.gate, .places) + .notes { margin-top: clamp(2rem, 5vw, 3rem); }
+
 /* --- TRADING: THE METAL CALCULATOR --- */
 /* A trading room: amounts on the left, and on the table the metal to hand over */
 .gate.calc { --tone: var(--tone-green); grid-template-columns: 1.1fr 1fr; }
@@ -820,7 +830,7 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .gate-steps li + li { border-left: 0; border-top: 1px solid var(--line); }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 960px) {
     .topbar .wrap { flex-wrap: wrap; gap: 0 0.6rem; }
     .nav-toggle, .nav-auth { margin-block: 0.6rem; }
     .nav-toggle { display: grid; order: 3; }
@@ -839,7 +849,7 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 @media (max-width: 640px) {
     .wrap { width: calc(100% - 2rem); }
     .user-badge span, .room .door, .room-head .drawing { display: none; }
-    .room-head:is(.at-vault, .at-market, .at-trade) .door { right: 1.25rem; }
+    .room-head:is(.at-vault, .at-market, .at-trade, .at-crew) .door { right: 1.25rem; }
     .room-vault { column-gap: 1.25rem; }
     .room-vault .vault-door { width: 100px; }
     /* A running round gets the full width, so the prizes are big enough to see */

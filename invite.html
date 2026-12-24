@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://pd2hub-backend.onrender.com; img-src 'self' https://community.cloudflare.steamstatic.com https://community.steamstatic.com https://avatars.steamstatic.com; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invite Friends or Become a Partner | PD2Hub</title>
+    <meta name="description" content="Invite your PAYDAY 2 friends to PD2Hub with your own link, or become a partner: we link to your channel, server or tool, and you link to us. No money involved.">
+    <link rel="canonical" href="https://pd2hub.github.io/invite.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Join the crew on PD2Hub">
+    <meta property="og:description" content="Swap PAYDAY 2 skins with other players and enter free giveaways. A fan project, no money involved.">
+    <meta property="og:image" content="https://haxtonsalepd.github.io/pd2hub/og-banner.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta property="og:url" content="https://haxtonsalepd.github.io/pd2hub/invite.html">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="site.css?v=23">
+    <script src="theme.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="topbar">
+        <div class="wrap">
+            <a class="brand" href="index.html" aria-label="PD2Hub home">PD2<b>HUB</b></a>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Menu"></button>
+            <nav class="nav-links" id="navLinks" aria-label="Main">
+                <a href="index.html">Home</a>
+                <a href="market.html">Market</a>
+                <a href="trade.html">Trading</a>
+                <a href="giveaway.html">Giveaway</a>
+                <a href="invite.html" class="active" aria-current="page">Invite</a>
+                <a href="rules.html">Rules</a>
+            </nav>
+            <div class="nav-auth" id="navAuthContainer">
+                <a href="#" class="steam-login-btn" id="steamAuthBtn">
+                    <img src="https://community.cloudflare.steamstatic.com/public/images/signinthroughsteam/sits_01.png" width="180" height="35" alt="Sign in through Steam">
+                </a>
+                <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Switch theme"></button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main">
+        <div class="room-head at-crew">
+            <div class="wrap page-head">
+                <div>
+                    <h1 id="inviteTitle">Bring your crew</h1>
+                    <p id="inviteIntro">Invite friends with your own link, or become a partner and we link to each other.</p>
+                </div>
+            </div>
+            <div class="wall"><span class="door door-bottom"></span></div>
+        </div>
+
+        <!-- Shown instead of the rest when someone opens a friend's invite link (see invite.js) -->
+        <div id="invited" hidden>
+            <section class="wrap section">
+                <div class="gate crew">
+                    <div class="gate-text">
+                        <h2>Take your spot</h2>
+                        <p>Sign in on this page, so your friend gets counted. It’s free, and there is nothing to install.</p>
+                        <a href="#" class="btn steam-login-btn">Sign in through Steam</a>
+                        <p class="form-help">You sign in on Steam’s own page. PD2Hub never sees your password. We save that this player invited you. They see how many friends joined, never who. <a href="rules.html#privacy">What we store</a></p>
+                    </div>
+                    <div class="gate-room" aria-hidden="true">
+                        <svg class="drawing" viewBox="0 0 230 92"><path d="M2 88H228"/><circle cx="29" cy="28" r="12"/><path d="M9 88V68Q9 48 29 48Q49 48 49 68V88"/><circle cx="86" cy="28" r="12"/><path d="M66 88V68Q66 48 86 48Q106 48 106 68V88"/><circle cx="144" cy="28" r="12"/><path d="M124 88V68Q124 48 144 48Q164 48 164 68V88"/><g class="open-spot"><circle cx="201" cy="28" r="12"/><path d="M181 88V68Q181 48 201 48Q221 48 221 68V88"/></g></svg>
+                    </div>
+                </div>
+            </section>
+            <section class="wrap section page-end">
+                <h2>What is PD2Hub?</h2>
+                <dl class="notes prose">
+                    <div><dt>Swap your skins</dt><dd>List PAYDAY 2 skins you don’t use, and trade them for other skins or for metal from Team Fortress 2. Every trade is a normal Steam trade offer between two players.</dd></div>
+                    <div><dt>Win skins</dt><dd>Giveaways are free to enter. Winners are drawn at random, and every entry has the same chance.</dd></div>
+                    <div><dt>No money</dt><dd>This is a fan project. Nobody here will ever ask you to pay, or to send codes.</dd></div>
+                </dl>
+                <p class="form-help">Want to look around first? <a href="index.html" target="_blank" rel="noopener">Open the site in a new tab</a>, then come back here to sign in.</p>
+            </section>
+        </div>
+
+        <div id="crewPage">
+            <section class="wrap section" id="friends">
+                <div class="gate crew">
+                    <div class="gate-text">
+                        <h2>Invite your friends</h2>
+                        <p>Get a link of your own and send it to friends who play PAYDAY 2. This page then shows how many of them joined.</p>
+                        <div id="inviteSignedOut">
+                            <a href="#" class="btn steam-login-btn">Sign in through Steam</a>
+                            <p class="form-help">You sign in on Steam’s own page. PD2Hub never sees your password.</p>
+                        </div>
+                        <div id="inviteSignedIn" hidden>
+                            <button type="button" class="btn" id="createInviteBtn" hidden>Create my link</button>
+                            <div id="inviteLinkArea" hidden>
+                                <label class="field-label" for="inviteLink">Your invite link</label>
+                                <div class="copy-row">
+                                    <input type="text" id="inviteLink" readonly>
+                                    <button type="button" class="btn" id="copyInviteBtn">Copy</button>
+                                </div>
+                            </div>
+                            <p class="form-help" id="inviteStatus" role="status">Loading your link…</p>
+                        </div>
+                    </div>
+                    <div class="gate-room crew-room">
+                        <svg class="drawing" viewBox="0 0 230 92" aria-hidden="true"><path d="M2 88H228"/><circle cx="29" cy="28" r="12"/><path d="M9 88V68Q9 48 29 48Q49 48 49 68V88"/><circle cx="86" cy="28" r="12"/><path d="M66 88V68Q66 48 86 48Q106 48 106 68V88"/><circle cx="144" cy="28" r="12"/><path d="M124 88V68Q124 48 144 48Q164 48 164 68V88"/><g class="open-spot"><circle cx="201" cy="28" r="12"/><path d="M181 88V68Q181 48 201 48Q221 48 221 68V88"/></g></svg>
+                        <p class="crew-count" id="inviteCount" hidden></p>
+                    </div>
+                    <ol class="gate-steps">
+                        <li><strong>Get your link</strong> after you sign in with Steam.</li>
+                        <li><strong>Send it to a friend</strong> on Discord, Steam or anywhere else.</li>
+                        <li><strong>They sign in</strong> on the page your link opens, and the number goes up.</li>
+                    </ol>
+                </div>
+                <dl class="notes prose">
+                    <div><dt>Who counts?</dt><dd>Every Steam account counts once, the first time it signs in, and only for the player whose link was used. Accounts that already use PD2Hub don’t count.</dd></div>
+                    <div><dt>Is there a reward?</dt><dd>No. More players simply means more skins to swap. Invites never change your chances in a giveaway, because every entry has the same chance.</dd></div>
+                    <div><dt>Can I see who joined?</dt><dd>No, only how many. Your friends don’t see your Steam account through the link either.</dd></div>
+                    <div><dt>Please don’t spam</dt><dd>Send your link to people you know. Don’t post it where links like this aren’t allowed.</dd></div>
+                </dl>
+            </section>
+
+            <section class="wrap section" id="partners">
+                <h2>Become a partner</h2>
+                <p class="lead">This is for YouTubers, streamers, Discord servers, Steam groups and people who build PAYDAY 2 tools. We link to you, and you link to us.</p>
+                <ul class="places">
+                    <li>
+                        <div>
+                            <h3>Tell us about your project</h3>
+                            <p>Send the link and one sentence about it to <a href="mailto:pd2hub@gmail.com?subject=Partner%20request">pd2hub@gmail.com</a>. If it fits, we add your name, that sentence and your link to this page.</p>
+                        </div>
+                        <a href="mailto:pd2hub@gmail.com?subject=Partner%20request" class="btn">Email us</a>
+                    </li>
+                    <li>
+                        <div>
+                            <h3>Link to PD2Hub</h3>
+                            <p>Put <strong>https://pd2hub.github.io</strong> in your video description, server or sidebar.</p>
+                        </div>
+                        <button type="button" class="btn btn-quiet" id="copySiteBtn">Copy the address</button>
+                    </li>
+                    <li>
+                        <div>
+                            <h3>Use our banner</h3>
+                            <p>A picture of 1200 × 630 pixels, if you want more than plain text.</p>
+                        </div>
+                        <a href="og-banner.png" download="pd2hub-banner.png" class="btn btn-quiet">Download the banner</a>
+                    </li>
+                </ul>
+                <dl class="notes prose">
+                    <div><dt>What does it cost?</dt><dd>Nothing. No money changes hands in either direction, and these links are not ads. Either side can stop at any time.</dd></div>
+                    <div><dt>What fits?</dt><dd>Anything made for PAYDAY 2 players or about trading on Steam, whatever its size.</dd></div>
+                    <div><dt>What doesn’t fit?</dt><dd>Sites that sell skins or accounts for money, gambling sites, and cheats.</dd></div>
+                </dl>
+            </section>
+
+            <section class="wrap section page-end">
+                <h2>Our partners</h2>
+                <p class="lead">Nobody is on the list yet. Yours could be the first name here.</p>
+            </section>
+        </div>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <footer class="site-foot">
+        <div class="wrap">
+            <nav aria-label="Footer">
+                <a href="index.html">Home</a>
+                <a href="market.html">Market</a>
+                <a href="trade.html">Trading</a>
+                <a href="giveaway.html">Giveaway</a>
+                <a href="invite.html">Invite and partners</a>
+                <a href="rules.html">Rules</a>
+                <a href="rules.html#contact">Contact</a>
+            </nav>
+            <p>Built by a fan, for the crew. PAYDAY 2 is a registered trademark of Starbreeze Studios AB. All assets belong to their respective owners.</p>
+        </div>
+    </footer>
+
+    <script src="main.js?v=15"></script>
+    <script src="invite.js?v=1"></script>
+</body>
+</html>
