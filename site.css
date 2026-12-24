@@ -303,6 +303,7 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .notice summary span { color: var(--link); text-decoration: underline; text-underline-offset: 0.18em; }
 .notice[open] summary { margin-bottom: 0.5rem; }
 .notice p { max-width: 50rem; }
+.notice p + p { margin-top: 0.7rem; }
 
 /* What metal is worth right now, above the tabs */
 .metal-now { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.7rem; margin-top: 1.4rem; padding: 0.55rem 1.1rem; list-style: none; background: var(--raised); border-left: 5px solid var(--good); border-radius: 3px; font-size: 0.97rem; }
@@ -376,11 +377,12 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .skin-weapon { display: block; color: var(--muted); font-size: 0.88rem; font-weight: 600; line-height: 1.3; }
 .skin-name { display: block; margin-top: 0.15rem; font: 800 1.75rem/1 var(--display); text-transform: uppercase; }
 .listing-condition { color: var(--muted); font-size: 0.93rem; margin-top: 0.3rem; }
-.listing-cost { position: relative; margin-top: 0.8rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
-.metal-pieces { display: inline-flex; vertical-align: middle; }
-.metal-pieces .metal { width: 46px; }
+.listing-cost { margin-top: 0.8rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+.metal-pieces { display: inline-flex; flex: none; vertical-align: middle; }
+.metal-pieces .metal { flex: none; width: 46px; }
 .metal-pieces .metal + .metal { margin-left: -17px; }
-.listing-cost .metal-pieces { position: absolute; right: -0.3rem; top: 0.7rem; }
+/* A long price flows around the pictures. The negative margin keeps the lines below it at full width. */
+.listing-cost .metal-pieces { float: right; margin: -0.05rem -0.3rem -0.7rem 0.3rem; }
 .listing-price { font-weight: 700; font-size: 1.6rem; line-height: 1.2; }
 .listing-price.in-metal { font-size: 1.3rem; }
 .steam-price { color: var(--muted); font-size: 1.1rem; font-weight: 400; margin-left: 0.3rem; }
@@ -419,7 +421,7 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .my-info { padding: 0.9rem 0 0.7rem; min-width: 0; }
 .my-info .skin-title { margin-top: 0; }
 .my-info .skin-name { font-size: 1.5rem; }
-.my-price { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.45rem; font-size: 1.08rem; }
+.my-price { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.45rem; font-size: 1.08rem; }
 .my-price .metal { width: 40px; }
 .my-note { margin-top: 0.3rem; color: var(--muted); font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .my-actions { display: grid; gap: 0.45rem; padding-right: 1rem; }
@@ -434,7 +436,8 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .btn-report:hover { color: var(--danger); }
 .inline-panel { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.6rem; border-top: 1px solid var(--line); }
 .inline-panel label, .inline-panel p { flex: 1 1 100%; font-size: 0.95rem; }
-.inline-panel input { margin-top: 0.3rem; }
+/* iPhones zoom the whole page in on a box with text smaller than 16px */
+.inline-panel input { margin-top: 0.3rem; font-size: 1.0625rem; }
 .btn-small-inline { flex: 1; }
 
 /* --- SIGNED OUT: the counter is ready, only the sign-in is missing --- */
@@ -509,10 +512,14 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .stepper button, .btn-drop { width: 2.1rem; min-height: 2.3rem; border: 0; background: none; font-size: 1.25rem; font-weight: 700; line-height: 1; cursor: pointer; }
 .stepper button:hover { background: var(--raised); }
 .stepper input:not([type="checkbox"]) { width: 3.2rem; min-height: 2.3rem; padding: 0; border: 0; background: none; text-align: center; font-weight: 700; }
-.btn-drop { color: var(--muted); font-size: 1.5rem; }
+.btn-drop { margin-left: auto; color: var(--muted); font-size: 1.5rem; }
 .btn-drop:hover { color: var(--danger); }
 .stepper input, .sell .calc-tile input { appearance: textfield; }
 .stepper input::-webkit-inner-spin-button, .sell .calc-tile input::-webkit-inner-spin-button { appearance: none; }
+
+/* Four digits always fit their box */
+.sell .calc-tiles .calc-tile { container-type: inline-size; }
+.sell .calc-tiles input:not([type="checkbox"]) { font-size: min(2.9rem, 48cqw); }
 
 .pay-with { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin: 1.5rem 0 0.6rem; border: 0; }
 .pay-with legend { margin-bottom: 0.5rem; font-size: 1.1rem; font-weight: 700; }
@@ -618,6 +625,8 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .vault .gate-text .prize-lines p, .vault .gate-text section p { margin: 0.6rem 0 0; }
 .vault .gate-text .prize-lines p { margin: 0; font-size: 1.05rem; }
 .vault .gate-text .muted { font-size: 1rem; }
+/* Steam names can be 32 characters without a space */
+.vault .gate-text :is(h2, p) { overflow-wrap: anywhere; }
 .vault form { margin-top: 1.6rem; }
 .vault form .form-help { margin: 0.5rem 0 0; }
 .vault .gate-text .vault-ready { font-weight: 600; color: var(--good); margin-bottom: 0; }
@@ -661,7 +670,7 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .winner-info { flex: 1 1 12rem; min-width: 0; }
 .winner-name { font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
 .winner-badge { margin-left: 0.6rem; font-weight: 700; color: var(--good); }
-.winner-meta { color: var(--muted); font-size: 0.95rem; }
+.winner-meta { color: var(--muted); font-size: 0.95rem; overflow-wrap: anywhere; }
 .report-actions { display: flex; gap: 0.5rem; }
 
 /* --- INVITE: a crew with one spot still open --- */
@@ -799,6 +808,8 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .room-vault.running { column-gap: 3.75rem; }
     .room-vault h2 { align-self: end; margin: 0; }
     .room-vault p { align-self: start; }
+    .vault-room .vault-door { width: min(82%, 340px); }
+    .vault-room .vault-door.open { translate: 6% 0; }
     .admin-grid, .split { grid-template-columns: minmax(0, 1fr); }
     .rules { grid-template-columns: minmax(0, 1fr); }
     .toc { display: none; }
@@ -822,7 +833,7 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .list-result { grid-template-columns: 1fr; }
     .gate .calc-room { order: 0; border-top: var(--wall-w) solid var(--wall); border-bottom: 0; }
     .calc-table { min-height: 10rem; width: calc(100% - 6rem); }
-    .vault-door { width: min(82%, 300px); }
+    .vault-room .vault-door { width: min(82%, 300px); }
     .vault-door.open { translate: 6% 0; }
     .gate-room .drawing { width: min(60%, 220px); }
     .btn.steam-login-btn { display: block; }
@@ -836,7 +847,9 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .nav-toggle { display: grid; order: 3; }
     .nav-auth { margin-left: auto; order: 2; }
     .nav-links { display: none; order: 4; flex: 1 1 100%; flex-direction: column; padding-bottom: 0.75rem; }
-    .nav-links.active { display: flex; }
+    /* On a short screen the open menu scrolls by itself, below the bar */
+    .nav-links.active { display: flex; max-height: calc(100vh - 4.1rem); max-height: calc(100dvh - 4.1rem); overflow-y: auto; overscroll-behavior: contain; }
+    .nav-links :focus-visible { outline-offset: -3px; }
     .nav-links a { padding: 0.8rem 0.25rem; border-top: 1px solid var(--line); border-radius: 0; }
     .nav-links a.active { box-shadow: inset 4px 0 0 var(--action); padding-left: 1rem; }
     .nav-group > button { width: 100%; text-align: left; padding: 0.8rem 0.25rem; border-top: 1px solid var(--line); border-radius: 0; }
@@ -844,12 +857,14 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .nav-menu { position: static; border: 0; box-shadow: none; padding: 0 0 0.4rem 1rem; background: none; }
     .steam-login-btn img { width: 150px; height: auto; }
     .topbar .brand { font-size: 1.6rem; }
+    /* Easier to hit with a thumb; the bar stays as high as it was */
+    .topbar .brand, .nav-auth .steam-login-btn { padding-block: 0.4rem; }
 }
 
 @media (max-width: 640px) {
     .wrap { width: calc(100% - 2rem); }
     .user-badge span, .room .door, .room-head .drawing { display: none; }
-    .room-head:is(.at-vault, .at-market, .at-trade, .at-crew) .door { right: 1.25rem; }
+    .room-head .door, .room-head:is(.at-vault, .at-market, .at-trade) .door { right: 1.25rem; }
     .room-vault { column-gap: 1.25rem; }
     .room-vault .vault-door { width: 100px; }
     /* A running round gets the full width, so the prizes are big enough to see */
@@ -865,6 +880,7 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .calc-rate .metal { width: 60px; }
     .calc-rate:nth-child(n + 3) { border-top: 1px solid var(--line); }
     .calc-tile input, .calc-amount { font-size: 2.3rem; }
+    .sell .calc-tiles input:not([type="checkbox"]) { font-size: min(2.3rem, 48cqw); }
     .places .btn { justify-self: start; }
     .shop-bar { grid-template-columns: 1fr auto; }
     .shop-bar input { grid-column: 1 / -1; }
@@ -899,6 +915,19 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .calc-rate .metal { width: 44px; }
     .rate-value { font-size: 1.35rem; }
     .steam-login-btn img { width: 124px; }
+    .calc-tiles .calc-tile { padding-inline: 0.2rem; }
+    .calc-tiles .calc-tile > span { font-size: 0.85rem; }
+    /* The text reaches this far, so the door keeps its gap but loses its swing */
+    .room-head .door::after { display: none; }
+}
+
+@media (max-width: 359px) {
+    /* Everything in the top bar stays on one line */
+    .topbar .wrap { gap: 0 0.4rem; }
+    .topbar .brand { font-size: 1.45rem; }
+    .nav-auth { gap: 0.4rem; }
+    .nav-toggle, .theme-toggle-btn { width: 2.5rem; }
+    .steam-login-btn img { width: 112px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
