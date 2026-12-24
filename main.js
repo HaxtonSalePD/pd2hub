@@ -252,6 +252,7 @@ function renderSteamUserBadge() {
         const logoutBtn = document.createElement('button');
         logoutBtn.type = 'button';
         logoutBtn.textContent = 'Log out';
+        logoutBtn.title = 'Logs you out on every device';
         logoutBtn.addEventListener('click', logoutSteam);
         badge.append(logoutBtn);
 
@@ -260,8 +261,26 @@ function renderSteamUserBadge() {
     }
 }
 
-function logoutSteam() {
+// Forgets the login on this device, and has the server end it on every other device too
+const LOGOUT_WAIT_MS = 15000; // the free server may have to wake up first
+async function logoutSteam(event) {
+    const button = event.currentTarget;
+    const user = getSavedUser();
     localStorage.removeItem('steam_user');
+    if (user) {
+        button.disabled = true;
+        button.textContent = 'Logging out…';
+        const ended = await Promise.race([
+            // 401: the login had already ended. keepalive: still sent if the visitor leaves the page.
+            fetch(`${BACKEND_URL}/auth/logout`, { method: 'POST', keepalive: true, headers: { Authorization: `Bearer ${user.token}` } })
+                .then(response => response.ok || response.status === 401, () => false),
+            new Promise(resolve => setTimeout(resolve, LOGOUT_WAIT_MS, false))
+        ]);
+        if (!ended) {
+            showToast('Logged out here. The server did not answer, so other devices may still be logged in.');
+            await new Promise(resolve => setTimeout(resolve, 4000));
+        }
+    }
     window.location.reload();
 }
 
