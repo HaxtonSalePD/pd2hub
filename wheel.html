@@ -17,6 +17,7 @@
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=26">
     <script src="theme.js"></script>
+    <link rel="stylesheet" href="wheel.css?v=1">
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -60,7 +61,7 @@
                         <svg class="wheel-face" viewBox="0 0 400 400" aria-hidden="true">
                             <g id="wheelDisc" class="wheel-disc"></g>
                             <circle class="wheel-rim" cx="200" cy="200" r="194"/>
-                            <path class="wheel-pointer" d="M182 1H218L200 38Z"/>
+                            <path class="wheel-pointer" id="wheelPointer" d="M183 1H217L200 32Z"/>
                         </svg>
                         <!-- The same as the button next to the wheel, for people who click the wheel itself -->
                         <button type="button" class="wheel-hub" id="wheelHub" tabindex="-1" aria-hidden="true" disabled>Spin</button>
@@ -130,7 +131,7 @@
     </footer>
 
     <script src="main.js?v=18"></script>
-    <script src="wheel.js?v=3"></script>
+    <script src="wheel.js?v=4"></script>
 
 </body>
 </html>

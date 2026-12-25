@@ -13,6 +13,16 @@ const WHEEL_SPIN_MS = 6000;    // as long as the turn in site.css (.wheel-disc)
 const WHEEL_TURNS = 6;         // full turns before it stops
 const WHEEL_WIDEST = 30;       // degrees; a skin with a larger share gets several fields
 const WHEEL_RADIUS = 190;
+const POINTER_PUSH = 26;       // degrees the pointer is knocked aside by a peg
+const POINTER_RETURN_MS = 85;  // how quickly it springs back
+
+// How large a skin can be, and how far out it lies, for a field of this many degrees:
+// [degrees, width of the picture, distance from the centre for pistols, and for all other weapons].
+// Worked out from the real pictures of 54 skins: with these, none reaches into the next field.
+const SKIN_PLACES = [
+    [9, 50, 160, 156], [12, 64, 153, 148], [15, 76, 148, 142], [18, 86, 144, 138],
+    [21, 95, 140, 135], [24, 103, 136, 132], [27, 109, 134, 128], [30, 115, 131, 126]
+];
 
 let wheelData = null;   // the server's latest answer: { prizes, win, hasTradeLink }
 let wheelPrizes = [];
@@ -21,6 +31,7 @@ let wheelAngle = 0;     // how far the wheel has been turned so far
 let wheelSpinning = false;
 let wheelAdmin = false;
 
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const wheelNode = id => document.getElementById(id);
 const copiesOnWheel = prizes => prizes.reduce((sum, p) => sum + p.quantity, 0);
 const prizeDetails = p => [p.condition, p.rarity, p.statBoost ? 'Stat Boost' : null].filter(Boolean).join(' · ');
@@ -61,6 +72,14 @@ function wheelPoint(degrees, radius) {
     return `${(200 + radius * Math.cos(a)).toFixed(2)} ${(200 + radius * Math.sin(a)).toFixed(2)}`;
 }
 
+// The place for a skin in a field of this size, in between the two nearest rows of SKIN_PLACES
+function skinPlace(size, isPistol) {
+    const next = Math.max(1, SKIN_PLACES.findIndex(row => row[0] >= size - 1e-6));
+    const [low, high] = [SKIN_PLACES[next - 1], SKIN_PLACES[next]];
+    const between = column => low[column] + (high[column] - low[column]) * (size - low[0]) / (high[0] - low[0]);
+    return { width: between(1), distance: between(isPistol ? 2 : 3) };
+}
+
 function drawField({ prize, from, to }, index) {
     const group = svgNode('g', { class: index % 2 ? 'wheel-field odd' : 'wheel-field' });
     if (/^#[0-9a-f]{6}$/i.test(prize?.color || '')) group.style.setProperty('--rarity-color', prize.color);
@@ -69,23 +88,37 @@ function drawField({ prize, from, to }, index) {
         ? svgNode('circle', { cx: 200, cy: 200, r: WHEEL_RADIUS })
         : svgNode('path', { d: `M200 200L${wheelPoint(from, WHEEL_RADIUS)}A${WHEEL_RADIUS} ${WHEEL_RADIUS} 0 0 1 ${wheelPoint(to, WHEEL_RADIUS)}Z` }));
 
-    // The skin lies along its field with the barrel pointing outwards, as large as the field allows.
-    // It is left out where it would be too small to recognise.
-    if (prize && size >= 9 && isSkinPicture(prize.image)) {
+    // The skin lies along its field, as large as the field allows. Long weapons point outwards. A
+    // pistol points inwards: its wide grip needs the wide end of the field, and pistols that point
+    // outwards crowd together around the middle. Skins are left out where they would be too small.
+    if (prize && size >= SKIN_PLACES[0][0] && isSkinPicture(prize.image)) {
         const large = isSkinPicture(prize.imageLarge);
-        const middle = 118; // distance from the centre of the wheel
-        // Measured on 50 skins: any larger, and the grips of pistols reach into the next field
-        const length = Math.min(3.6 * middle * Math.sin(size * Math.PI / 360), 108);
-        const width = length * (large ? 1 : 1.28); // Steam's small pictures have wider empty margins
-        const height = width * 0.75;
-        const picture = svgNode('image', {
-            href: large ? prize.imageLarge : prize.image, width, height, x: 200 - width / 2, y: 200 - middle - height / 2,
-            transform: `rotate(${(from + size / 2).toFixed(2)} 200 200) rotate(90 200 ${200 - middle})`
+        const isPistol = /\b(PISTOL|REVOLVER)\b/i.test(prize.name);
+        const { width, distance } = skinPlace(size, isPistol);
+        const middle = 200 - distance;
+        const picture = svgNode('image', { // Steam's small pictures are square, the large ones twice as wide as high
+            href: large ? prize.imageLarge : prize.image, width, height: width, x: 200 - width / 2, y: middle - width / 2,
+            transform: `rotate(${(from + size / 2).toFixed(2)} 200 200) rotate(${isPistol ? -90 : 90} 200 ${middle})`
         });
         if (large) picture.addEventListener('error', () => picture.setAttribute('href', prize.image), { once: true });
         group.append(picture);
     }
     return group;
+}
+
+// The pegs on the rim that the pointer ticks against, and the turning handle in the middle
+function drawFittings() {
+    const pegs = wheelFields.map(({ from }) => {
+        const [cx, cy] = wheelPoint(from, WHEEL_RADIUS - 5).split(' ');
+        return svgNode('circle', { class: 'wheel-peg', cx, cy, r: 3.6 });
+    });
+    const handle = svgNode('g', { class: 'wheel-handle' });
+    handle.append(svgNode('circle', { cx: 200, cy: 200, r: 47 }), svgNode('circle', { cx: 200, cy: 200, r: 10 }));
+    for (let i = 0; i < 5; i++) {
+        const [x, y] = wheelPoint(i * 72, 30).split(' ');
+        handle.append(svgNode('path', { d: `M${wheelPoint(i * 72, 10)}L${wheelPoint(i * 72, 26)}` }), svgNode('circle', { cx: x, cy: y, r: 4 }));
+    }
+    return [...pegs, handle];
 }
 
 function drawWheel(prizes) {
@@ -95,7 +128,7 @@ function drawWheel(prizes) {
         ? Array.from({ length: 12 }, (_, i) => ({ prize: null, from: i * 30, to: (i + 1) * 30 }))
         : layOutFields(prizes);
     for (const [i, field] of wheelFields.entries()) field.node = drawField(field, i);
-    wheelNode('wheelDisc').replaceChildren(...wheelFields.map(f => f.node));
+    wheelNode('wheelDisc').replaceChildren(...wheelFields.map(f => f.node), ...drawFittings());
     wheelNode('wheelFrame').classList.toggle('no-skins', empty);
     showStock(prizes);
 }
@@ -201,12 +234,68 @@ function turnTo(marketName) {
     wheelAngle += 360 * WHEEL_TURNS + (((360 - spot - now) % 360) + 360) % 360;
     wheelNode('wheelDisc').style.transform = `rotate(${wheelAngle}deg)`;
 
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = reducedMotion.matches;
+    const stopTicking = still ? () => {} : startTicking();
     return new Promise(resolve => setTimeout(() => {
+        stopTicking();
         wheelNode('wheelFrame').classList.add('stopped');
         field.node.classList.add('won');
         resolve();
     }, still ? 0 : WHEEL_SPIN_MS + 150));
+}
+
+// While the wheel turns, every peg that passes knocks the pointer aside, and it springs back
+function startTicking() {
+    const disc = wheelNode('wheelDisc');
+    const pointer = wheelNode('wheelPointer');
+    let field = -1;
+    let push = 0;
+    let before = performance.now();
+    let frame = 0;
+    const step = now => {
+        const { a, b } = new DOMMatrix(getComputedStyle(disc).transform);
+        const under = (360 - Math.atan2(b, a) * 180 / Math.PI) % 360; // the place on the wheel below the pointer
+        const current = wheelFields.findIndex(f => under < f.to);
+        push = current !== field && field !== -1 ? 1 : push * Math.exp((before - now) / POINTER_RETURN_MS);
+        field = current;
+        before = now;
+        pointer.style.transform = `rotate(${(-POINTER_PUSH * push).toFixed(1)}deg)`;
+        frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => {
+        cancelAnimationFrame(frame);
+        pointer.style.transform = '';
+    };
+}
+
+// A short burst of banknotes out of the wheel. Only for show; it removes itself.
+function throwBanknotes() {
+    if (reducedMotion.matches || document.hidden) return;
+    const wheel = wheelNode('wheelFrame').getBoundingClientRect();
+    const x = wheel.left + wheel.width / 2;
+    const y = wheel.top + wheel.height / 2;
+    const count = window.innerWidth < 700 ? 22 : 36;
+    const layer = document.createElement('div');
+    layer.className = 'banknotes';
+    layer.setAttribute('aria-hidden', 'true');
+    document.body.append(layer);
+    const between = (low, high) => low + (high - low) * Math.random();
+    const flights = Array.from({ length: count }, (_, i) => {
+        const note = document.createElement('div');
+        note.className = 'banknote';
+        layer.append(note);
+        const side = (i / (count - 1) * 2 - 1) * wheel.width * 0.95 + between(-40, 40);
+        const top = y - wheel.height * between(0.45, 1);
+        const turn = between(-260, 260);
+        const at = (px, py, scale, share) => `translate(${px}px, ${py}px) rotate(${turn * share}deg) rotateX(${between(300, 900) * share}deg) scale(${scale})`;
+        return note.animate([
+            { transform: at(x, y, 0.3, 0), opacity: 1, easing: 'cubic-bezier(0.1, 0.7, 0.4, 1)' },
+            { transform: at(x + side * 0.8, top, 1, 0.4), opacity: 1, offset: 0.36, easing: 'cubic-bezier(0.5, 0, 0.8, 0.7)' },
+            { transform: at(x + side * 1.15, window.innerHeight + 80, 1, 1), opacity: 1 }
+        ], { duration: between(1700, 2600), delay: between(0, 180), fill: 'both' }).finished;
+    });
+    Promise.allSettled(flights).then(() => layer.remove());
 }
 
 // The admin's test spin: the same chances, but only in the browser
@@ -231,6 +320,7 @@ async function spinWheel() {
         // On a phone the button is below the wheel, so bring the wheel into view
         wheelNode('wheelFrame').scrollIntoView({ block: 'nearest' });
         await turnTo(result.win.prize.marketName);
+        throwBanknotes();
         if (wheelAdmin) {
             showWheelState('Test spin', 'A player would have won this skin. Nothing was given away.', 'wheelSpin');
             fillPrizeRow(wheelNode('wheelPrize'), result.win.prize, result.win.prize.name);
