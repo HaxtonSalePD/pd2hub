@@ -1,9 +1,16 @@
 // --- WELCOME WHEEL (admin page) ---
-// The skins on the wheel, and the players who won one and wait for it.
+// The prizes on the wheel (skins and advantages), and the players who won a skin and wait for it.
 // Uses el, createSkinPicker and isSameSkin from admin.js, and apiRequest and showToast from main.js.
 
 const WHEEL_CLAIM_DAYS = 14; // promised on rules.html
-const skinCount = n => `${n.toLocaleString('en-US')} skin${n === 1 ? '' : 's'}`;
+const prizeCount = n => `${n.toLocaleString('en-US')} prize${n === 1 ? '' : 's'}`;
+
+// Advantages that can go on the wheel: the largest amount the server allows, what the form
+// suggests, and how the server names them
+const WHEEL_ADVANTAGES = {
+    promotions: { max: 100, suggested: 1, words: ['promotion', 'promotions'] },
+    extraListings: { max: 900, suggested: 50, words: ['extra listing', 'extra listings'] }
+};
 
 const wheelPicker = createSkinPicker({
     grid: 'wheelGrid', hint: 'wheelPickHint', list: 'wheelPoolList', listTitle: 'On the wheel:', canAddMore: true,
@@ -22,11 +29,34 @@ function wheelChanges() {
         .filter(({ change }) => change !== 0);
 }
 
+// Puts an advantage in the same list as the picked skins. Like them, it counts once the wheel is saved.
+function addWheelAdvantage(event) {
+    event.preventDefault();
+    const kind = document.getElementById('wheelAdvantageKind').value;
+    const amount = Number(document.getElementById('wheelAdvantageAmount').value);
+    const copies = Number(document.getElementById('wheelAdvantageCopies').value);
+    const item = { name: `${amount} ${WHEEL_ADVANTAGES[kind].words[amount === 1 ? 0 : 1]}`, marketName: `advantage:${kind}:${amount}`, advantage: kind };
+    const existing = wheelPicker.pool.find(entry => isSameSkin(entry.item, item));
+    if ((existing?.quantity || 0) + copies > 999) {
+        showToast('There can be at most 999 copies of one prize.');
+        return;
+    }
+    if (existing) existing.quantity += copies;
+    else wheelPicker.pool.push({ item, quantity: copies });
+    wheelPicker.render();
+    showToast('Added to the list. Press “Save the wheel” to put it live.');
+}
+
+function suggestWheelAmount() {
+    const { max, suggested } = WHEEL_ADVANTAGES[document.getElementById('wheelAdvantageKind').value];
+    Object.assign(document.getElementById('wheelAdvantageAmount'), { max, value: suggested });
+}
+
 function renderWheelStatus(data) {
     const total = data.prizes.reduce((sum, p) => sum + p.quantity, 0);
     document.getElementById('wheelStatus').textContent = (total > 0
-        ? `Open, with ${skinCount(total)} to win.`
-        : 'Closed, because there are no skins on it.')
+        ? `Open, with ${prizeCount(total)} to win.`
+        : 'Closed, because there are no prizes on it.')
         + (data.spins > 0 ? ` ${data.spins.toLocaleString('en-US')} player${data.spins === 1 ? ' has' : 's have'} used their spin.` : ' Nobody has spun it yet.');
 }
 
@@ -123,7 +153,7 @@ async function settleWin(win, state, button) {
 
 async function saveWheel() {
     const button = document.getElementById('saveWheelBtn');
-    if (wheelPicker.pool.length === 0 && !confirm('Take every skin off the wheel?\n\nThe wheel closes until you add skins again. Prizes that were already won still have to be sent.')) return;
+    if (wheelPicker.pool.length === 0 && !confirm('Take every prize off the wheel?\n\nThe wheel closes until you add prizes again. Skins that were already won still have to be sent.')) return;
     button.disabled = true;
     try {
         renderWheelAdmin(await apiRequest('/api/admin/wheel', { method: 'POST', body: JSON.stringify({ changes: wheelChanges() }) }));
@@ -149,4 +179,7 @@ async function loadWheelAdmin() {
 document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('pickWheelBtn').addEventListener('click', wheelPicker.load);
     document.getElementById('saveWheelBtn').addEventListener('click', saveWheel);
+    document.getElementById('wheelAdvantageKind').addEventListener('change', suggestWheelAmount);
+    document.getElementById('wheelAdvantage').addEventListener('submit', addWheelAdvantage);
+    suggestWheelAmount(); // a reloaded page can still show the other kind
 });

@@ -275,7 +275,9 @@ function isSameSkin(a, b) {
 }
 
 // The full Steam name, because versions of one skin share the short one
-const poolEntryText = ({ item, quantity }) => (item.marketName || item.name) + (quantity > 1 ? ` ×${quantity}` : '');
+const poolEntryText = ({ item, quantity }) => (item.advantage
+    ? item.name + (quantity > 1 ? ` (${quantity} copies)` : '')
+    : (item.marketName || item.name) + (quantity > 1 ? ` ×${quantity}` : ''));
 
 function createSkinPicker({ grid, hint, list, listTitle, hintText, failText, canAddMore = false, onChange = () => {} }) {
     const picker = { pool: [], saved: [], render, load }; // pool: [{ item, quantity }]
@@ -320,7 +322,7 @@ function createSkinPicker({ grid, hint, list, listTitle, hintText, failText, can
     function renderGrid() {
         const box = document.getElementById(grid);
         // The server leaves out skins with no free copy, also when all copies are promised right here
-        const hidden = picker.saved.filter(({ item }) => !invItems.some(other => isSameSkin(other, item)))
+        const hidden = picker.saved.filter(({ item }) => !item.advantage && !invItems.some(other => isSameSkin(other, item)))
             .map(({ item, quantity }) => ({ ...item, count: quantity, available: 0 }));
         box.replaceChildren(...[...invItems, ...hidden].map(item => {
             // item.available already excludes market listings and everything promised as a prize;

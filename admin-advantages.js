@@ -62,13 +62,17 @@ function createPlayerRow(player) {
     return row;
 }
 
-// Promotions are sent as the difference, so one the player used in the meantime doesn't come back
+// Only the difference is sent, so what the player used or won in the meantime is kept
 async function savePlayer(player, extraListings, promotions, button) {
     button.disabled = true;
     try {
         renderAdvantages(await apiRequest('/api/admin/advantages', {
             method: 'POST',
-            body: JSON.stringify({ steamId: player.steamId, extraListings, promotionsChange: promotions - player.promotions })
+            body: JSON.stringify({
+                steamId: player.steamId,
+                extraListingsChange: extraListings - player.extraListings,
+                promotionsChange: promotions - player.promotions
+            })
         }), player.steamId);
         showToast(`Saved for ${player.username}.`);
     } catch (err) {

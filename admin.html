@@ -10,7 +10,7 @@
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=26">
     <script src="theme.js"></script>
-    <link rel="stylesheet" href="admin.css?v=1">
+    <link rel="stylesheet" href="admin.css?v=2">
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -201,21 +201,34 @@
                         <button type="button" class="btn btn-quiet" id="pickWheelBtn">Pick skins from my inventory</button>
                         <p class="draw-help" id="wheelPickHint">Pick the skins new players can win. Every copy has the same chance, so 5 copies of a skin are won five times as often as 1.</p>
                         <div class="inv-grid is-off" id="wheelGrid"></div>
+                        <form id="wheelAdvantage" class="wheel-advantage">
+                            <label>Advantage
+                                <select id="wheelAdvantageKind">
+                                    <option value="promotions">Promotions</option>
+                                    <option value="extraListings">Extra listings</option>
+                                </select>
+                            </label>
+                            <label>Amount <input type="number" id="wheelAdvantageAmount" min="1" max="100" step="1" value="1" required></label>
+                            <label>Copies <input type="number" id="wheelAdvantageCopies" min="1" max="999" step="1" value="1" required></label>
+                            <button type="submit" class="btn btn-quiet">Add this advantage</button>
+                        </form>
+                        <p class="draw-help">For example, 2 promotions with 3 copies: three players can win it, and each of them gets 2 promotions.</p>
                         <div id="wheelPoolList"></div>
                         <div class="field">
                             <button type="button" class="btn-submit" id="saveWheelBtn" disabled>Save the wheel</button>
                         </div>
                         <p class="draw-help">
-                            Every Steam account gets one free spin, and every spin wins a skin. Skins on the wheel, and
+                            Every Steam account gets one free spin, and every spin wins a prize. A player who wins an
+                            advantage has it at once, so you don’t have to send anything. Skins on the wheel, and
                             skins that were won but not sent yet, can’t be listed on the market. When the wheel is
                             empty it closes, and players keep their spin until you add more. To close it yourself,
-                            remove every skin and save. <a href="wheel.html">Open the wheel</a> to make a test spin.
+                            remove every prize and save. <a href="wheel.html">Open the wheel</a> to make a test spin.
                         </p>
                     </div>
                 </section>
 
                 <section class="section">
-                    <h2>Wheel prizes to send</h2>
+                    <h2>Wheel skins to send</h2>
                     <div class="panel">
                         <div id="wheelWaiting"></div>
                         <p class="draw-help">
@@ -246,6 +259,7 @@
                             A promotion puts one listing first on the market for 7 days, with a “Promoted” label. The
                             player picks the listing under “My listings”. The site doesn’t send a message, so tell
                             the player yourself. You can only find players who have signed in on PD2Hub.
+                            What players win on the welcome wheel is added here too.
                         </p>
                     </div>
                 </section>
@@ -277,9 +291,9 @@
     </footer>
 
     <script src="main.js?v=20"></script>
-    <script src="admin.js?v=10"></script>
-    <script src="admin-wheel.js?v=1"></script>
-    <script src="admin-advantages.js?v=1"></script>
+    <script src="admin.js?v=11"></script>
+    <script src="admin-wheel.js?v=2"></script>
+    <script src="admin-advantages.js?v=2"></script>
     <script src="admin-traffic.js?v=9"></script>
 
 </body>

@@ -1,5 +1,15 @@
 /* PD2Hub: styles only the admin page needs. Everything shared is in site.css. */
 
+/* --- WELCOME WHEEL: put an advantage on it --- */
+.wheel-advantage { display: grid; grid-template-columns: 1.3fr 1fr 1fr; align-items: end; gap: 0.75rem; margin-top: 1.2rem; }
+.wheel-advantage label { font-size: 0.95rem; }
+.wheel-advantage :is(input, select) { margin-top: 0.3rem; }
+.wheel-advantage button { grid-column: 1 / -1; justify-self: start; }
+@media (max-width: 480px) {
+    .wheel-advantage { grid-template-columns: 1fr 1fr; }
+    .wheel-advantage label:first-child { grid-column: 1 / -1; }
+}
+
 /* --- ADVANTAGES: one player, with a box for each advantage --- */
 #playerResults:not(:empty) { margin-top: 1.2rem; }
 .player-gifts { flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 0.75rem; }
