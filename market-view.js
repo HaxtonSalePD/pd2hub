@@ -2,7 +2,7 @@
 // Opens when a card on the Browse tab is clicked. Arrow keys, the two buttons and swipes go to the
 // next skin; Escape, the cross, a click next to the frame and the Back button of a phone close it.
 // Uses el, newCard, skinPicture, skinHeading, priceBlock, sellerLink, tradeButton, reportButton,
-// ownerButtons, daysLeft, timeAgo, cardOf, shownListings, loadListings and reducedMotion from
+// ownerButtons, daysLeft, promotedText, timeAgo, cardOf, shownListings, loadListings and reducedMotion from
 // market.js, which calls openSkinView.
 
 const SWIPE_DISTANCE = 60; // pixels a finger has to move before the next skin comes
@@ -42,6 +42,7 @@ function renderSkinView(listing) {
         viewFact('Copies', String(listing.quantity || 1)),
         viewFact('Seller', sellerLink(listing, user)),
         viewFact('Listed', timeAgo(listing.createdAt)),
+        listing.promotedUntil && viewFact('Promoted', promotedText(listing)),
         viewFact('Listing ends', left === 0 ? 'Today' : `In ${left} day${left === 1 ? '' : 's'}`)
     ].filter(Boolean));
 

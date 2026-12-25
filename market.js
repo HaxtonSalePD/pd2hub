@@ -168,6 +168,7 @@ function openReportPanel(actions, listingId) {
 // --- LISTING CARDS ---
 const DAY_MS = 24 * 60 * 60 * 1000;
 const LISTING_DAYS = 30; // listings expire after this many days (see the rules page)
+const PROMOTION_DAYS = 7; // how long a promoted listing comes first; matches the server
 
 // "KSP | Machine Goat" -> the weapon and the name of the skin; some items have no weapon
 function splitName(itemName) {
@@ -269,6 +270,7 @@ function cardTags(listing) {
     const tags = [];
     if (listing.rarity) tags.push(el('span', 'rarity-tag', listing.rarity));
     if (listing.quantity > 1) tags.push(el('span', 'copies-tag', `${listing.quantity} copies`));
+    if (listing.promotedUntil) tags.push(el('span', 'promoted-tag', 'Promoted'));
     const steam = steamComparison(listing);
     if (steam?.badge) {
         const badge = el('span', `discount-badge ${steam.tone}`);
@@ -347,7 +349,7 @@ function reportButton(listing, actions, className, text) {
 
 // Browse: one card per listing. Clicking it opens the large view (market-view.js).
 function createListingCard(listing, currentUser) {
-    const card = newCard('listing-card', listing);
+    const card = newCard(listing.promotedUntil ? 'listing-card promoted' : 'listing-card', listing);
     const show = skinPicture(listing, 'listing-show');
     show.append(...cardTags(listing));
     card.append(show, skinHeading(listing, () => openSkinView(listing)), el('p', 'listing-condition', conditionText(listing)), priceBlock(listing));
@@ -375,6 +377,32 @@ function daysLeft(listing) {
     return Math.min(Math.max(Math.round((midnight(expires) - midnight(Date.now())) / DAY_MS), 0), LISTING_DAYS);
 }
 
+const promotedText = listing => `Until ${new Date(listing.promotedUntil).toLocaleDateString()}`;
+
+// Says what a promotion does before one is used
+function promoteButton(listing, row) {
+    const button = el('button', 'btn-small', 'Promote');
+    button.type = 'button';
+    button.setAttribute('aria-label', `Promote ${listing.itemName}`);
+    button.addEventListener('click', () => toggleInlinePanel(row, (panel, close) => {
+        const left = daysLeft(listing);
+        const text = el('p', null, `This listing comes first on the market for ${PROMOTION_DAYS} days and gets a “Promoted” label. `
+            + `It uses 1 of your ${promotionsLeft} promotion${promotionsLeft === 1 ? '' : 's'}.`
+            + (left < PROMOTION_DAYS ? ` This listing ends ${left === 0 ? 'today' : `in ${left} day${left === 1 ? '' : 's'}`}, and its promotion ends with it.` : ''));
+        const confirmBtn = el('button', 'btn-small-inline primary', 'Promote it');
+        confirmBtn.type = 'button';
+        confirmBtn.addEventListener('click', () => {
+            confirmBtn.disabled = true;
+            promoteListing(listing).finally(close);
+        });
+        const cancelBtn = el('button', 'btn-small-inline', 'Cancel');
+        cancelBtn.type = 'button';
+        cancelBtn.addEventListener('click', () => { close(); button.focus(); });
+        panel.append(text, confirmBtn, cancelBtn);
+    }));
+    return button;
+}
+
 // My listings: a compact row, made for managing many at once
 function createMyRow(listing) {
     const row = newCard('my-row', listing);
@@ -390,6 +418,7 @@ function createMyRow(listing) {
         note.title = listing.note;
         info.append(note);
     }
+    if (listing.promotedUntil) info.append(el('p', 'my-promoted', `Promoted ${promotedText(listing).toLowerCase()}`));
 
     const left = daysLeft(listing);
     const life = el('div', left <= 3 ? 'my-life soon' : 'my-life');
@@ -401,6 +430,7 @@ function createMyRow(listing) {
 
     const actions = el('div', 'my-actions');
     actions.append(...ownerButtons(listing, row));
+    if (promotionsLeft > 0 && !listing.promotedUntil) actions.append(promoteButton(listing, row));
     row.append(skinPicture(listing, 'my-show'), info, actions, life);
     return row;
 }
@@ -686,14 +716,19 @@ async function loadMyListings() {
     if (!currentUser) {
         status.textContent = ''; // the sign-in panel says what to do
         document.getElementById('mineTop').hidden = true;
+        document.getElementById('minePromotions').hidden = true;
         grid.replaceChildren();
         return;
     }
     status.textContent = 'Fetching your listings…';
     try {
-        const listings = await apiRequest('/api/listings/mine');
+        // Asked again every time, because the admin can give a promotion while this page is open
+        const [listings, me] = await Promise.all([apiRequest('/api/listings/mine'), apiRequest('/api/me').catch(() => null)]);
         myListingsLoaded = true;
         myListings = listings;
+        promotionsLeft = me?.promotions || 0;
+        maxListings = me?.maxListings || null;
+        renderPromotions();
         renderMyTiles();
         renderMyRows();
         const removeAllBox = document.getElementById('removeAllBox');
@@ -725,6 +760,28 @@ async function markSold(listing, quantity) {
 }
 
 let myListings = [];
+let promotionsLeft = 0; // given by the admin
+let maxListings = null; // how many listings this player can have
+
+function renderPromotions() {
+    const line = document.getElementById('minePromotions');
+    line.hidden = promotionsLeft === 0;
+    line.textContent = `You have ${promotionsLeft} promotion${promotionsLeft === 1 ? '' : 's'} from the site admin. `
+        + (myListings.length === 0 ? 'List a skin first, then promote it here.'
+            : myListings.every(l => l.promotedUntil) ? 'All your listings are promoted already, so you can save it for later.'
+            : `Press “Promote” on a listing, and it comes first on the market for ${PROMOTION_DAYS} days.`);
+}
+
+async function promoteListing(listing) {
+    try {
+        const data = await apiRequest(`/api/listings/${encodeURIComponent(listing.id)}/promote`, { method: 'POST' });
+        showToast(data.message);
+        loadListings();
+    } catch (err) {
+        showToast(err.message);
+    }
+    await loadMyListings();
+}
 
 function renderMyTiles() {
     if (myListings.length === 0) return;
@@ -737,7 +794,9 @@ function renderMyTiles() {
         return box;
     };
     document.getElementById('mineTiles').replaceChildren(
-        tile('Active listings', myListings.length.toLocaleString('en-US')),
+        // Admins have no limit; the server then sends a huge number
+        tile('Active listings', myListings.length.toLocaleString('en-US')
+            + (maxListings && maxListings < 1e6 ? ` of ${maxListings.toLocaleString('en-US')}` : '')),
         tile('Copies on the market', copies.toLocaleString('en-US')),
         tile('Asking in total, about', formatPrice(asking)),
         tile('First one expires', first === 0 ? 'Today' : `In ${first} day${first === 1 ? '' : 's'}`)

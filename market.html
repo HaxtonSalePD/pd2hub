@@ -17,7 +17,7 @@
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=26">
     <script src="theme.js"></script>
-    <link rel="stylesheet" href="market.css?v=1">
+    <link rel="stylesheet" href="market.css?v=2">
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -76,7 +76,8 @@
                     Every listing is checked against the seller’s public Steam inventory when it’s created and
                     re-checked afterwards. That covers the item, not whether the seller is honest. Items the seller no longer owns come off the market automatically.
                     Item name, condition, rarity and picture come straight from Steam; sellers only set the asking value, the number of copies and a note.
-                    Listings expire after 30 days. Full rules: <a href="rules.html#market-rules">house rules</a>.
+                    Listings expire after 30 days. A listing marked “Promoted” comes first while the market is sorted by newest;
+                    promotions are a gift from the site admin, and nobody can buy one. Full rules: <a href="rules.html#market-rules">house rules</a>.
                 </p>
             </details>
 
@@ -303,6 +304,7 @@
                         <svg class="drawing" viewBox="0 0 230 92" aria-hidden="true"><path d="M2 60H172V2H198V86H2Z"/><path d="M2 66H178V2"/><path d="M58 60V86M115 60V86M172 60L198 86"/><path d="M2 2H136V18H2ZM47 2V18M91 2V18"/></svg>
                     </div>
                 </div>
+                <p class="pick-notice" id="minePromotions" role="status" hidden></p>
                 <div id="mineTop" hidden>
                     <div class="stat-tiles" id="mineTiles"></div>
                     <div class="mine-tools">
@@ -359,8 +361,8 @@
     </footer>
 
     <script src="main.js?v=19"></script>
-    <script src="market.js?v=14"></script>
-    <script src="market-view.js?v=1"></script>
+    <script src="market.js?v=15"></script>
+    <script src="market-view.js?v=2"></script>
     <script src="market-sell.js?v=5"></script>
 
 </body>

@@ -24,6 +24,12 @@
 .btn-flag::after { content: ''; position: absolute; left: calc(0.75rem + 2px); top: 0.6rem; width: 0.65rem; height: 0.55rem; background: currentColor; clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%); }
 .btn-flag:hover, .btn-flag:focus-visible { color: var(--danger); opacity: 1; }
 
+/* Promoted: the seller used a promotion from the site admin, so the listing comes first */
+.promoted-tag { position: absolute; right: 0.7rem; bottom: 0.7rem; z-index: 1; padding: 0.12rem 0.55rem; border-radius: 3px; background: var(--action); color: var(--action-ink); font-size: 0.9rem; font-weight: 700; line-height: 1.5; }
+.listing-card.promoted:not(:hover) { box-shadow: 0 0 0 2px var(--action); }
+.my-promoted { margin-top: 0.35rem; color: var(--link); font-size: 0.93rem; font-weight: 600; }
+@media (max-width: 640px) { .my-actions .btn-small { grid-column: 1 / -1; } }
+
 /* A card that was already there glides to its new place instead of being dealt again (see glideCards) */
 .listing-card.settled { animation: none; }
 .listing-card.leaving { position: absolute; margin: 0; pointer-events: none; animation: none; }
@@ -40,7 +46,7 @@ html:has(.view[open]) { overflow: hidden; scrollbar-gutter: stable; }
     background-image: radial-gradient(ellipse 80% 75% at 50% 100%, color-mix(in srgb, var(--rarity-color) 62%, transparent), transparent), linear-gradient(var(--paper-line) 1px, transparent 1px), linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
     background-size: auto, 28px 28px, 28px 28px; }
 .view-lamp { position: absolute; inset: 0; display: grid; place-items: center; perspective: 900px; }
-.view-show .copies-tag { display: none; } /* listed with the details */
+.view-show :is(.copies-tag, .promoted-tag) { display: none; } /* listed with the details */
 .view-show .listing-img { width: 100%; height: auto; max-height: 100%; scale: 1.25; translate: none; filter: drop-shadow(0 22px 16px rgba(0, 0, 0, 0.5)); transition: transform 0.25s ease-out; }
 .view-show .listing-img.sharp { scale: 1; }
 .view-show .rarity-tag { left: 1rem; top: 1rem; font-size: 1rem; }
