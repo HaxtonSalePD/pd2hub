@@ -168,6 +168,7 @@ async function loadGiveawayAdmin() {
         renderAdminData(data);
         loadReports();
         loadWheelAdmin();
+        loadAdvantages();
         loadTraffic();
         loadSignIns();
     } catch (err) {
@@ -176,6 +177,7 @@ async function loadGiveawayAdmin() {
         document.getElementById('trafficPanel').hidden = true;
         document.getElementById('signInPanel').hidden = true;
         document.getElementById('wheelPanel').hidden = true;
+        document.getElementById('advantagesPanel').hidden = true;
     }
 }
 

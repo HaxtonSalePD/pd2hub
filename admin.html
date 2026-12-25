@@ -10,6 +10,7 @@
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=26">
     <script src="theme.js"></script>
+    <link rel="stylesheet" href="admin.css?v=1">
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -228,6 +229,33 @@
                 </section>
             </div>
 
+            <div id="advantagesPanel" class="admin-grid" hidden>
+                <section class="section">
+                    <h2>Give a player an advantage</h2>
+                    <div class="panel">
+                        <form id="playerSearch" class="copy-row">
+                            <input type="search" id="playerQuery" placeholder="Steam name or profile link" aria-label="Find a player by Steam name or profile link" minlength="2" maxlength="200" autocomplete="off" required>
+                            <button type="submit" class="btn" id="playerSearchBtn">Find</button>
+                        </form>
+                        <div id="playerResults" aria-live="polite"></div>
+                        <p class="draw-help">
+                            Extra listings are added to the normal limit of 100 and stay until you change them. If you
+                            lower them, the player keeps the listings they have but can’t add new ones above the limit.
+                        </p>
+                        <p class="draw-help">
+                            A promotion puts one listing first on the market for 7 days, with a “Promoted” label. The
+                            player picks the listing under “My listings”. The site doesn’t send a message, so tell
+                            the player yourself. You can only find players who have signed in on PD2Hub.
+                        </p>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h2>Players with an advantage</h2>
+                    <div class="panel" id="advantagesList"></div>
+                </section>
+            </div>
+
         </div>
     </main>
 
@@ -249,8 +277,9 @@
     </footer>
 
     <script src="main.js?v=19"></script>
-    <script src="admin.js?v=9"></script>
+    <script src="admin.js?v=10"></script>
     <script src="admin-wheel.js?v=1"></script>
+    <script src="admin-advantages.js?v=1"></script>
     <script src="admin-traffic.js?v=9"></script>
 
 </body>

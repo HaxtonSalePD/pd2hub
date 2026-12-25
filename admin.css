@@ -1,0 +1,11 @@
+/* PD2Hub: styles only the admin page needs. Everything shared is in site.css. */
+
+/* --- ADVANTAGES: one player, with a box for each advantage --- */
+#playerResults:not(:empty) { margin-top: 1.2rem; }
+.player-gifts { flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 0.75rem; }
+.player-gifts label { font-size: 0.95rem; }
+.player-gifts input { margin: 0.3rem 0 0; }
+@media (max-width: 480px) {
+    .player-gifts { grid-template-columns: 1fr 1fr; }
+    .player-gifts button { grid-column: 1 / -1; }
+}
