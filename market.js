@@ -760,13 +760,13 @@ async function markSold(listing, quantity) {
 }
 
 let myListings = [];
-let promotionsLeft = 0; // given by the admin
+let promotionsLeft = 0; // given by the admin, or won on the welcome wheel
 let maxListings = null; // how many listings this player can have
 
 function renderPromotions() {
     const line = document.getElementById('minePromotions');
     line.hidden = promotionsLeft === 0;
-    line.textContent = `You have ${promotionsLeft} promotion${promotionsLeft === 1 ? '' : 's'} from the site admin. `
+    line.textContent = `You have ${promotionsLeft} promotion${promotionsLeft === 1 ? '' : 's'}. `
         + (myListings.length === 0 ? 'List a skin first, then promote it here.'
             : myListings.every(l => l.promotedUntil) ? 'All your listings are promoted already, so you can save it for later.'
             : `Press “Promote” on a listing, and it comes first on the market for ${PROMOTION_DAYS} days.`);
