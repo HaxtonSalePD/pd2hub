@@ -20,6 +20,7 @@
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=26">
     <script src="theme.js"></script>
+    <link rel="stylesheet" href="home.css?v=1">
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -48,9 +49,13 @@
     <main id="main">
 
         <div class="wrap">
-            <div class="plan" id="about">
+            <div class="plan floor" id="about">
                 <div class="room room-hall">
-                    <span class="door door-right"></span>
+                    <!-- The torch lights up the floor, and what is lying on it: the van and a coffee, seen from above -->
+                    <div class="torch-room" aria-hidden="true"><div class="torch" id="torch"><div class="torch-floor" id="torchFloor">
+                        <svg class="floor-van" viewBox="0 0 170 84"><rect x="8" y="10" width="154" height="64" rx="11"/><path d="M118 16V68M118 16Q134 14 136 20V64Q134 70 118 68M16 42H110M8 30V54M34 10V4H48V10M34 74V80H48V74M124 10V4H138V10M124 74V80H138V74M140 6V0M140 78V84"/></svg>
+                        <svg class="floor-coffee" viewBox="0 0 60 44"><circle cx="22" cy="22" r="18"/><circle cx="22" cy="22" r="13"/><path d="M39 16H48Q54 16 54 22T48 28H39M15 22Q18 17 22 22T29 22"/></svg>
+                    </div></div></div>
                     <h1>Your crew’s unofficial hideout</h1>
                     <p>Find out what your PAYDAY 2 skins are really worth, and swap them with other players. Grab a coffee, the van leaves in five.</p>
                     <div><a class="btn" href="market.html">Browse the skin market</a></div>
@@ -64,7 +69,6 @@
                     <p id="roomGiveaway" aria-live="polite">Checking the vault…</p>
                 </a>
                 <a class="room room-market" href="market.html">
-                    <span class="door door-right"></span>
                     <div id="roomThumbs" class="room-thumbs" hidden></div>
                     <svg class="drawing" viewBox="0 0 230 92" aria-hidden="true"><path d="M2 60H172V2H198V86H2Z"/><path d="M2 66H178V2"/><path d="M58 60V86M115 60V86M172 60L198 86"/><path d="M2 2H136V18H2ZM47 2V18M91 2V18"/></svg>
                     <h2>Skin market</h2>
@@ -75,31 +79,134 @@
                     <h2>Trading</h2>
                     <p>Where to swap, and how not to get scammed.</p>
                 </a>
+                <!-- The doors: each one swings open when you point at the room behind it -->
+                <span class="swing swing-hall" aria-hidden="true"><span class="swing-light"></span><span class="swing-leaf"></span></span>
+                <span class="swing swing-vault" aria-hidden="true"><span class="swing-light"></span><span class="swing-leaf"></span></span>
+                <span class="swing swing-market" aria-hidden="true"><span class="swing-light"></span><span class="swing-leaf"></span></span>
+                <span class="swing swing-trade" aria-hidden="true"><span class="swing-light"></span><span class="swing-leaf"></span></span>
             </div>
         </div>
 
-        <div class="wrap split page-end">
-            <section class="section" id="skins">
-                <h2>How skins work</h2>
-                <dl class="notes">
-                    <div><dt>Paid drills are gone</dt><dd>Since <strong>Update 100</strong>, new safes open without a drill. Older safes still needed a paid one until drills were removed completely in <strong>February 2020</strong>.</dd></div>
-                    <div><dt>Skins drop straight from card picks</dt><dd>Safe drops were phased out in <strong>Update 199.3</strong>. Skins now drop directly during post-heist card picks, about once a day.</dd></div>
-                    <div><dt>Conditions are permanent</dt><dd>Weapon skins range from <strong>Mint-Condition</strong> (cleanest) down to <strong>Battle-Worn</strong> (most damaged), and never degrade with play. Armor skins have no wear levels and are always pristine.</dd></div>
-                    <div><dt>Weapon and collection set the value</dt><dd>Skins for flexible, meta base-game weapons like the CAR-4 are worth more than skins for niche DLC weapons. Rare legacy collections, like the Completely OVERKILL Pack (COP) Legendaries, command top prices.</dd></div>
+        <section class="wrap section" id="skins">
+            <h2>How skins work</h2>
+            <div class="explorer" id="explorer">
+                <div class="explorer-tabs" id="explorerTabs" role="tablist" aria-label="How skins work">
+                    <button type="button" role="tab" id="tab-drills" aria-controls="about-drills" aria-selected="true"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M6 14H34V28H22V40H12V28H6ZM34 17H42V25H34M42 21H56M46 18V24M50 18V24"/></svg><span>Paid drills are gone</span></button>
+                    <button type="button" role="tab" id="tab-drops" aria-controls="about-drops" aria-selected="false"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M22 8H42V40H22ZM22 12L8 15L14 43L22 41M42 12L56 15L50 43L42 41M32 18L37 24L32 30L27 24Z"/></svg><span>Skins drop straight from card picks</span></button>
+                    <button type="button" role="tab" id="tab-conditions" aria-controls="about-conditions" aria-selected="false"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M8 10H56V38H8ZM16 18L28 30M24 14L34 24M36 20L50 34M44 14L50 20"/></svg><span>Conditions are permanent</span></button>
+                    <button type="button" role="tab" id="tab-value" aria-controls="about-value" aria-selected="false"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M32 6V42M22 42H42M10 14L54 8M10 14L3 28H17ZM54 8L47 22H61Z"/></svg><span>Weapon and collection set the value</span></button>
+                </div>
+
+                <div class="explorer-room tone-drills" id="about-drills" role="tabpanel" aria-labelledby="tab-drills">
+                    <div class="toy">
+                        <button type="button" class="safe" id="safe" aria-pressed="false" aria-label="Open the safe">
+                            <span class="safe-inside" id="safeInside"><svg class="drawing" viewBox="0 0 150 60" aria-hidden="true"><path d="M4 24H30V18H64V12H92V18H112V24H146V32H112L104 38H92L96 54H84L78 38H58L52 52H40L42 36L30 34H4Z"/></svg></span>
+                            <svg class="safe-door" viewBox="0 0 180 140" aria-hidden="true"><rect class="steel" x="1" y="1" width="178" height="138" rx="4"/><rect x="11" y="11" width="158" height="118" rx="2"/><circle class="plate" cx="82" cy="70" r="30"/><path d="M82 40V48M82 92V100M52 70H60M104 70H112M61 49L66 54M98 86L103 91M103 49L98 54M66 86L61 91"/><circle cx="82" cy="70" r="7"/><path d="M82 63V53M138 52V88M130 52H146M130 88H146M1 26H-5V44H1M1 96H-5V114H1"/></svg>
+                        </button>
+                        <p class="toy-says" id="safeSays" role="status">Press the safe. No drill needed.</p>
+                    </div>
+                    <div class="explorer-text">
+                        <h3>Paid drills are gone</h3>
+                        <p>Since <strong>Update 100</strong>, new safes open without a drill. Older safes still needed a paid one until drills were removed completely in <strong>February 2020</strong>.</p>
+                    </div>
+                </div>
+
+                <div class="explorer-room tone-drops" id="about-drops" role="tabpanel" aria-labelledby="tab-drops">
+                    <div class="toy">
+                        <div class="cards" id="cards" role="group" aria-label="Pick a card">
+                            <button type="button" class="card" aria-label="Card 1"><span class="card-back"></span><span class="card-face"></span></button>
+                            <button type="button" class="card" aria-label="Card 2"><span class="card-back"></span><span class="card-face"></span></button>
+                            <button type="button" class="card" aria-label="Card 3"><span class="card-back"></span><span class="card-face"></span></button>
+                        </div>
+                        <p class="toy-says" id="cardSays" role="status">Pick a card. This is only a demo, you don’t win anything here.</p>
+                    </div>
+                    <div class="explorer-text">
+                        <h3>Skins drop straight from card picks</h3>
+                        <p>Safe drops were phased out in <strong>Update 199.3</strong>. Skins now drop directly during post-heist card picks, about once a day.</p>
+                    </div>
+                </div>
+
+                <div class="explorer-room tone-conditions" id="about-conditions" role="tabpanel" aria-labelledby="tab-conditions">
+                    <div class="toy">
+                        <svg class="plate-drawing drawing" id="wearPlate" data-wear="0" viewBox="0 0 240 96" aria-hidden="true"><path d="M6 38H50V28H104V18H150V28H182V38H234V52H182L168 62H150L158 88H138L126 62H94L84 84H64L68 60L50 56H6Z"/><path d="M50 28V56M104 18V62M150 28V62M182 38V52"/><g class="wear"><path d="M112 34L124 44M18 42L28 48"/><path d="M60 34L78 50M160 34L172 50M116 52L122 58"/><path d="M194 42L212 50M84 34L98 52M128 24L144 40M70 66L78 78"/><path d="M34 40L46 54M64 48L74 36M136 46L148 58M138 70L152 80M200 40L206 50M108 26L118 24"/></g></svg>
+                        <label class="wear-label" for="wear"><strong id="wearName">Mint-Condition</strong> <span id="wearNote">the cleanest</span></label>
+                        <input type="range" id="wear" min="0" max="4" step="1" value="0" autocomplete="off" aria-valuetext="Mint-Condition, the cleanest">
+                    </div>
+                    <div class="explorer-text">
+                        <h3>Conditions are permanent</h3>
+                        <p>Weapon skins range from <strong>Mint-Condition</strong> (cleanest) down to <strong>Battle-Worn</strong> (most damaged), and never degrade with play. Armor skins have no wear levels and are always pristine.</p>
+                    </div>
+                </div>
+
+                <div class="explorer-room tone-value" id="about-value" role="tabpanel" aria-labelledby="tab-value">
+                    <div class="toy">
+                        <div class="scale" aria-hidden="true">
+                            <svg class="drawing scale-stand" viewBox="0 0 260 120"><path d="M130 22V108M96 114H164M108 108H152V114M124 16H136V22H124Z"/></svg>
+                            <svg class="drawing scale-beam" viewBox="0 0 260 120"><path d="M30 22H230M30 22L8 74M30 22L52 74M230 22L208 74M230 22L252 74"/><path d="M4 74H56Q50 90 30 90T4 74ZM204 74H256Q250 90 230 90T204 74Z"/></svg>
+                        </div>
+                        <p class="scale-sides"><span id="scaleHeavy">Meta base-game weapon</span> <span class="scale-more">worth more than</span> <span id="scaleLight">Niche DLC weapon</span></p>
+                        <div class="chips scale-chips" role="group" aria-label="What to weigh">
+                            <button type="button" class="chip" data-rarity="" data-weigh="weapon" aria-pressed="true">Weapon</button>
+                            <button type="button" class="chip" data-rarity="" data-weigh="collection" aria-pressed="false">Collection</button>
+                        </div>
+                    </div>
+                    <div class="explorer-text">
+                        <h3>Weapon and collection set the value</h3>
+                        <p>Skins for flexible, meta base-game weapons like the CAR-4 are worth more than skins for niche DLC weapons. Rare legacy collections, like the Completely OVERKILL Pack (COP) Legendaries, command top prices.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="wrap section page-end" id="trading">
+            <h2>Getting more for them</h2>
+            <div class="gate fees">
+                <div class="gate-text">
+                    <h3 class="fees-title">What Steam leaves you</h3>
+                    <p>Type a price on the Steam market and see what you keep.</p>
+                    <label class="calc-tile calc-money">
+                        <span class="calc-amount">$<input type="text" id="feePrice" value="0.03" inputmode="decimal" autocomplete="off" maxlength="9"></span>
+                        <span>The buyer pays</span>
+                    </label>
+                    <input type="range" id="feeSlider" class="fee-slider" min="0" max="100" step="1" value="0" autocomplete="off" aria-label="Price on the Steam market">
+                    <div class="chips fee-chips" role="group" aria-label="Example prices">
+                        <button type="button" class="chip" data-rarity="" data-cents="3">$0.03</button>
+                        <button type="button" class="chip" data-rarity="" data-cents="5">$0.05</button>
+                        <button type="button" class="chip" data-rarity="" data-cents="10">$0.10</button>
+                        <button type="button" class="chip" data-rarity="" data-cents="100">$1.00</button>
+                        <button type="button" class="chip" data-rarity="" data-cents="1000">$10.00</button>
+                    </div>
+                    <p class="form-help">Steam adds 5% and the game’s publisher adds 10% on top of what you get, each rounded down but at least $0.01. Steam shows the exact amount before you confirm a sale.</p>
+                </div>
+                <div class="gate-room fee-room">
+                    <p class="fee-keep">You keep <b id="feeKeep">$0.01</b></p>
+                    <!-- One room split in three: the walls move with the price -->
+                    <div class="fee-plan" id="feePlan" aria-hidden="true">
+                        <span class="fee-part fee-publisher"></span>
+                        <span class="fee-part fee-steam" id="feeSteamPart"></span>
+                        <span class="fee-part fee-you" id="feeYouPart"></span>
+                    </div>
+                    <ul class="fee-key">
+                        <li class="fee-you">You <strong id="feeYou">$0.01</strong></li>
+                        <li class="fee-steam">Steam <strong id="feeSteam">$0.01</strong></li>
+                        <li class="fee-publisher">Publisher <strong id="feePublisher">$0.01</strong></li>
+                    </ul>
+                    <p class="fee-says" id="feeSays" role="status">67% goes to fees.</p>
+                    <p class="fee-bulk" id="feeBulk"></p>
+                </div>
+                <dl class="fee-facts">
+                    <div>
+                        <dt><svg class="drawing" viewBox="0 0 64 48" aria-hidden="true"><path d="M4 10H60V44H4ZM4 20H60M16 4V14M48 4V14"/><path d="M10 28H18M23 28H31M36 28H44M49 28H55M10 37H18M23 37H31M36 37H44"/></svg>Market skins are held for 7 days</dt><dd>A skin bought on the Steam Community Market cannot be traded or resold for 7 days.</dd>
+                    </div>
+                    <div>
+                        <dt><svg class="drawing" viewBox="0 0 64 48" aria-hidden="true"><path d="M4 36H22V44H4ZM4 28H22V36H4ZM4 20H22V28H4ZM4 12H22V20H4Z"/><path d="M28 28H37M33 23L38 28L33 33"/><path d="M44 12H60V44H44ZM49 28L52 24L55 28L52 32Z"/></svg>Do not sell $0.03 commons one by one</dt><dd>On a $0.03 skin, Steam and publisher fees take $0.02. Trade commons in bulk to other players for better skins first, then list those on the market. <a href="sell-cheap-payday-2-skins.html">How to sell skins worth 3 cents</a></dd>
+                    </div>
+                    <div>
+                        <dt><svg class="drawing" viewBox="0 0 64 48" aria-hidden="true"><path d="M4 4V44H60"/><path d="M10 34L22 28L30 32L38 14L46 20L58 8"/><path d="M50 8H58V16"/></svg>Balance patches move prices</dt><dd>Read the patch notes. When a weapon gets stronger or weaker, demand for its skins can shift overnight.</dd>
+                    </div>
                 </dl>
-            </section>
-
-            <div>
-                <section class="section" id="trading">
-                    <h2>Getting more for them</h2>
-                    <dl class="notes">
-                    <div><dt>Market skins are held for 7 days</dt><dd>A skin bought on the Steam Community Market cannot be traded or resold for 7 days.</dd></div>
-                    <div><dt>Do not sell $0.03 commons one by one</dt><dd>On a $0.03 skin, Steam and publisher fees take $0.02. Trade commons in bulk to other players for better skins first, then list those on the market. <a href="sell-cheap-payday-2-skins.html">How to sell skins worth 3 cents</a></dd></div>
-                    <div><dt>Balance patches move prices</dt><dd>Read the patch notes. When a weapon gets stronger or weaker, demand for its skins can shift overnight.</dd></div>
-                    </dl>
-                </section>
             </div>
-        </div>
+        </section>
 
     </main>
 
@@ -121,7 +228,7 @@
     </footer>
 
     <script src="main.js?v=18"></script>
-    <script src="home.js?v=4"></script>
+    <script src="home.js?v=5"></script>
 
 </body>
 </html>
