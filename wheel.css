@@ -10,6 +10,15 @@
 .wheel-handle > circle:not(:first-child) { fill: var(--ground); }
 .wheel-hub:disabled { background: none; border-color: transparent; }
 
+/* --- ADVANTAGES: promotions and extra listings have a drawing instead of a picture --- */
+.advantage-sign { flex: none; width: 96px; height: 60px; padding: 0.4rem; background: var(--well); border-bottom: 3px solid var(--rarity-color, var(--line)); }
+.advantage-sign path, .wheel-sign path { fill: color-mix(in srgb, var(--rarity-color) 30%, var(--well)); stroke: var(--rarity-color); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.wheel-sign path { fill: var(--well); }
+.wheel-sign text { fill: var(--text); font-size: 17px; font-weight: 800; text-anchor: middle; }
+.wheel-pool .advantage-sign { width: 100%; height: 140px; padding: 1.7rem; border-bottom-width: 4px; border-radius: 3px 3px 0 0; }
+.wheel-prize .advantage-sign { width: clamp(104px, 30%, 140px); height: auto; min-height: 88px; align-self: stretch; padding: 0.9rem; border-radius: 3px 0 0 3px; }
+#wheelUse { margin-top: 1.5rem; }
+
 /* --- A WIN: a short burst of banknotes --- */
 .banknotes { position: fixed; inset: 0; z-index: 1500; overflow: hidden; pointer-events: none; }
 .banknote { position: absolute; left: -29px; top: -14px; width: 58px; height: 28px; border: 2px solid #1f5a38; border-radius: 2px; will-change: transform;

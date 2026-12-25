@@ -1,17 +1,19 @@
 // --- THE WELCOME WHEEL ---
 // Uses apiRequest, getSavedUser, loadMe, showToast, skinImage, isSkinPicture and tradeLinkProblem
-// from main.js. The server decides what a spin wins; this page only turns the wheel to that skin.
+// from main.js. The server decides what a spin wins; this page only turns the wheel to that prize.
+// A prize is a skin, or an advantage: extra listings or promotions for the market.
 //   Signed out     a sign-in button
 //   No trade URL   the form for it, because the server only lets players spin who have one
 //   Spin left      the wheel can be spun
-//   Spin used      the skin that was won, and the trade URL it goes to
-//   Empty wheel    the spin stays unused until the admin adds skins
+//   Spin used      the prize that was won. For a skin, the trade URL it goes to; for an advantage,
+//                  how to use it
+//   Empty wheel    the spin stays unused until the admin adds prizes
 //   Site admin     test spins that win nothing
 
 const SVG = 'http://www.w3.org/2000/svg';
 const WHEEL_SPIN_MS = 6000;    // as long as the turn in site.css (.wheel-disc)
 const WHEEL_TURNS = 6;         // full turns before it stops
-const WHEEL_WIDEST = 30;       // degrees; a skin with a larger share gets several fields
+const WHEEL_WIDEST = 30;       // degrees; a prize with a larger share gets several fields
 const WHEEL_RADIUS = 190;
 const POINTER_PUSH = 26;       // degrees the pointer is knocked aside by a peg
 const POINTER_RETURN_MS = 85;  // how quickly it springs back
@@ -24,6 +26,13 @@ const SKIN_PLACES = [
     [21, 95, 140, 135], [24, 103, 136, 132], [27, 109, 134, 128], [30, 115, 131, 126]
 ];
 
+// What an advantage looks like, in a box of 40 by 40: a star, and a card with a plus on another card
+const ADVANTAGE_SIGNS = {
+    promotions: 'M20 3L25.3 13.8L37.1 15.5L28.6 23.8L30.6 35.6L20 30L9.4 35.6L11.4 23.8L2.9 15.5L14.7 13.8Z',
+    extraListings: 'M12 9V3H36V31H28M4 9H28V37H4ZM16 17V29M10 23H22'
+};
+const PROMOTION_DAYS = 7; // matches the server
+
 let wheelData = null;   // the server's latest answer: { prizes, win, hasTradeLink }
 let wheelPrizes = [];
 let wheelFields = [];   // [{ prize, from, to, node }], in degrees clockwise from the top
@@ -34,7 +43,11 @@ let wheelAdmin = false;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const wheelNode = id => document.getElementById(id);
 const copiesOnWheel = prizes => prizes.reduce((sum, p) => sum + p.quantity, 0);
-const prizeDetails = p => [p.condition, p.rarity, p.statBoost ? 'Stat Boost' : null].filter(Boolean).join(' · ');
+function prizeDetails(p) {
+    if (p.advantage === 'promotions') return `${p.amount === 1 ? 'Puts' : 'Each one puts'} one of your listings first on the market for ${PROMOTION_DAYS} days`;
+    if (p.advantage === 'extraListings') return `Room for ${p.amount} more listing${p.amount === 1 ? '' : 's'} on the market`;
+    return [p.condition, p.rarity, p.statBoost ? 'Stat Boost' : null].filter(Boolean).join(' · ');
+}
 
 // Small chances keep a decimal, so nothing is ever shown as 0%
 function chanceText(quantity, total) {
@@ -44,7 +57,7 @@ function chanceText(quantity, total) {
 }
 
 // --- DRAWING ---
-// The fields are as large as the chances really are. A skin with many copies gets several fields,
+// The fields are as large as the chances really are. A prize with many copies gets several fields,
 // spread around the wheel, that add up to its share.
 function layOutFields(prizes) {
     const total = copiesOnWheel(prizes);
@@ -80,6 +93,20 @@ function skinPlace(size, isPistol) {
     return { width: between(1), distance: between(isPistol ? 2 : 3) };
 }
 
+// The sign of an advantage and its amount, upright when the field is at the top. As large as the
+// field allows: neither the sign nor the text below it may reach into the next field.
+function drawAdvantage(prize, from, size) {
+    const text = `+${prize.amount}`;
+    const slope = Math.tan(size / 2 * Math.PI / 180);
+    const fits = (width, below) => 255 * slope / (width + 1.7 * below * slope); // a width at this distance below the middle
+    const scale = Math.min(1.3, fits(40, 20), fits(10 * text.length + 4, 38));
+    const sign = svgNode('g', { class: 'wheel-sign', transform: `rotate(${(from + size / 2).toFixed(2)} 200 200) translate(200 50) scale(${scale.toFixed(3)})` });
+    const amount = svgNode('text', { x: 0, y: 36 });
+    amount.textContent = text;
+    sign.append(svgNode('path', { d: ADVANTAGE_SIGNS[prize.advantage], transform: 'translate(-20 -20)' }), amount);
+    return sign;
+}
+
 function drawField({ prize, from, to }, index) {
     const group = svgNode('g', { class: index % 2 ? 'wheel-field odd' : 'wheel-field' });
     if (/^#[0-9a-f]{6}$/i.test(prize?.color || '')) group.style.setProperty('--rarity-color', prize.color);
@@ -91,7 +118,9 @@ function drawField({ prize, from, to }, index) {
     // The skin lies along its field, as large as the field allows. Long weapons point outwards. A
     // pistol points inwards: its wide grip needs the wide end of the field, and pistols that point
     // outwards crowd together around the middle. Skins are left out where they would be too small.
-    if (prize && size >= SKIN_PLACES[0][0] && isSkinPicture(prize.image)) {
+    if (prize && size >= SKIN_PLACES[0][0] && Object.hasOwn(ADVANTAGE_SIGNS, prize.advantage || '')) {
+        group.append(drawAdvantage(prize, from, size));
+    } else if (prize && size >= SKIN_PLACES[0][0] && isSkinPicture(prize.image)) {
         const large = isSkinPicture(prize.imageLarge);
         const isPistol = /\b(PISTOL|REVOLVER)\b/i.test(prize.name);
         const { width, distance } = skinPlace(size, isPistol);
@@ -133,14 +162,15 @@ function drawWheel(prizes) {
     showStock(prizes);
 }
 
-// The skins under the wheel, the likeliest first, each with its exact chance
+// The prizes under the wheel, the likeliest first, each with its exact chance
 function showStock(prizes) {
     const total = copiesOnWheel(prizes);
     wheelNode('wheelStock').hidden = total === 0;
-    wheelNode('wheelOdds').textContent = total === 1 ? 'One skin is left.'
-        : `${total.toLocaleString('en-US')} skins are left. Each one has the same chance, and a skin leaves the wheel when somebody wins it.`;
+    wheelNode('wheelOdds').textContent = total === 1 ? 'One prize is left.'
+        : `${total.toLocaleString('en-US')} prizes are left. Each one has the same chance, and a prize leaves the wheel when somebody wins it.`;
     wheelNode('wheelPool').replaceChildren(...[...prizes].sort((a, b) => b.quantity - a.quantity).map(p => {
-        const row = prizeRow(p, p.quantity > 1 ? `${p.name} ×${p.quantity}` : p.name);
+        // "2 promotions ×3" could be read as six of them
+        const row = prizeRow(p, p.quantity === 1 ? p.name : p.advantage ? `${p.name} (${p.quantity} on the wheel)` : `${p.name} ×${p.quantity}`);
         const chance = document.createElement('div');
         chance.className = 'wheel-chance';
         chance.textContent = chanceText(p.quantity, total);
@@ -166,24 +196,43 @@ function fillPrizeRow(row, prize, title) {
     meta.className = 'inv-meta';
     meta.textContent = prizeDetails(prize);
     info.append(name, meta);
-    const picture = skinImage(prize.image, prize.imageLarge);
+    const picture = Object.hasOwn(ADVANTAGE_SIGNS, prize.advantage || '') ? advantageSign(prize) : skinImage(prize.image, prize.imageLarge);
     row.replaceChildren(...(picture ? [picture] : []), info);
 }
 
+function advantageSign(prize) {
+    const sign = svgNode('svg', { class: 'advantage-sign', viewBox: '0 0 40 40', 'aria-hidden': 'true' });
+    sign.append(svgNode('path', { d: ADVANTAGE_SIGNS[prize.advantage] }));
+    return sign;
+}
+
 // --- WHAT THE PLAYER SEES NEXT TO THE WHEEL ---
-// Shows exactly one of: the sign-in button, the spin button, the trade URL form, or only text
+// Shows exactly one of: the sign-in button, the spin button, the trade URL form, the way to "My
+// listings", or only text
 function showWheelState(title, text, part = null) {
     wheelNode('wheelTitle').textContent = title;
     wheelNode('wheelText').textContent = text;
     wheelNode('wheelPrize').hidden = true;
-    for (const id of ['wheelLogin', 'wheelSpin', 'wheelClaim']) wheelNode(id).hidden = id !== part;
+    for (const id of ['wheelLogin', 'wheelSpin', 'wheelClaim', 'wheelUse']) wheelNode(id).hidden = id !== part;
     const hub = wheelNode('wheelHub');
     hub.disabled = part !== 'wheelSpin';
     wheelNode('wheelSpinBtn').disabled = false;
 }
 
+// An advantage is on the player's account already, so this says how to use it
+function advantageHelp({ advantage, amount }) {
+    if (advantage === 'extraListings') {
+        return `They’re on your account already: you can have ${amount} more listing${amount === 1 ? '' : 's'} on the market at once.`;
+    }
+    return amount === 1
+        ? `It’s on your account already. Press “Promote” on one of your listings, and it comes first on the market for ${PROMOTION_DAYS} days.`
+        : `They’re on your account already. Press “Promote” on one of your listings to use one, and it comes first on the market for ${PROMOTION_DAYS} days.`;
+}
+
 function showWin(win) {
-    if (win.state === 'returned') {
+    if (win.prize.advantage) {
+        showWheelState(`You won ${win.prize.name}`, advantageHelp(win.prize), 'wheelUse');
+    } else if (win.state === 'returned') {
         showWheelState('Your spin is used', 'You won a skin, but it went back on the wheel because it wasn’t collected in time or the rules were broken.');
     } else if (win.state === 'delivered') {
         showWheelState('You already won', 'Your skin was sent to you. Enjoy it, or swap it on the market.');
@@ -207,25 +256,25 @@ function showWheel(data) {
     } else if (wheelAdmin) {
         showWheelState('You run this wheel', open
             ? 'Admins can’t win. A test spin shows what players see, and gives nothing away.'
-            : 'It’s empty, so players can’t spin yet. Put skins on it on the admin page.', open ? 'wheelSpin' : null);
+            : 'It’s empty, so players can’t spin yet. Put prizes on it on the admin page.', open ? 'wheelSpin' : null);
         wheelNode('wheelSpinBtn').textContent = 'Test spin';
         wheelNode('wheelTerms').hidden = true;
     } else if (!open) {
         showWheelState('The wheel is empty', getSavedUser()
-            ? 'All skins are gone for now. You keep your free spin, so come back when there are new ones.'
-            : 'There are no skins on it right now. Come back soon: your first spin will be free.');
+            ? 'All prizes are gone for now. You keep your free spin, so come back when there are new ones.'
+            : 'There are no prizes on it right now. Come back soon: your first spin will be free.');
     } else if (getSavedUser() && hasTradeLink === false) {
-        showWheelState('You have a free spin', 'First enter your trade URL, so we know where to send your skin. Then you can spin.', 'wheelClaim');
+        showWheelState('You have a free spin', 'First enter your trade URL. If you win a skin, that is where we send it. Then you can spin.', 'wheelClaim');
         wheelNode('wheelClaimBtn').textContent = 'Save and go to the wheel';
     } else if (getSavedUser()) {
-        showWheelState('Your spin is ready', 'You get one, and you can’t lose: every field is a skin.', 'wheelSpin');
+        showWheelState('Your spin is ready', 'You get one, and you can’t lose: every field is a prize.', 'wheelSpin');
     } else {
-        showWheelState('Win your first skin', 'Sign in with Steam and spin once for free. You can’t lose: every field is a skin.', 'wheelLogin');
+        showWheelState('One free spin for you', 'Sign in with Steam and spin once for free. You can’t lose: every field is a prize.', 'wheelLogin');
     }
 }
 
 // --- SPINNING ---
-// Turns the wheel until the pointer is on a field of this skin, at a random spot inside the field
+// Turns the wheel until the pointer is on a field of this prize, at a random spot inside the field
 function turnTo(marketName) {
     const fields = wheelFields.filter(f => f.prize.marketName === marketName);
     const field = fields[Math.floor(Math.random() * fields.length)];
@@ -316,13 +365,13 @@ async function spinWheel() {
     try {
         const result = wheelAdmin ? testSpin() : await apiRequest('/api/wheel/spin', { method: 'POST' });
         wheelNode('wheelFrame').classList.remove('stopped');
-        drawWheel(result.prizes); // the skins may have changed since the page was opened
+        drawWheel(result.prizes); // the prizes may have changed since the page was opened
         // On a phone the button is below the wheel, so bring the wheel into view
         wheelNode('wheelFrame').scrollIntoView({ block: 'nearest' });
         await turnTo(result.win.prize.marketName);
         throwBanknotes();
         if (wheelAdmin) {
-            showWheelState('Test spin', 'A player would have won this skin. Nothing was given away.', 'wheelSpin');
+            showWheelState('Test spin', 'A player would have won this prize. Nothing was given away.', 'wheelSpin');
             fillPrizeRow(wheelNode('wheelPrize'), result.win.prize, result.win.prize.name);
             wheelNode('wheelPrize').hidden = false;
         } else {

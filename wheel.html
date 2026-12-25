@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://pd2hub-backend.onrender.com; img-src 'self' https://community.cloudflare.steamstatic.com https://community.steamstatic.com https://avatars.steamstatic.com; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome Wheel: One Free Skin | PD2Hub</title>
-    <meta name="description" content="Sign in with Steam and spin the wheel once for free. Every spin wins a PAYDAY 2 weapon skin.">
+    <title>Welcome Wheel: One Free Spin | PD2Hub</title>
+    <meta name="description" content="Sign in with Steam and spin the wheel once for free. Every spin wins a prize, such as a PAYDAY 2 weapon skin.">
     <link rel="canonical" href="https://pd2hub.github.io/wheel.html">
     <meta property="og:type" content="website">
     <meta property="og:title" content="The welcome wheel | PD2Hub">
-    <meta property="og:description" content="One free spin for every player, and every spin wins a PAYDAY 2 skin.">
+    <meta property="og:description" content="One free spin for every player, and every spin wins a prize, such as a PAYDAY 2 skin.">
     <meta property="og:image" content="https://pd2hub.github.io/og-banner.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta property="og:url" content="https://pd2hub.github.io/wheel.html">
@@ -17,7 +17,7 @@
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=26">
     <script src="theme.js"></script>
-    <link rel="stylesheet" href="wheel.css?v=1">
+    <link rel="stylesheet" href="wheel.css?v=2">
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -48,7 +48,7 @@
             <div class="wrap page-head">
                 <div>
                     <h1>Welcome wheel</h1>
-                    <p>One free spin for every player. Every spin wins a skin.</p>
+                    <p>One free spin for every player. Every spin wins a prize.</p>
                 </div>
                 <svg class="drawing" viewBox="0 0 150 92" aria-hidden="true"><circle cx="75" cy="50" r="40"/><circle cx="75" cy="50" r="34"/><circle cx="75" cy="50" r="9"/><path d="M83.6 52.8L107.3 60.5M80.3 57.3L95.0 77.5M75.0 59.0L75.0 84.0M69.7 57.3L55.0 77.5M66.4 52.8L42.7 60.5M66.4 47.2L42.7 39.5M69.7 42.7L55.0 22.5M75.0 41.0L75.0 16.0M80.3 42.7L95.0 22.5M83.6 47.2L107.3 39.5"/><path d="M68 1H82L75 15Z"/><path d="M36 74L22 90H128L114 74"/></svg>
             </div>
@@ -76,6 +76,8 @@
                         <p id="wheelText"></p>
                     </section>
 
+                    <a href="market.html#mine" class="btn" id="wheelUse" hidden>Go to my listings</a>
+
                     <div id="wheelLogin" hidden>
                         <a href="#" class="btn steam-login-btn">Sign in through Steam</a>
                         <p class="form-help">You sign in on Steam’s own page. PD2Hub never sees your password.</p>
@@ -101,8 +103,8 @@
 
                 <ol class="gate-steps" aria-label="How it works">
                     <li><strong>Sign in with Steam</strong> Every account gets one free spin, also if you used PD2Hub before. It has to be at least 30 days old.</li>
-                    <li><strong>Enter your trade URL and spin</strong> That is where your skin goes. Without it, nobody can send you anything.</li>
-                    <li><strong>Accept the trade offer</strong> <a href="https://steamcommunity.com/profiles/76561198251865874" target="_blank" rel="noopener noreferrer">Haxton Sale</a>, who runs this site, sends every skin by hand, so it can take a few days. The offer never asks for anything from you. If one does, it’s a scam.</li>
+                    <li><strong>Enter your trade URL and spin</strong> If you win a skin, that is where it goes. Without it, nobody can send you anything.</li>
+                    <li><strong>Get your prize</strong> Extra listings and promotions are on your account right away. A skin arrives as a Steam trade offer. <a href="https://steamcommunity.com/profiles/76561198251865874" target="_blank" rel="noopener noreferrer">Haxton Sale</a>, who runs this site, sends every skin by hand, so it can take a few days. The offer never asks for anything from you. If one does, it’s a scam.</li>
                 </ol>
             </div>
 
@@ -132,7 +134,7 @@
     </footer>
 
     <script src="main.js?v=20"></script>
-    <script src="wheel.js?v=4"></script>
+    <script src="wheel.js?v=5"></script>
 
 </body>
 </html>
