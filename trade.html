@@ -17,6 +17,7 @@
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=26">
     <script src="theme.js"></script>
+    <link rel="stylesheet" href="trade.css?v=1">
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -69,36 +70,37 @@
 
         <section class="wrap section" id="where">
             <h2>Where to trade</h2>
-            <ul class="places">
-                <li>
-                    <div>
-                        <h3>PD2Hub skin market</h3>
-                        <p>Browse skins listed by other PD2Hub members, or sign in with Steam to list your own. Skins are swapped for skins of similar Steam Market value, or for metal from Team Fortress 2.</p>
-                    </div>
-                    <a href="market.html" class="btn">Browse listings</a>
-                </li>
-                <li>
-                    <div>
-                        <h3>Steam Community Market</h3>
-                        <p>Steam’s own market, and the safest place to buy or sell skins for Steam Wallet money. Buying is instant, but selling can take a while, and part of the price goes to fees.</p>
-                    </div>
-                    <a href="https://steamcommunity.com/market/search?appid=218620" target="_blank" rel="noopener noreferrer" class="btn btn-quiet">Open the market</a>
-                </li>
-                <li>
-                    <div>
-                        <h3>Steam trading forum</h3>
-                        <p>Post on the PAYDAY 2 trading subforum to negotiate item-for-item swaps with other players.</p>
-                    </div>
-                    <a href="https://steamcommunity.com/app/218620/tradingforum/" target="_blank" rel="noopener noreferrer" class="btn btn-quiet">Visit the forum</a>
-                </li>
-                <li>
-                    <div>
-                        <h3>r/Payday2Trading</h3>
-                        <p>The Reddit community for trading high-tier skins and legacy items, and for arranging bulk common trades.</p>
-                    </div>
-                    <a href="https://www.reddit.com/r/payday2trading/" target="_blank" rel="noopener noreferrer" class="btn btn-quiet">View on Reddit</a>
-                </li>
-            </ul>
+            <p class="lead">You get something different in each of these places.</p>
+            <div class="plan street">
+                <a class="room street-hub" href="market.html" aria-labelledby="place0 placeGo0" aria-describedby="placeText0 placeGet0">
+                    <svg class="drawing" viewBox="0 0 230 92" aria-hidden="true"><path d="M2 60H172V2H198V86H2Z"/><path d="M2 66H178V2"/><path d="M58 60V86M115 60V86M172 60L198 86"/><path d="M2 2H136V18H2ZM47 2V18M91 2V18"/></svg>
+                    <h3 id="place0">PD2Hub skin market</h3>
+                    <p id="placeText0">Browse skins listed by other PD2Hub members, or sign in with Steam to list your own. Skins are swapped for skins of similar Steam Market value, or for metal from Team Fortress 2.</p>
+                    <p class="street-get" id="placeGet0"><span>What you get</span> other skins, or TF2 metal</p>
+                    <span class="street-go" id="placeGo0">Browse listings</span>
+                </a>
+                <a class="room street-steam" href="https://steamcommunity.com/market/search?appid=218620" target="_blank" rel="noopener noreferrer" aria-labelledby="place1 placeGo1" aria-describedby="placeText1 placeGet1">
+                    <svg class="drawing" viewBox="0 0 230 92" aria-hidden="true"><path d="M4 10H40V82H4ZM74 10H110V82H74ZM144 10H180V82H144Z"/><path d="M4 30H40M74 30H110M144 30H180"/><path d="M12 16H32V24H12ZM82 16H102V24H82ZM152 16H172V24H152Z"/><path d="M57 80V22M52 30L57 22L62 30M127 80V22M122 30L127 22L132 30M197 80V22M192 30L197 22L202 30"/></svg>
+                    <h3 id="place1">Steam Community Market</h3>
+                    <p id="placeText1">Steam’s own market, and the safest place to buy or sell skins for Steam Wallet money. Buying is instant, but selling can take a while, and part of the price goes to fees.</p>
+                    <p class="street-get" id="placeGet1"><span>What you get</span> Steam Wallet money, minus fees</p>
+                    <span class="street-go" id="placeGo1">Open the market</span>
+                </a>
+                <a class="room street-forum" href="https://steamcommunity.com/app/218620/tradingforum/" target="_blank" rel="noopener noreferrer" aria-labelledby="place2 placeGo2" aria-describedby="placeText2 placeGet2">
+                    <svg class="drawing" viewBox="0 0 230 92" aria-hidden="true"><path d="M40 4H190V14H40Z"/><path d="M106 24H124V36H106Z"/><path d="M22 50H46V66H22ZM62 50H86V66H62ZM102 50H126V66H102ZM142 50H166V66H142ZM182 50H206V66H182Z"/><path d="M42 74H66V90H42ZM82 74H106V90H82ZM122 74H146V90H122ZM162 74H186V90H162Z"/></svg>
+                    <h3 id="place2">Steam trading forum</h3>
+                    <p id="placeText2">Post on the PAYDAY 2 trading subforum to negotiate item-for-item swaps with other players.</p>
+                    <p class="street-get" id="placeGet2"><span>What you get</span> other players’ items</p>
+                    <span class="street-go" id="placeGo2">Visit the forum</span>
+                </a>
+                <a class="room street-reddit" href="https://www.reddit.com/r/payday2trading/" target="_blank" rel="noopener noreferrer" aria-labelledby="place3 placeGo3" aria-describedby="placeText3 placeGet3">
+                    <svg class="drawing" viewBox="0 0 230 92" aria-hidden="true"><circle cx="62" cy="46" r="22"/><circle cx="62" cy="11" r="8"/><circle cx="62" cy="81" r="8"/><circle cx="28" cy="30" r="8"/><circle cx="28" cy="62" r="8"/><circle cx="96" cy="30" r="8"/><circle cx="96" cy="62" r="8"/><circle cx="168" cy="46" r="22"/><circle cx="168" cy="11" r="8"/><circle cx="168" cy="81" r="8"/><circle cx="134" cy="46" r="8"/><circle cx="202" cy="46" r="8"/></svg>
+                    <h3 id="place3">r/Payday2Trading</h3>
+                    <p id="placeText3">The Reddit community for trading high-tier skins and legacy items, and for arranging bulk common trades.</p>
+                    <p class="street-get" id="placeGet3"><span>What you get</span> high-tier skins, legacy items, bulk commons</p>
+                    <span class="street-go" id="placeGo3">View on Reddit</span>
+                </a>
+            </div>
         </section>
 
         <section class="wrap section" id="metal">
@@ -168,6 +170,38 @@
             </p>
         </section>
 
+        <section class="wrap section" id="practice">
+            <h2>Would you accept this offer?</h2>
+            <p class="lead">Five made-up trade offers. Look at both sides, then decide, like you would in the Steam trade window.</p>
+            <!-- Filled in by trade.js -->
+            <div class="gate offers" id="offers" hidden>
+                <div class="gate-room offer-room">
+                    <div class="offer-table" id="offerTable">
+                        <div class="offer-side"><h3>You give</h3><div class="offer-items" id="offerGive"></div></div>
+                        <div class="offer-side"><h3>You get</h3><div class="offer-items" id="offerGet"></div></div>
+                        <span class="stamp offer-stamp" id="offerStamp" aria-hidden="true" hidden></span>
+                    </div>
+                </div>
+                <div class="gate-text">
+                    <p class="offer-count" id="offerCount"></p>
+                    <h3 class="offer-title" id="offerTitle" tabindex="-1"></h3>
+                    <p id="offerStory"></p>
+                    <div class="offer-buttons" id="offerButtons">
+                        <button type="button" class="btn" id="offerAccept">Accept</button>
+                        <button type="button" class="btn btn-quiet" id="offerDecline">Decline</button>
+                    </div>
+                    <div role="status">
+                        <div class="offer-answer" id="offerAnswer" hidden>
+                            <p class="offer-verdict" id="offerVerdict"></p>
+                            <p id="offerWhy"></p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn" id="offerNext" hidden>Next offer</button>
+                </div>
+                <ol class="offer-steps" id="offerSteps" aria-hidden="true"></ol>
+            </div>
+        </section>
+
         <section class="wrap section page-end" id="safety">
             <h2>Before you accept an offer</h2>
             <dl class="notes prose">
@@ -197,6 +231,7 @@
 
     <script src="main.js?v=18"></script>
     <script src="metal.js?v=4"></script>
+    <script src="trade.js?v=1"></script>
 
 </body>
 </html>
