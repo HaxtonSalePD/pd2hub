@@ -17,6 +17,7 @@
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=26">
     <script src="theme.js"></script>
+    <link rel="stylesheet" href="giveaway.css?v=1">
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -70,11 +71,13 @@
                         <p id="prizeMeta" class="is-off"></p>
                         <p id="giveawayEnds" class="prize-ends is-off"></p>
                     </section>
+                    <p class="last-hour" id="lastHour" hidden>Last hour</p>
+                    <!-- The digits are filled in by giveaway.js; screen readers get the line of text above instead -->
                     <div class="clock" id="clock" aria-hidden="true" hidden>
-                        <div><b id="clockDays">00</b>days</div>
-                        <div><b id="clockHours">00</b>hours</div>
-                        <div><b id="clockMinutes">00</b>min</div>
-                        <div><b id="clockSeconds">00</b>sec</div>
+                        <div class="clock-long"><b id="clockDays"></b>days</div>
+                        <div class="clock-long"><b id="clockHours"></b>hours</div>
+                        <div><b id="clockMinutes"></b>min</div>
+                        <div><b id="clockSeconds"></b>sec</div>
                     </div>
                     <div class="prize-lines">
                         <p id="giveawayEntryCount" class="is-off"></p>
@@ -134,7 +137,7 @@
     </footer>
 
     <script src="main.js?v=18"></script>
-    <script src="giveaway.js?v=2"></script>
+    <script src="giveaway.js?v=3"></script>
 
 </body>
 </html>

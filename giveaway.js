@@ -8,11 +8,59 @@
 let vaultRunning = false;  // is there a round to enter right now?
 let vaultSeen = false;     // the door opens by itself only once per visit
 let clockTimer = null;
+const LAST_HOUR = 3600;    // seconds
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function setVaultOpen(open) {
     const door = document.getElementById('vaultDoor');
     door.classList.toggle('open', open);
     door.setAttribute('aria-label', open ? 'Close the vault' : vaultRunning ? 'Open the vault' : 'Turn the vault wheel');
+}
+
+// --- THE COUNTDOWN ---
+// Every digit is a small split board: the upper half with the old number falls down, and the lower
+// half with the new one lands on it.
+function newDigit() {
+    const digit = document.createElement('span');
+    digit.className = 'flip';
+    for (const part of ['flip-top', 'flip-bottom', 'flip-top flip-falling', 'flip-bottom flip-landing']) {
+        const half = document.createElement('span');
+        half.className = part;
+        half.append(document.createElement('span'));
+        digit.append(half);
+    }
+    return digit;
+}
+
+function setDigit(digit, value) {
+    const old = digit.dataset.value;
+    if (old === value) return;
+    digit.dataset.value = value;
+    const [top, bottom, falling, landing] = [...digit.children].map(half => half.firstElementChild);
+    const settle = () => { for (const half of [top, bottom, falling, landing]) half.textContent = digit.dataset.value; };
+    if (old === undefined || document.hidden || reducedMotion.matches) {
+        settle();
+        return;
+    }
+    top.textContent = landing.textContent = value;
+    bottom.textContent = falling.textContent = old;
+    falling.parentElement.animate([{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-90deg)' }], { duration: 170, easing: 'ease-in', fill: 'both' });
+    landing.parentElement.animate([{ transform: 'rotateX(90deg)' }, { transform: 'rotateX(0deg)' }], { duration: 230, delay: 170, easing: 'cubic-bezier(0.3, 1.4, 0.6, 1)', fill: 'both' })
+        .finished.then(settle, () => {});
+}
+
+function setNumber(id, number) {
+    const box = document.getElementById(id);
+    const text = String(number).padStart(2, '0');
+    while (box.children.length < text.length) box.prepend(newDigit());
+    while (box.children.length > text.length) box.firstElementChild.remove();
+    [...text].forEach((value, i) => setDigit(box.children[i], value));
+}
+
+// In the last hour, the room turns red and only the minutes and seconds are left
+function showLastHour(on) {
+    document.getElementById('giveawayArea').classList.toggle('last-hour-on', on);
+    document.getElementById('lastHour').hidden = !on;
 }
 
 function startClock(endsAt) {
@@ -23,14 +71,18 @@ function startClock(endsAt) {
         const left = Math.floor((end - Date.now()) / 1000);
         if (left < 0) return false;
         const parts = { clockDays: Math.floor(left / 86400), clockHours: Math.floor(left / 3600) % 24, clockMinutes: Math.floor(left / 60) % 60, clockSeconds: left % 60 };
-        for (const [id, value] of Object.entries(parts)) document.getElementById(id).textContent = String(value).padStart(2, '0');
+        for (const [id, value] of Object.entries(parts)) setNumber(id, value);
+        showLastHour(left < LAST_HOUR);
         return true;
     };
     const ticking = draw();
     clock.hidden = !ticking;
     // The line of text stays for screen readers, which should not hear every second
     document.getElementById('giveawayEnds').classList.toggle('sr-only', ticking);
-    if (!ticking) return;
+    if (!ticking) {
+        showLastHour(false);
+        return;
+    }
     clockTimer = setInterval(() => {
         if (draw()) return;
         clearInterval(clockTimer);
@@ -71,6 +123,9 @@ document.addEventListener('giveawayinfo', e => {
     setVaultOpen(document.getElementById('vaultDoor').classList.contains('open')); // refresh the label
 });
 document.addEventListener('giveawayentered', stampEntered);
+
+// The red light stops pulsing while nobody looks at the page
+document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('page-hidden', document.hidden));
 
 document.addEventListener('DOMContentLoaded', () => {
     const door = document.getElementById('vaultDoor');

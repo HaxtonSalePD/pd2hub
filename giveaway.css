@@ -1,0 +1,29 @@
+/* PD2Hub: styles only the giveaway page needs. Everything shared is in site.css. */
+
+/* --- THE COUNTDOWN: digits that flip --- */
+.clock b { display: flex; justify-content: center; gap: 0.03em; perspective: 260px; }
+.flip { position: relative; display: block; width: 0.5em; height: 1.1em; }
+/* Each half shows one half of the digit and hides the rest */
+.flip > span { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--raised); }
+.flip > span > span { position: absolute; left: 0; right: 0; height: 200%; line-height: 1.16; text-align: center; }
+.flip-top { top: 0; transform-origin: 50% 100%; }
+.flip-top > span { top: 0; }
+.flip-bottom { bottom: 0; transform-origin: 50% 0; }
+.flip-bottom > span { bottom: 0; }
+/* The gap between the two halves of the board */
+.flip::after { content: ''; position: absolute; z-index: 1; left: 0; right: 0; top: calc(50% - 0.5px); height: 1px; background: var(--ground); }
+
+/* --- THE LAST HOUR --- */
+.last-hour { width: fit-content; margin: 1.1rem 0 0; padding: 0.3rem 0.9rem 0.15rem; background: var(--danger); color: var(--ground); font: 800 1.5rem/1.1 var(--display); text-transform: uppercase; }
+.vault .gate-text .last-hour { font-size: 1.5rem; margin: 1.1rem 0 0; }
+.last-hour + .clock { margin-top: 0.7rem; }
+.gate.vault.last-hour-on { --tone: var(--danger); }
+.last-hour-on .clock { grid-template-columns: 1fr 1fr; }
+.last-hour-on .clock-long { display: none; }
+.last-hour-on .clock div { border-bottom-color: var(--danger); font-size: 1rem; }
+.last-hour-on .clock b { font-size: clamp(4rem, 9vw, 5.6rem); color: var(--danger); }
+/* An alarm light behind the vault: only its brightness changes */
+.vault-room { isolation: isolate; }
+.last-hour-on .vault-room::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--danger) 55%, transparent), transparent 75%); animation: alarm 1.1s ease-in-out infinite alternate; }
+@keyframes alarm { from { opacity: 0.15; } to { opacity: 0.8; } }
+.page-hidden .last-hour-on .vault-room::before { animation-play-state: paused; }
