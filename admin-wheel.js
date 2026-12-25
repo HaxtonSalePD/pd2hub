@@ -29,16 +29,32 @@ function wheelChanges() {
         .filter(({ change }) => change !== 0);
 }
 
+const advantageName = (kind, amount) => `${amount} ${WHEEL_ADVANTAGES[kind].words[amount === 1 ? 0 : 1]}`;
+
+// Says in a sentence what the two numbers in the form mean together
+function describeWheelAdvantage() {
+    const [amount, winners] = ['wheelAdvantageAmount', 'wheelAdvantageCopies'].map(id => document.getElementById(id));
+    const kind = document.getElementById('wheelAdvantageKind').value;
+    const line = document.getElementById('wheelAdvantageSum');
+    if (!amount.validity.valid || !winners.validity.valid) {
+        line.textContent = `Enter whole numbers: up to ${WHEEL_ADVANTAGES[kind].max} for each winner, and up to 999 winners.`;
+        return;
+    }
+    const gets = advantageName(kind, Number(amount.value));
+    line.textContent = winners.value === '1' ? `One player can win this and gets ${gets}.`
+        : `${winners.value} players can win this, and each of them gets ${gets}.`;
+}
+
 // Puts an advantage in the same list as the picked skins. Like them, it counts once the wheel is saved.
 function addWheelAdvantage(event) {
     event.preventDefault();
     const kind = document.getElementById('wheelAdvantageKind').value;
     const amount = Number(document.getElementById('wheelAdvantageAmount').value);
     const copies = Number(document.getElementById('wheelAdvantageCopies').value);
-    const item = { name: `${amount} ${WHEEL_ADVANTAGES[kind].words[amount === 1 ? 0 : 1]}`, marketName: `advantage:${kind}:${amount}`, advantage: kind };
+    const item = { name: advantageName(kind, amount), marketName: `advantage:${kind}:${amount}`, advantage: kind };
     const existing = wheelPicker.pool.find(entry => isSameSkin(entry.item, item));
     if ((existing?.quantity || 0) + copies > 999) {
-        showToast('There can be at most 999 copies of one prize.');
+        showToast('One prize can have at most 999 winners.');
         return;
     }
     if (existing) existing.quantity += copies;
@@ -50,6 +66,7 @@ function addWheelAdvantage(event) {
 function suggestWheelAmount() {
     const { max, suggested } = WHEEL_ADVANTAGES[document.getElementById('wheelAdvantageKind').value];
     Object.assign(document.getElementById('wheelAdvantageAmount'), { max, value: suggested });
+    describeWheelAdvantage();
 }
 
 function renderWheelStatus(data) {
@@ -181,5 +198,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('saveWheelBtn').addEventListener('click', saveWheel);
     document.getElementById('wheelAdvantageKind').addEventListener('change', suggestWheelAmount);
     document.getElementById('wheelAdvantage').addEventListener('submit', addWheelAdvantage);
+    document.getElementById('wheelAdvantage').addEventListener('input', describeWheelAdvantage);
     suggestWheelAmount(); // a reloaded page can still show the other kind
 });

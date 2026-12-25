@@ -10,7 +10,7 @@
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=26">
     <script src="theme.js"></script>
-    <link rel="stylesheet" href="admin.css?v=2">
+    <link rel="stylesheet" href="admin.css?v=3">
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -208,11 +208,15 @@
                                     <option value="extraListings">Extra listings</option>
                                 </select>
                             </label>
-                            <label>Amount <input type="number" id="wheelAdvantageAmount" min="1" max="100" step="1" value="1" required></label>
-                            <label>Copies <input type="number" id="wheelAdvantageCopies" min="1" max="999" step="1" value="1" required></label>
+                            <label>Each winner gets <input type="number" id="wheelAdvantageAmount" min="1" max="100" step="1" value="1" required></label>
+                            <label>Number of winners <input type="number" id="wheelAdvantageCopies" min="1" max="999" step="1" value="1" required></label>
+                            <p class="wheel-advantage-sum" id="wheelAdvantageSum" aria-live="polite"></p>
                             <button type="submit" class="btn btn-quiet">Add this advantage</button>
                         </form>
-                        <p class="draw-help">For example, 2 promotions with 3 copies: three players can win it, and each of them gets 2 promotions.</p>
+                        <p class="draw-help">
+                            More winners also means the wheel lands on it more often: a prize for 3 winners is won three
+                            times as often as a prize for 1. What each winner gets doesn’t change the chance.
+                        </p>
                         <div id="wheelPoolList"></div>
                         <div class="field">
                             <button type="button" class="btn-submit" id="saveWheelBtn" disabled>Save the wheel</button>
@@ -291,8 +295,8 @@
     </footer>
 
     <script src="main.js?v=20"></script>
-    <script src="admin.js?v=11"></script>
-    <script src="admin-wheel.js?v=2"></script>
+    <script src="admin.js?v=12"></script>
+    <script src="admin-wheel.js?v=3"></script>
     <script src="admin-advantages.js?v=2"></script>
     <script src="admin-traffic.js?v=9"></script>
 

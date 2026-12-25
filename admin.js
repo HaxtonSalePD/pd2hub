@@ -276,7 +276,7 @@ function isSameSkin(a, b) {
 
 // The full Steam name, because versions of one skin share the short one
 const poolEntryText = ({ item, quantity }) => (item.advantage
-    ? item.name + (quantity > 1 ? ` (${quantity} copies)` : '')
+    ? (quantity > 1 ? `${item.name} each, for ${quantity} winners` : `${item.name}, for 1 winner`)
     : (item.marketName || item.name) + (quantity > 1 ? ` ×${quantity}` : ''));
 
 function createSkinPicker({ grid, hint, list, listTitle, hintText, failText, canAddMore = false, onChange = () => {} }) {

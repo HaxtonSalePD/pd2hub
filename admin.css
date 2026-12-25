@@ -4,6 +4,7 @@
 .wheel-advantage { display: grid; grid-template-columns: 1.3fr 1fr 1fr; align-items: end; gap: 0.75rem; margin-top: 1.2rem; }
 .wheel-advantage label { font-size: 0.95rem; }
 .wheel-advantage :is(input, select) { margin-top: 0.3rem; }
+.wheel-advantage-sum { grid-column: 1 / -1; font-weight: 600; }
 .wheel-advantage button { grid-column: 1 / -1; justify-self: start; }
 @media (max-width: 480px) {
     .wheel-advantage { grid-template-columns: 1fr 1fr; }
