@@ -2,6 +2,7 @@
 // Uses apiRequest, getSavedUser, loadMe, showToast, skinImage, isSkinPicture and tradeLinkProblem
 // from main.js. The server decides what a spin wins; this page only turns the wheel to that skin.
 //   Signed out     a sign-in button
+//   No trade URL   the form for it, because the server only lets players spin who have one
 //   Spin left      the wheel can be spun
 //   Spin used      the skin that was won, and the trade URL it goes to
 //   Empty wheel    the spin stays unused until the admin adds skins
@@ -13,6 +14,7 @@ const WHEEL_TURNS = 6;         // full turns before it stops
 const WHEEL_WIDEST = 30;       // degrees; a skin with a larger share gets several fields
 const WHEEL_RADIUS = 190;
 
+let wheelData = null;   // the server's latest answer: { prizes, win, hasTradeLink }
 let wheelPrizes = [];
 let wheelFields = [];   // [{ prize, from, to, node }], in degrees clockwise from the top
 let wheelAngle = 0;     // how far the wheel has been turned so far
@@ -162,7 +164,9 @@ function showWin(win) {
     wheelNode('wheelPrize').hidden = false;
 }
 
-function showWheel({ prizes, win }) {
+function showWheel(data) {
+    wheelData = data;
+    const { prizes, win, hasTradeLink } = data;
     drawWheel(prizes);
     const open = copiesOnWheel(prizes) > 0;
     if (win) {
@@ -177,6 +181,9 @@ function showWheel({ prizes, win }) {
         showWheelState('The wheel is empty', getSavedUser()
             ? 'All skins are gone for now. You keep your free spin, so come back when there are new ones.'
             : 'There are no skins on it right now. Come back soon: your first spin will be free.');
+    } else if (getSavedUser() && hasTradeLink === false) {
+        showWheelState('You have a free spin', 'First enter your trade URL, so we know where to send your skin. Then you can spin.', 'wheelClaim');
+        wheelNode('wheelClaimBtn').textContent = 'Save and go to the wheel';
     } else if (getSavedUser()) {
         showWheelState('Your spin is ready', 'You get one, and you can’t lose: every field is a skin.', 'wheelSpin');
     } else {
@@ -229,6 +236,7 @@ async function spinWheel() {
             fillPrizeRow(wheelNode('wheelPrize'), result.win.prize, result.win.prize.name);
             wheelNode('wheelPrize').hidden = false;
         } else {
+            wheelData = { ...wheelData, win: result.win };
             showWin(result.win);
             // The wheel stays as it was for this spin, but the list below is up to date
             showStock(result.prizes.map(p => (p.marketName === result.win.prize.marketName ? { ...p, quantity: p.quantity - 1 } : p))
@@ -237,6 +245,8 @@ async function spinWheel() {
     } catch (err) {
         showToast(err.message);
         await loadWheel(); // for example, the spin was already used in another tab
+        // Some reasons take longer to read than the message at the bottom stays, such as a Steam account that is too new
+        if (wheelData && !wheelData.win) wheelNode('wheelText').textContent = err.message;
     } finally {
         button.textContent = label;
         wheelSpinning = false;
@@ -246,6 +256,10 @@ async function spinWheel() {
 // --- WHERE THE SKIN GOES ---
 function tradeLinkSaved() {
     if (wheelNode('wheelClaim').hidden) return;
+    if (!wheelData?.win) {
+        showWheel({ ...wheelData, hasTradeLink: true });
+        return;
+    }
     wheelNode('wheelText').textContent = 'All set. Your skin will be sent to this trade URL. Before you accept the offer, check that it asks for nothing from you.';
     wheelNode('wheelClaimBtn').textContent = 'Change trade URL';
 }
