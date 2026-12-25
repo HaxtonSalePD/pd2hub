@@ -444,14 +444,15 @@ async function renderAdminNavLink() {
 }
 
 // --- WELCOME WHEEL NOTICE ---
-// A small card at the bottom of the page for visitors who still have something to do on the
+// A small label at the bottom of the page for visitors who still have something to do on the
 // welcome wheel (wheel.html). Closing it hides it in this browser until there is something new to say.
 const WHEEL_NOTICES = {
-    guest: ['Win your first skin', 'Sign in for one free spin on the welcome wheel.', 'See the wheel'],
-    spin: ['You have a free spin', 'Every spin wins a skin.', 'Spin the wheel'],
-    claim: ['Your skin is waiting', 'Enter your trade URL, so we can send it to you.', 'Get my skin']
+    guest: ['Win your first skin', 'Sign in for one free spin on the welcome wheel.'],
+    spin: ['You have a free spin', 'Every spin on the welcome wheel wins a skin.'],
+    claim: ['Your skin is waiting', 'Enter your trade URL, so we can send it to you.']
 };
 const WHEEL_NOTICE_KEY = 'wheel_notice_closed';
+const WHEEL_NOTICE_OPEN_MS = 6000;
 
 async function showWheelNotice() {
     // Not on the page of the wheel itself, and not on a friend's invite link: that friend is only
@@ -466,18 +467,24 @@ async function showWheelNotice() {
     try { closed = localStorage.getItem(WHEEL_NOTICE_KEY); } catch {}
     if (!Object.hasOwn(WHEEL_NOTICES, kind || '') || closed === kind) return;
 
-    const [title, text, action] = WHEEL_NOTICES[kind];
+    const [title, text] = WHEEL_NOTICES[kind];
     const card = document.createElement('aside');
     card.className = 'wheel-notice';
     card.setAttribute('aria-label', 'Welcome wheel');
-    const words = document.createElement('p');
-    const strong = document.createElement('strong');
-    strong.textContent = title;
-    words.append(strong, text);
     const link = document.createElement('a');
-    link.className = 'btn';
+    link.className = 'wheel-notice-link';
     link.href = 'wheel.html';
-    link.textContent = action;
+    link.title = text;
+    const picture = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    picture.setAttribute('viewBox', '0 0 32 32');
+    picture.setAttribute('aria-hidden', 'true');
+    const lines = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    lines.setAttribute('d', 'M16 5A12 12 0 1 1 15.9 5ZM16 14V5M19 17H28M16 20V29M13 17H4M13 17A3 3 0 1 1 13 17.1M13 1H19L16 7Z');
+    picture.append(lines);
+    const words = document.createElement('span');
+    words.className = 'wheel-notice-words';
+    words.textContent = title;
+    link.append(picture, words);
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'wheel-notice-close';
@@ -487,8 +494,14 @@ async function showWheelNotice() {
         try { localStorage.setItem(WHEEL_NOTICE_KEY, kind); } catch {}
         card.remove();
     });
-    card.append(words, link, close);
+    card.append(link, close);
     document.body.append(card);
+
+    // It soon folds up, so it doesn't cover the page. A skin that still needs a trade URL stays readable.
+    if (kind === 'claim') return;
+    const fold = () => card.classList.add('folded');
+    setTimeout(fold, WHEEL_NOTICE_OPEN_MS);
+    window.addEventListener('scroll', fold, { once: true, passive: true });
 }
 
 // No running giveaway: say so and take the entry form away
