@@ -39,7 +39,7 @@ function initNavToggle() {
     }
 }
 
-// The Market, Trading and Giveaway buttons in the menu open a list. Without JavaScript they stay
+// The Market, Trading and Rewards buttons in the menu open a list. Without JavaScript they stay
 // normal links. Add an entry here to show it on every page.
 const MARKET_MENU = [
     ['market.html#browse', 'Browse skins'],
@@ -53,7 +53,7 @@ const TRADING_MENU = [
     ['sell-cheap-payday-2-skins.html', 'Sell 3-cent skins'],
     ['trade.html#safety', 'Trade safely']
 ];
-const GIVEAWAY_MENU = [
+const REWARDS_MENU = [
     ['giveaway.html', 'Current giveaway'],
     ['wheel.html', 'Welcome wheel'],
     ['rules.html#giveaway-rules', 'Giveaway rules']
@@ -863,7 +863,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initNavToggle();
     initNavMenu('market', MARKET_MENU);
     initNavMenu('trade', TRADING_MENU);
-    initNavMenu('giveaway', GIVEAWAY_MENU);
+    initNavMenu('giveaway', REWARDS_MENU);
     initSteamLoginLink();
     renderSteamUserBadge();
     const giveawayForm = document.getElementById('giveawayForm');
