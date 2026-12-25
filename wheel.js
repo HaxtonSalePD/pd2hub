@@ -72,7 +72,8 @@ function drawField({ prize, from, to }, index) {
     if (prize && size >= 9 && isSkinPicture(prize.image)) {
         const large = isSkinPicture(prize.imageLarge);
         const middle = 118; // distance from the centre of the wheel
-        const length = Math.min(4.4 * middle * Math.sin(size * Math.PI / 360), 132);
+        // Measured on 50 skins: any larger, and the grips of pistols reach into the next field
+        const length = Math.min(3.6 * middle * Math.sin(size * Math.PI / 360), 108);
         const width = length * (large ? 1 : 1.28); // Steam's small pictures have wider empty margins
         const height = width * 0.75;
         const picture = svgNode('image', {
