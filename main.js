@@ -447,8 +447,8 @@ async function renderAdminNavLink() {
 // A small label at the bottom of the page for visitors who still have something to do on the
 // welcome wheel (wheel.html). Closing it hides it in this browser until there is something new to say.
 const WHEEL_NOTICES = {
-    guest: ['Win your first skin', 'Sign in for one free spin on the welcome wheel.'],
-    spin: ['You have a free spin', 'Every spin on the welcome wheel wins a skin.'],
+    guest: ['Spin and win a prize', 'Sign in for one free spin on the welcome wheel.'],
+    spin: ['You have a free spin', 'Every spin on the welcome wheel wins a prize.'],
     claim: ['Your skin is waiting', 'Enter your trade URL, so we can send it to you.']
 };
 const WHEEL_NOTICE_KEY = 'wheel_notice_closed';
