@@ -39,7 +39,7 @@ function initNavToggle() {
     }
 }
 
-// The Market and Trading buttons in the menu open a list. Without JavaScript they stay
+// The Market, Trading and Giveaway buttons in the menu open a list. Without JavaScript they stay
 // normal links. Add an entry here to show it on every page.
 const MARKET_MENU = [
     ['market.html#browse', 'Browse skins'],
@@ -52,6 +52,11 @@ const TRADING_MENU = [
     ['trade.html#metal', 'TF2 metal calculator'],
     ['sell-cheap-payday-2-skins.html', 'Sell 3-cent skins'],
     ['trade.html#safety', 'Trade safely']
+];
+const GIVEAWAY_MENU = [
+    ['giveaway.html', 'Current giveaway'],
+    ['wheel.html', 'Welcome wheel'],
+    ['rules.html#giveaway-rules', 'Giveaway rules']
 ];
 
 function initNavMenu(page, entries) {
@@ -364,7 +369,7 @@ function loadMe() {
 
 // Steam never exposes the trade token through any API, so it must be pasted once.
 // After that, the server remembers it and we fill it in automatically.
-const TRADE_LINK_FIELDS = ['tradelink', 'sellerTradeLink'];
+const TRADE_LINK_FIELDS = ['tradelink', 'sellerTradeLink', 'wheelTradeLink'];
 const tradeLinkInputs = () => TRADE_LINK_FIELDS.map(id => document.getElementById(id)).filter(Boolean);
 let savedTradeLink = null;
 
@@ -409,6 +414,7 @@ async function autoSaveTradeLink(input, note) {
     try {
         await apiRequest('/api/me/trade-link', { method: 'POST', body: JSON.stringify({ tradeLink: link }) });
         if (input.value.trim() === link) note.textContent = 'Trade URL saved. You won’t have to enter it again.';
+        document.dispatchEvent(new Event('tradelinksaved'));
     } catch {
         if (savedTradeLink === link) savedTradeLink = previous; // typing it again tries again
         if (input.value.trim() === link) note.textContent = 'Could not save the trade URL yet. It will be saved when you submit the form.';
@@ -435,6 +441,54 @@ async function renderAdminNavLink() {
     a.textContent = 'Admin';
     if (window.location.pathname.endsWith('admin.html')) a.className = 'active';
     navLinks.append(a);
+}
+
+// --- WELCOME WHEEL NOTICE ---
+// A small card at the bottom of the page for visitors who still have something to do on the
+// welcome wheel (wheel.html). Closing it hides it in this browser until there is something new to say.
+const WHEEL_NOTICES = {
+    guest: ['Win your first skin', 'Sign in for one free spin on the welcome wheel.', 'See the wheel'],
+    spin: ['You have a free spin', 'Every spin wins a skin.', 'Spin the wheel'],
+    claim: ['Your skin is waiting', 'Enter your trade URL, so we can send it to you.', 'Get my skin']
+};
+const WHEEL_NOTICE_KEY = 'wheel_notice_closed';
+
+async function showWheelNotice() {
+    // Not on the page of the wheel itself, and not on a friend's invite link: that friend is only
+    // counted for people who sign in there
+    if (/\/(wheel|admin)(\.html)?$/.test(window.location.pathname) || invitedBy() || !document.getElementById('navLinks')) return;
+    let kind = null;
+    try {
+        if (getSavedUser()) kind = (await loadMe())?.wheel;
+        else if ((await apiRequest('/api/wheel')).prizes.length > 0) kind = 'guest';
+    } catch {} // the server did not answer: no notice
+    let closed = null;
+    try { closed = localStorage.getItem(WHEEL_NOTICE_KEY); } catch {}
+    if (!Object.hasOwn(WHEEL_NOTICES, kind || '') || closed === kind) return;
+
+    const [title, text, action] = WHEEL_NOTICES[kind];
+    const card = document.createElement('aside');
+    card.className = 'wheel-notice';
+    card.setAttribute('aria-label', 'Welcome wheel');
+    const words = document.createElement('p');
+    const strong = document.createElement('strong');
+    strong.textContent = title;
+    words.append(strong, text);
+    const link = document.createElement('a');
+    link.className = 'btn';
+    link.href = 'wheel.html';
+    link.textContent = action;
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'wheel-notice-close';
+    close.setAttribute('aria-label', 'Close');
+    close.textContent = '×';
+    close.addEventListener('click', () => {
+        try { localStorage.setItem(WHEEL_NOTICE_KEY, kind); } catch {}
+        card.remove();
+    });
+    card.append(words, link, close);
+    document.body.append(card);
 }
 
 // No running giveaway: say so and take the entry form away
@@ -769,7 +823,7 @@ function takeLinkMark() {
 function countPageView() {
     const marked = takeLinkMark();
     const file = window.location.pathname.split('/').pop().replace('.html', '') || 'index';
-    const page = { index: 'home', market: 'market', giveaway: 'giveaway', trade: 'trade', rules: 'rules', 'sell-cheap-payday-2-skins': 'guide', invite: 'invite' }[file];
+    const page = { index: 'home', market: 'market', giveaway: 'giveaway', trade: 'trade', rules: 'rules', 'sell-cheap-payday-2-skins': 'guide', invite: 'invite', wheel: 'wheel' }[file];
     const opened = performance.getEntriesByType('navigation')[0]?.type;
     if (!page || opened === 'reload' || navigator.webdriver) return;
 
@@ -796,6 +850,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initNavToggle();
     initNavMenu('market', MARKET_MENU);
     initNavMenu('trade', TRADING_MENU);
+    initNavMenu('giveaway', GIVEAWAY_MENU);
     initSteamLoginLink();
     renderSteamUserBadge();
     const giveawayForm = document.getElementById('giveawayForm');
@@ -804,6 +859,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initTradeLinkSaving();
     prefillTradeLink();
     renderAdminNavLink();
+    showWheelNotice();
     renderGiveawayEntryState();
 
     // Wake the backend early: on the free plan it sleeps after ~15 minutes idle,

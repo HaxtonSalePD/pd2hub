@@ -111,12 +111,12 @@ h3 { font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
 .nav-links a { color: var(--text); text-decoration: none; font-weight: 600; padding: 0.5rem 0.75rem; border-radius: 3px; }
 .nav-links a:hover { background: var(--raised); }
 .nav-links a.active { box-shadow: inset 0 -3px 0 var(--action); border-radius: 0; }
-/* The Market and Trading buttons and their lists (built in main.js) */
+/* The Market, Trading and Giveaway buttons and their lists (built in main.js) */
 .nav-group { position: relative; }
 .nav-group > button { font: inherit; font-weight: 600; color: var(--text); background: none; border: 0; padding: 0.5rem 0.75rem; border-radius: 3px; cursor: pointer; }
 .nav-group > button:hover, .nav-group > button[aria-expanded="true"] { background: var(--raised); }
 .nav-group > button.active { box-shadow: inset 0 -3px 0 var(--action); border-radius: 0; }
-.nav-links :is(a[href="market.html"], a[href="trade.html"], .nav-group > button)::after { content: ''; display: inline-block; width: 0.42em; height: 0.42em; margin-left: 0.5em; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-0.2em) rotate(45deg); }
+.nav-links :is(a[href="market.html"], a[href="trade.html"], .nav-links > a[href="giveaway.html"], .nav-group > button)::after { content: ''; display: inline-block; width: 0.42em; height: 0.42em; margin-left: 0.5em; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-0.2em) rotate(45deg); }
 .nav-links .nav-group > button[aria-expanded="true"]::after { transform: translateY(0.05em) rotate(225deg); }
 .nav-menu { position: absolute; top: calc(100% + 0.4rem); left: 0; min-width: 14.5rem; padding: 0.4rem; background: var(--raised); border: 1px solid var(--line); border-top: 3px solid var(--action); border-radius: 3px; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35); }
 .nav-menu:not([hidden]) { display: grid; }
@@ -635,6 +635,46 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .clock b { display: block; font: 800 2.7rem/1 var(--display); color: var(--text); font-variant-numeric: tabular-nums; }
 .winner-avatar { border-radius: 3px; vertical-align: middle; margin-right: 0.5rem; }
 
+/* --- THE WELCOME WHEEL --- */
+.gate.wheel { --tone: var(--tone-orange); }
+.wheel-room { border-left: 0; border-right: var(--wall-w) solid var(--wall); overflow: hidden; }
+.wheel-frame { position: relative; width: min(100%, 460px); aspect-ratio: 1; }
+.wheel-face { display: block; width: 100%; height: 100%; overflow: visible; }
+/* As long as WHEEL_SPIN_MS in wheel.js */
+.wheel-disc { transform: rotate(0deg); transform-origin: 200px 200px; transition: transform 6s cubic-bezier(0.12, 0.72, 0.08, 1); }
+.wheel-field > :is(path, circle) { fill: color-mix(in srgb, var(--rarity-color, var(--line)) 52%, var(--well)); stroke: var(--wall); stroke-width: 2; stroke-linejoin: round; transition: fill 0.3s; }
+.wheel-field.odd > :is(path, circle) { fill: color-mix(in srgb, var(--rarity-color, var(--line)) 34%, var(--well)); }
+.wheel-frame.no-skins .wheel-field > path { fill: var(--well); }
+.wheel-frame.no-skins .wheel-field.odd > path { fill: var(--raised); }
+.wheel-frame.stopped .wheel-field { opacity: 0.4; }
+.wheel-frame.stopped .wheel-field.won { opacity: 1; }
+.wheel-frame.stopped .wheel-field.won > :is(path, circle) { fill: color-mix(in srgb, var(--rarity-color, var(--action)) 80%, var(--well)); }
+.wheel-rim { fill: none; stroke: var(--wall); stroke-width: 9; }
+.wheel-pointer { fill: var(--action); stroke: var(--ground); stroke-width: 3; stroke-linejoin: round; }
+.wheel-hub { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 25%; aspect-ratio: 1; border: 5px solid var(--wall); border-radius: 50%; background: var(--action-deep) linear-gradient(var(--action), var(--action-deep)); color: var(--action-ink); font: 800 clamp(1.3rem, 5vw, 2rem)/1 var(--display); text-transform: uppercase; cursor: pointer; }
+.wheel-hub:disabled { background: var(--ground); color: transparent; cursor: default; }
+.wheel .gate-text section p { margin-bottom: 0; }
+.wheel .gate-text :is(h2, p) { overflow-wrap: anywhere; }
+.wheel :is(#wheelLogin, #wheelSpin, #wheelClaim) { margin-top: 1.5rem; }
+.wheel form .form-help { margin: 0.5rem 0 0; }
+.wheel-prize { margin-top: 1rem; padding: 0; border: 0; background: var(--raised); border-radius: 3px; animation: stamp 0.45s cubic-bezier(0.2, 1.4, 0.5, 1); }
+.wheel-prize img { width: clamp(104px, 30%, 140px); height: auto; min-height: 88px; align-self: stretch; padding: 0.4rem; border-radius: 3px 0 0 3px; }
+.wheel-prize .inv-name { font-size: 1.15rem; }
+.wheel-prize > div { padding: 0.6rem 1rem 0.6rem 0; }
+.wheel-prize > div:first-child { padding-left: 1rem; }
+.wheel-pool { display: grid; }
+.wheel-chance { margin-top: 0.3rem; font-weight: 700; }
+
+/* The card at the bottom of other pages (showWheelNotice in main.js) */
+.wheel-notice { position: fixed; left: 1.25rem; bottom: 1.25rem; z-index: 90; display: flex; align-items: center; gap: 1rem; max-width: min(34rem, calc(100vw - 2.5rem)); padding: 0.9rem 0.6rem 0.9rem 1.1rem; background: var(--raised); border: 1px solid var(--line); border-left: 5px solid var(--action); border-radius: 3px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); animation: deal 0.35s ease-out; }
+.wheel-notice p { flex: 1; line-height: 1.35; font-size: 0.98rem; }
+.wheel-notice strong { display: block; font-size: 1.1rem; }
+.wheel-notice .btn { flex: none; padding: 0.55rem 1rem; }
+.wheel-notice-close { flex: none; width: 2.5rem; height: 2.5rem; background: none; border: 0; color: var(--muted); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.wheel-notice-close:hover { color: var(--text); }
+/* The end of the page can still be scrolled clear of the card */
+body:has(.wheel-notice) .site-foot { padding-bottom: 8rem; }
+
 /* --- RULES --- */
 .rules { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 0 4rem; }
 .toc { position: sticky; top: 5.5rem; align-self: start; padding-top: clamp(3rem, 7vw, 5rem); }
@@ -653,7 +693,7 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.5rem; align-items: start; }
 .admin-grid h2 { margin-bottom: 1rem; }
 .admin-grid .section { padding-top: 2.75rem; }
-#prizePoolList:not(:empty) { margin-top: 1rem; }
+:is(#prizePoolList, #wheelPoolList):not(:empty) { margin-top: 1rem; }
 .entry-count { font: 800 4.5rem/1 var(--display); }
 .entry-count-label { color: var(--muted); margin-bottom: 1.25rem; }
 .current-prize { margin-bottom: 1rem; }
@@ -824,7 +864,8 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .rank-lists { grid-template-columns: minmax(0, 1fr); }
     .gate { grid-template-columns: minmax(0, 1fr); }
     .gate-room, .gate-small .gate-room { order: -1; min-height: 0; padding: 2.2rem 1.25rem 1.25rem; border-left: 0; border-bottom: var(--wall-w) solid var(--wall); }
-    .gate .vault-room { border-right: 0; }
+    .gate .vault-room, .gate .wheel-room { border-right: 0; }
+    .wheel-frame { width: min(100%, 380px); }
     .gate.calc { grid-template-columns: minmax(0, 1fr); }
     .sell { grid-template-columns: minmax(0, 1fr); }
     .sell-counter { border-left: 0; border-top: var(--wall-w) solid var(--wall); }
@@ -907,6 +948,13 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
     .stack tr { padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
     .stack th, .stack td { border: 0; padding: 0.15rem 0; }
     .stack td[data-label]::before { content: attr(data-label) ': '; color: var(--muted); }
+}
+
+@media (max-width: 560px) {
+    .wheel-notice { left: 0; right: 0; bottom: 0; max-width: none; gap: 0.7rem; padding: 0.7rem 0.3rem 0.7rem 0.9rem; border-width: 5px 0 0; border-color: var(--action); border-radius: 0; }
+    .wheel-notice p { font-size: 0.92rem; }
+    .wheel-notice strong { font-size: 1rem; }
+    .wheel-notice .btn { padding: 0.5rem 0.75rem; }
 }
 
 @media (max-width: 380px) {

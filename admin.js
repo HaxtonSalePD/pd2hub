@@ -167,6 +167,7 @@ async function loadGiveawayAdmin() {
         panel.hidden = false;
         renderAdminData(data);
         loadReports();
+        loadWheelAdmin();
         loadTraffic();
         loadSignIns();
     } catch (err) {
@@ -174,6 +175,7 @@ async function loadGiveawayAdmin() {
         panel.hidden = true;
         document.getElementById('trafficPanel').hidden = true;
         document.getElementById('signInPanel').hidden = true;
+        document.getElementById('wheelPanel').hidden = true;
     }
 }
 
@@ -254,125 +256,154 @@ async function dismissReports(listingId) {
     }
 }
 
-// --- PRIZE PICKER ---
-let prizePool = []; // [{ item, quantity }]
-let prizeInvItems = [];
-
-// The full Steam name, because versions of one skin share the short one
-const poolEntryText = ({ item, quantity }) => (item.marketName || item.name) + (quantity > 1 ? ` ×${quantity}` : '');
-
-function updatePrizeHint() {
-    document.getElementById('prizePickHint').textContent = prizePool.length > 0
-        ? `${prizePool.length} item${prizePool.length === 1 ? '' : 's'} in the pool. Add more, or start the giveaway.`
-        : `${prizeInvItems.length} item${prizeInvItems.length === 1 ? '' : 's'}. Click one to add it to the prize pool.`;
-}
-
-function renderPrizePool() {
-    const list = document.getElementById('prizePoolList');
-    if (prizePool.length === 0) {
-        list.replaceChildren();
-        return;
-    }
-    const header = el('p', 'winner-meta', 'Prize pool:');
-    header.style.marginBottom = '0.4rem';
-    list.replaceChildren(header, ...prizePool.map((entry, i) => {
-        const row = el('div', 'winner-row');
-        const info = el('div', 'winner-info');
-        const name = el('span', 'inv-name', poolEntryText(entry));
-        info.append(name);
-        row.append(info);
-        const removeBtn = el('button', 'btn-small dismiss', 'Remove');
-        removeBtn.type = 'button';
-        removeBtn.title = 'Remove from pool';
-        removeBtn.addEventListener('click', () => {
-            prizePool.splice(i, 1);
-            renderPrizePool();
-            updatePrizeHint();
-            if (prizeInvItems.length) renderPrizeGrid(prizeInvItems);
-        });
-        row.append(removeBtn);
-        return row;
-    }));
-}
+// --- SKIN PICKER ---
+// Collects skins from the admin's own inventory: for a new giveaway, and for the welcome wheel
+// (admin-wheel.js).
+//   grid, hint, list   ids of the inventory, the line above it and the list of picked skins
+//   listTitle          the line above the picked skins
+//   hintText           what the line above the inventory says, given the number of picked skins
+//   failText           what it says when the inventory can't be loaded
+//   canAddMore         picking a skin again adds copies, instead of being refused
+//   onChange           called after every change
+// `saved` holds skins the server already counts as promised here, so taking them out frees them.
 
 // Versions of one skin (condition, Stat Boost) share a name; the full Steam name tells them apart
 function isSameSkin(a, b) {
     return (a.marketName || a.name) === (b.marketName || b.name);
 }
 
-function renderPrizeGrid(items) {
-    const grid = document.getElementById('prizeGrid');
-    grid.replaceChildren(...items.map(item => {
-        // item.available already excludes market listings and the RUNNING giveaway;
-        // also subtract what's sitting in the pool being built right now
-        const pooled = prizePool.find(entry => isSameSkin(entry.item, item))?.quantity || 0;
-        const avail = (item.available ?? item.count) - pooled;
-        if (avail <= 0) return null;
-        const tile = el('div', 'inv-tile');
-        const img = skinImage(item.image, item.imageLarge);
-        if (img) tile.append(img);
-        const name = el('div', 'inv-name', item.name);
-        if (item.color && /^#[0-9a-f]{6}$/i.test(item.color)) tile.style.setProperty('--rarity-color', item.color);
-        tile.append(name);
-        const metaParts = [item.condition, item.rarity, item.statBoost ? 'Stat Boost' : null,
-            avail < item.count ? `${avail} of ${item.count} left` : (item.count > 1 ? `${item.count} left` : null)].filter(Boolean);
-        if (metaParts.length) tile.append(el('div', 'inv-meta', metaParts.join(' · ')));
+// The full Steam name, because versions of one skin share the short one
+const poolEntryText = ({ item, quantity }) => (item.marketName || item.name) + (quantity > 1 ? ` ×${quantity}` : '');
 
-        tile.tabIndex = 0;
-        tile.setAttribute('role', 'button');
-        tile.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tile.click(); } });
-        tile.addEventListener('click', () => {
-            if (prizePool.some(entry => isSameSkin(entry.item, item))) {
-                showToast('That item is already in the prize pool.');
-                return;
-            }
-            let quantity = 1;
-            const left = avail;
-            if (left > 1) {
-                const answer = prompt(`How many? (you have ${left})`, '1');
-                if (answer === null) return;
-                quantity = Math.floor(Number(answer));
-                if (!Number.isInteger(quantity) || quantity < 1 || quantity > left) {
-                    showToast(`Please enter a number between 1 and ${left}.`);
-                    return;
-                }
-            }
-            prizePool.push({ item, quantity });
-            renderPrizePool();
-            renderPrizeGrid(prizeInvItems);
-            updatePrizeHint();
-        });
-        return tile;
-    }).filter(Boolean));
-    grid.style.display = 'grid';
-}
+function createSkinPicker({ grid, hint, list, listTitle, hintText, failText, canAddMore = false, onChange = () => {} }) {
+    const picker = { pool: [], saved: [], render, load }; // pool: [{ item, quantity }]
+    let invItems = null; // null until the inventory is loaded
 
-async function loadPrizeInventory() {
-    const hint = document.getElementById('prizePickHint');
-    const grid = document.getElementById('prizeGrid');
-    hint.textContent = 'Opening your stash… (this can take a few seconds)';
-    showSkeletonTiles(grid);
-    try {
-        const data = await apiRequest('/api/inventory');
-        if (data.items.length === 0) {
-            hint.textContent = 'No tradable PAYDAY 2 items found in your inventory.';
+    const copiesOf = (skins, item) => skins.find(entry => isSameSkin(entry.item, item))?.quantity || 0;
+
+    function render() {
+        renderPool();
+        if (invItems) {
+            renderGrid();
+            document.getElementById(hint).textContent = hintText(picker.pool.length, invItems.length);
+        }
+        onChange();
+    }
+
+    function renderPool() {
+        const box = document.getElementById(list);
+        if (picker.pool.length === 0) {
+            box.replaceChildren();
             return;
         }
-        prizeInvItems = data.items;
-        renderPrizeGrid(prizeInvItems);
-        updatePrizeHint();
-    } catch (err) {
-        hint.textContent = 'Could not load your inventory. You can still type a prize name below.';
-        showToast(err.message);
-    } finally {
-        clearSkeletonTiles(grid);
+        const header = el('p', 'winner-meta', listTitle);
+        header.style.marginBottom = '0.4rem';
+        box.replaceChildren(header, ...picker.pool.map((entry, i) => {
+            const row = el('div', 'winner-row');
+            const info = el('div', 'winner-info');
+            info.append(el('span', 'inv-name', poolEntryText(entry)));
+            row.append(info);
+            const removeBtn = el('button', 'btn-small dismiss', 'Remove');
+            removeBtn.type = 'button';
+            removeBtn.title = 'Remove from pool';
+            removeBtn.addEventListener('click', () => {
+                picker.pool.splice(i, 1);
+                render();
+            });
+            row.append(removeBtn);
+            return row;
+        }));
     }
+
+    function renderGrid() {
+        const box = document.getElementById(grid);
+        // The server leaves out skins with no free copy, also when all copies are promised right here
+        const hidden = picker.saved.filter(({ item }) => !invItems.some(other => isSameSkin(other, item)))
+            .map(({ item, quantity }) => ({ ...item, count: quantity, available: 0 }));
+        box.replaceChildren(...[...invItems, ...hidden].map(item => {
+            // item.available already excludes market listings and everything promised as a prize;
+            // also subtract what's sitting in the pool being built right now
+            const avail = (item.available ?? item.count) + copiesOf(picker.saved, item) - copiesOf(picker.pool, item);
+            if (avail <= 0) return null;
+            const tile = el('div', 'inv-tile');
+            const img = skinImage(item.image, item.imageLarge);
+            if (img) tile.append(img);
+            const name = el('div', 'inv-name', item.name);
+            if (item.color && /^#[0-9a-f]{6}$/i.test(item.color)) tile.style.setProperty('--rarity-color', item.color);
+            tile.append(name);
+            const metaParts = [item.condition, item.rarity, item.statBoost ? 'Stat Boost' : null,
+                avail < item.count ? `${avail} of ${item.count} left` : (item.count > 1 ? `${item.count} left` : null)].filter(Boolean);
+            if (metaParts.length) tile.append(el('div', 'inv-meta', metaParts.join(' · ')));
+
+            tile.tabIndex = 0;
+            tile.setAttribute('role', 'button');
+            tile.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tile.click(); } });
+            tile.addEventListener('click', () => pick(item, avail));
+            return tile;
+        }).filter(Boolean));
+        box.style.display = 'grid';
+    }
+
+    function pick(item, left) {
+        const existing = picker.pool.find(entry => isSameSkin(entry.item, item));
+        if (existing && !canAddMore) {
+            showToast('That item is already in the prize pool.');
+            return;
+        }
+        let quantity = 1;
+        if (left > 1) {
+            const answer = prompt(`How many? (you have ${left})`, '1');
+            if (answer === null) return;
+            quantity = Math.floor(Number(answer));
+            if (!Number.isInteger(quantity) || quantity < 1 || quantity > left) {
+                showToast(`Please enter a number between 1 and ${left}.`);
+                return;
+            }
+        }
+        if (existing) existing.quantity += quantity;
+        else picker.pool.push({ item, quantity });
+        render();
+    }
+
+    async function load() {
+        const line = document.getElementById(hint);
+        const box = document.getElementById(grid);
+        line.textContent = 'Opening your stash… (this can take a few seconds)';
+        showSkeletonTiles(box);
+        try {
+            const data = await apiRequest('/api/inventory');
+            if (data.items.length === 0 && picker.saved.length === 0) {
+                line.textContent = 'No tradable PAYDAY 2 items found in your inventory.';
+                return;
+            }
+            invItems = data.items;
+            render();
+        } catch (err) {
+            line.textContent = failText;
+            showToast(err.message);
+        } finally {
+            clearSkeletonTiles(box);
+        }
+    }
+
+    // Read the inventory again, if it was opened before
+    picker.reload = () => (invItems ? load() : undefined);
+    return picker;
 }
+
+const giveawayPicker = createSkinPicker({
+    grid: 'prizeGrid', hint: 'prizePickHint', list: 'prizePoolList', listTitle: 'Prize pool:',
+    hintText: (picked, owned) => (picked > 0
+        ? `${picked} item${picked === 1 ? '' : 's'} in the pool. Add more, or start the giveaway.`
+        : `${owned} item${owned === 1 ? '' : 's'}. Click one to add it to the prize pool.`),
+    failText: 'Could not load your inventory. You can still type a prize name below.'
+});
 
 // --- START NEW GIVEAWAY ---
 async function startNewGiveaway() {
     const input = document.getElementById('newPrizeName');
     const prizeName = input.value.trim();
+    const prizePool = giveawayPicker.pool;
     const usingPool = prizePool.length > 0;
     if (!usingPool && prizeName.length < 3) {
         showToast('Pick skins for the pool, or enter a prize name (at least 3 characters).');
@@ -407,9 +438,10 @@ async function startNewGiveaway() {
         showToast(data.message);
         input.value = '';
         daysInput.value = '';
-        prizePool = [];
-        renderPrizePool();
-        if (prizeInvItems.length) loadPrizeInventory();
+        giveawayPicker.pool = [];
+        giveawayPicker.render();
+        giveawayPicker.reload();
+        wheelPicker.reload();
         await loadGiveawayAdmin();
     } catch (err) {
         showToast(err.message);
@@ -472,7 +504,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('drawBtn').addEventListener('click', drawWinner);
     document.getElementById('perPrizeChk').addEventListener('change', changeWinners);
     document.getElementById('startGiveawayBtn').addEventListener('click', startNewGiveaway);
-    document.getElementById('pickPrizeBtn').addEventListener('click', loadPrizeInventory);
+    document.getElementById('pickPrizeBtn').addEventListener('click', giveawayPicker.load);
     document.getElementById('cancelGiveawayBtn').addEventListener('click', cancelGiveaway);
     loadGiveawayAdmin();
 });

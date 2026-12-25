@@ -8,7 +8,7 @@
     <title>Giveaway Admin | PD2Hub</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="site.css?v=24">
+    <link rel="stylesheet" href="site.css?v=25">
     <script src="theme.js"></script>
 </head>
 <body>
@@ -192,6 +192,42 @@
                 </section>
             </div>
 
+            <div id="wheelPanel" class="admin-grid" hidden>
+                <section class="section">
+                    <h2>Welcome wheel</h2>
+                    <div class="panel">
+                        <p class="current-prize" id="wheelStatus"></p>
+                        <button type="button" class="btn btn-quiet" id="pickWheelBtn">Pick skins from my inventory</button>
+                        <p class="draw-help" id="wheelPickHint">Pick the skins new players can win. Every copy has the same chance, so 5 copies of a skin are won five times as often as 1.</p>
+                        <div class="inv-grid is-off" id="wheelGrid"></div>
+                        <div id="wheelPoolList"></div>
+                        <div class="field">
+                            <button type="button" class="btn-submit" id="saveWheelBtn" disabled>Save the wheel</button>
+                        </div>
+                        <p class="draw-help">
+                            Every Steam account gets one free spin, and every spin wins a skin. Skins on the wheel, and
+                            skins that were won but not sent yet, can’t be listed on the market. When the wheel is
+                            empty it closes, and players keep their spin until you add more. To close it yourself,
+                            remove every skin and save. <a href="wheel.html">Open the wheel</a> to make a test spin.
+                        </p>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h2>Wheel prizes to send</h2>
+                    <div class="panel">
+                        <div id="wheelWaiting"></div>
+                        <p class="draw-help">
+                            Open the player’s profile before you send a skin: a new, empty account may be
+                            someone’s second one, which the rules don’t allow. Press “Delivered” once the player has
+                            accepted the trade. If nothing happens within 14 days, “Put back” returns the skin
+                            to the wheel. The player doesn’t get a new spin.
+                        </p>
+                        <div id="wheelDone"></div>
+                    </div>
+                </section>
+            </div>
+
         </div>
     </main>
 
@@ -212,9 +248,10 @@
         </div>
     </footer>
 
-    <script src="main.js?v=16"></script>
-    <script src="admin.js?v=8"></script>
-    <script src="admin-traffic.js?v=8"></script>
+    <script src="main.js?v=17"></script>
+    <script src="admin.js?v=9"></script>
+    <script src="admin-wheel.js?v=1"></script>
+    <script src="admin-traffic.js?v=9"></script>
 
 </body>
 </html>

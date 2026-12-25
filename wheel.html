@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://pd2hub-backend.onrender.com; img-src 'self' https://community.cloudflare.steamstatic.com https://community.steamstatic.com https://avatars.steamstatic.com; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome Wheel: One Free Skin | PD2Hub</title>
+    <meta name="description" content="Sign in with Steam and spin the wheel once for free. Every spin wins a PAYDAY 2 weapon skin.">
+    <link rel="canonical" href="https://pd2hub.github.io/wheel.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="The welcome wheel | PD2Hub">
+    <meta property="og:description" content="One free spin for every player, and every spin wins a PAYDAY 2 skin.">
+    <meta property="og:image" content="https://pd2hub.github.io/og-banner.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta property="og:url" content="https://pd2hub.github.io/wheel.html">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="site.css?v=25">
+    <script src="theme.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="topbar">
+        <div class="wrap">
+            <a class="brand" href="index.html" aria-label="PD2Hub home">PD2<b>HUB</b></a>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Menu"></button>
+            <nav class="nav-links" id="navLinks" aria-label="Main">
+                <a href="index.html">Home</a>
+                <a href="market.html">Market</a>
+                <a href="trade.html">Trading</a>
+                <a href="giveaway.html" class="active">Giveaway</a>
+                <a href="invite.html">Invite</a>
+                <a href="rules.html">Rules</a>
+            </nav>
+            <div class="nav-auth" id="navAuthContainer">
+                <a href="#" class="steam-login-btn" id="steamAuthBtn">
+                    <img src="https://community.cloudflare.steamstatic.com/public/images/signinthroughsteam/sits_01.png" width="180" height="35" alt="Sign in through Steam">
+                </a>
+                <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Switch theme"></button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main">
+        <div class="room-head at-vault">
+            <div class="wrap page-head">
+                <div>
+                    <h1>Welcome wheel</h1>
+                    <p>One free spin for every player. Every spin wins a skin.</p>
+                </div>
+            </div>
+            <div class="wall"><span class="door door-bottom"></span></div>
+        </div>
+
+        <div class="wrap section page-end">
+            <div class="gate wheel">
+                <div class="gate-room wheel-room">
+                    <div class="wheel-frame" id="wheelFrame">
+                        <svg class="wheel-face" viewBox="0 0 400 400" aria-hidden="true">
+                            <g id="wheelDisc" class="wheel-disc"></g>
+                            <circle class="wheel-rim" cx="200" cy="200" r="194"/>
+                            <path class="wheel-pointer" d="M182 1H218L200 38Z"/>
+                        </svg>
+                        <!-- The same as the button next to the wheel, for people who click the wheel itself -->
+                        <button type="button" class="wheel-hub" id="wheelHub" tabindex="-1" aria-hidden="true" disabled>Spin</button>
+                    </div>
+                </div>
+
+                <div class="gate-text">
+                    <section aria-live="polite">
+                        <h2 id="wheelTitle">Checking the wheel…</h2>
+                        <div class="prize-row wheel-prize" id="wheelPrize" hidden></div>
+                        <p id="wheelText"></p>
+                    </section>
+
+                    <div id="wheelLogin" hidden>
+                        <a href="#" class="btn steam-login-btn">Sign in through Steam</a>
+                        <p class="form-help">You sign in on Steam’s own page. PD2Hub never sees your password.</p>
+                    </div>
+
+                    <div id="wheelSpin" hidden>
+                        <button type="button" class="btn-submit" id="wheelSpinBtn">Spin the wheel</button>
+                        <p class="form-help" id="wheelTerms">
+                            By spinning you agree to the <a href="rules.html#wheel-rules">wheel rules</a> and confirm that you’re at least 13.
+                            If you’re under 18, a parent or guardian must agree. The spin is always free.
+                        </p>
+                    </div>
+
+                    <form id="wheelClaim" hidden>
+                        <div class="form-group">
+                            <label for="wheelTradeLink">Steam trade URL</label>
+                            <input type="url" id="wheelTradeLink" name="tradelink" placeholder="https://steamcommunity.com/tradeoffer/new/..." required autocomplete="off">
+                            <p class="form-help"><a href="https://steamcommunity.com/my/tradeoffers/privacy" target="_blank" rel="noopener noreferrer">Where do I find my trade URL?</a></p>
+                        </div>
+                        <button type="submit" class="btn-submit" id="wheelClaimBtn">Save trade URL</button>
+                    </form>
+                </div>
+
+                <ol class="gate-steps" aria-label="How it works">
+                    <li><strong>Sign in and spin</strong> Every Steam account gets one free spin, also if you used PD2Hub before.</li>
+                    <li><strong>Tell us your trade URL</strong> That is where your skin goes. Without it, nobody can send you anything.</li>
+                    <li><strong>Accept the trade offer</strong> <a href="https://steamcommunity.com/profiles/76561198251865874" target="_blank" rel="noopener noreferrer">Haxton Sale</a>, who runs this site, sends every skin by hand, so it can take a few days. The offer never asks for anything from you. If one does, it’s a scam.</li>
+                </ol>
+            </div>
+
+            <section class="section" id="wheelStock" hidden>
+                <h2>On the wheel</h2>
+                <p class="lead" id="wheelOdds"></p>
+                <div class="prize-pool wheel-pool" id="wheelPool"></div>
+            </section>
+        </div>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <footer class="site-foot">
+        <div class="wrap">
+            <nav aria-label="Footer">
+                <a href="index.html">Home</a>
+                <a href="market.html">Market</a>
+                <a href="trade.html">Trading</a>
+                <a href="giveaway.html">Giveaway</a>
+                <a href="invite.html">Invite and partners</a>
+                <a href="rules.html">Rules</a>
+                <a href="rules.html#contact">Contact</a>
+            </nav>
+            <p>Built by a fan, for the crew. PAYDAY 2 is a registered trademark of Starbreeze Studios AB. All assets belong to their respective owners.</p>
+        </div>
+    </footer>
+
+    <script src="main.js?v=17"></script>
+    <script src="wheel.js?v=1"></script>
+
+</body>
+</html>

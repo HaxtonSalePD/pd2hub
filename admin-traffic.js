@@ -3,7 +3,7 @@
 // and loadSignIns() once the server has confirmed that this is an admin. Visits exist only as
 // totals; sign-ins are kept with the account for 90 days. See the rules page.
 
-const PAGE_NAMES = { home: 'Home', market: 'Market', giveaway: 'Giveaway', trade: 'Trading', rules: 'Rules', guide: '3-cent guide', invite: 'Invite and partners' };
+const PAGE_NAMES = { home: 'Home', market: 'Market', giveaway: 'Giveaway', trade: 'Trading', rules: 'Rules', guide: '3-cent guide', invite: 'Invite and partners', wheel: 'Welcome wheel' };
 const DEVICE_NAMES = { phone: 'Phone or tablet', computer: 'Computer' };
 const countryNames = new Intl.DisplayNames(['en'], { type: 'region' });
 const countryName = code => code === '??' ? 'Unknown' : countryNames.of(code);

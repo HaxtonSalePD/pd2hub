@@ -1,0 +1,295 @@
+// --- THE WELCOME WHEEL ---
+// Uses apiRequest, getSavedUser, loadMe, showToast, skinImage, isSkinPicture and tradeLinkProblem
+// from main.js. The server decides what a spin wins; this page only turns the wheel to that skin.
+//   Signed out     a sign-in button
+//   Spin left      the wheel can be spun
+//   Spin used      the skin that was won, and the trade URL it goes to
+//   Empty wheel    the spin stays unused until the admin adds skins
+//   Site admin     test spins that win nothing
+
+const SVG = 'http://www.w3.org/2000/svg';
+const WHEEL_SPIN_MS = 6000;    // as long as the turn in site.css (.wheel-disc)
+const WHEEL_TURNS = 6;         // full turns before it stops
+const WHEEL_WIDEST = 30;       // degrees; a skin with a larger share gets several fields
+const WHEEL_RADIUS = 190;
+
+let wheelPrizes = [];
+let wheelFields = [];   // [{ prize, from, to, node }], in degrees clockwise from the top
+let wheelAngle = 0;     // how far the wheel has been turned so far
+let wheelSpinning = false;
+let wheelAdmin = false;
+
+const wheelNode = id => document.getElementById(id);
+const copiesOnWheel = prizes => prizes.reduce((sum, p) => sum + p.quantity, 0);
+const prizeDetails = p => [p.condition, p.rarity, p.statBoost ? 'Stat Boost' : null].filter(Boolean).join(' · ');
+
+// Small chances keep a decimal, so nothing is ever shown as 0%
+function chanceText(quantity, total) {
+    const percent = 100 * quantity / total;
+    const shown = percent >= 10 ? Math.round(percent) : percent >= 0.1 ? Math.round(percent * 10) / 10 : '<0.1';
+    return `${shown}% chance`;
+}
+
+// --- DRAWING ---
+// The fields are as large as the chances really are. A skin with many copies gets several fields,
+// spread around the wheel, that add up to its share.
+function layOutFields(prizes) {
+    const total = copiesOnWheel(prizes);
+    return prizes
+        .flatMap((prize, i) => {
+            const share = 360 * prize.quantity / total;
+            const pieces = Math.ceil(share / WHEEL_WIDEST - 1e-9);
+            return Array.from({ length: pieces }, (_, n) => ({ prize, size: share / pieces, place: (n + 0.5) / pieces + i * 1e-6 }));
+        })
+        .sort((a, b) => a.place - b.place)
+        .map((field, i, all) => {
+            const from = all.slice(0, i).reduce((sum, f) => sum + f.size, 0);
+            return { prize: field.prize, from, to: from + field.size };
+        });
+}
+
+function svgNode(name, attributes) {
+    const node = document.createElementNS(SVG, name);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    return node;
+}
+
+function wheelPoint(degrees, radius) {
+    const a = (degrees - 90) * Math.PI / 180;
+    return `${(200 + radius * Math.cos(a)).toFixed(2)} ${(200 + radius * Math.sin(a)).toFixed(2)}`;
+}
+
+function drawField({ prize, from, to }, index) {
+    const group = svgNode('g', { class: index % 2 ? 'wheel-field odd' : 'wheel-field' });
+    if (/^#[0-9a-f]{6}$/i.test(prize?.color || '')) group.style.setProperty('--rarity-color', prize.color);
+    const size = to - from;
+    group.append(size > 359.9
+        ? svgNode('circle', { cx: 200, cy: 200, r: WHEEL_RADIUS })
+        : svgNode('path', { d: `M200 200L${wheelPoint(from, WHEEL_RADIUS)}A${WHEEL_RADIUS} ${WHEEL_RADIUS} 0 0 1 ${wheelPoint(to, WHEEL_RADIUS)}Z` }));
+
+    // The skin lies along its field with the barrel pointing outwards, as large as the field allows.
+    // It is left out where it would be too small to recognise.
+    if (prize && size >= 9 && isSkinPicture(prize.image)) {
+        const large = isSkinPicture(prize.imageLarge);
+        const middle = 118; // distance from the centre of the wheel
+        const length = Math.min(4.4 * middle * Math.sin(size * Math.PI / 360), 132);
+        const width = length * (large ? 1 : 1.28); // Steam's small pictures have wider empty margins
+        const height = width * 0.75;
+        const picture = svgNode('image', {
+            href: large ? prize.imageLarge : prize.image, width, height, x: 200 - width / 2, y: 200 - middle - height / 2,
+            transform: `rotate(${(from + size / 2).toFixed(2)} 200 200) rotate(90 200 ${200 - middle})`
+        });
+        if (large) picture.addEventListener('error', () => picture.setAttribute('href', prize.image), { once: true });
+        group.append(picture);
+    }
+    return group;
+}
+
+function drawWheel(prizes) {
+    wheelPrizes = prizes;
+    const empty = copiesOnWheel(prizes) === 0;
+    wheelFields = empty
+        ? Array.from({ length: 12 }, (_, i) => ({ prize: null, from: i * 30, to: (i + 1) * 30 }))
+        : layOutFields(prizes);
+    for (const [i, field] of wheelFields.entries()) field.node = drawField(field, i);
+    wheelNode('wheelDisc').replaceChildren(...wheelFields.map(f => f.node));
+    wheelNode('wheelFrame').classList.toggle('no-skins', empty);
+    showStock(prizes);
+}
+
+// The skins under the wheel, the likeliest first, each with its exact chance
+function showStock(prizes) {
+    const total = copiesOnWheel(prizes);
+    wheelNode('wheelStock').hidden = total === 0;
+    wheelNode('wheelOdds').textContent = total === 1 ? 'One skin is left.'
+        : `${total.toLocaleString('en-US')} skins are left. Each one has the same chance, and a skin leaves the wheel when somebody wins it.`;
+    wheelNode('wheelPool').replaceChildren(...[...prizes].sort((a, b) => b.quantity - a.quantity).map(p => {
+        const row = prizeRow(p, p.quantity > 1 ? `${p.name} ×${p.quantity}` : p.name);
+        const chance = document.createElement('div');
+        chance.className = 'wheel-chance';
+        chance.textContent = chanceText(p.quantity, total);
+        row.lastElementChild.append(chance);
+        return row;
+    }));
+}
+
+function prizeRow(prize, title) {
+    const row = document.createElement('div');
+    fillPrizeRow(row, prize, title);
+    return row;
+}
+
+function fillPrizeRow(row, prize, title) {
+    row.classList.add('prize-row');
+    if (/^#[0-9a-f]{6}$/i.test(prize.color || '')) row.style.setProperty('--rarity-color', prize.color);
+    const info = document.createElement('div');
+    const name = document.createElement('div');
+    name.className = 'inv-name';
+    name.textContent = title;
+    const meta = document.createElement('div');
+    meta.className = 'inv-meta';
+    meta.textContent = prizeDetails(prize);
+    info.append(name, meta);
+    const picture = skinImage(prize.image, prize.imageLarge);
+    row.replaceChildren(...(picture ? [picture] : []), info);
+}
+
+// --- WHAT THE PLAYER SEES NEXT TO THE WHEEL ---
+// Shows exactly one of: the sign-in button, the spin button, the trade URL form, or only text
+function showWheelState(title, text, part = null) {
+    wheelNode('wheelTitle').textContent = title;
+    wheelNode('wheelText').textContent = text;
+    wheelNode('wheelPrize').hidden = true;
+    for (const id of ['wheelLogin', 'wheelSpin', 'wheelClaim']) wheelNode(id).hidden = id !== part;
+    const hub = wheelNode('wheelHub');
+    hub.disabled = part !== 'wheelSpin';
+    wheelNode('wheelSpinBtn').disabled = false;
+}
+
+function showWin(win) {
+    if (win.state === 'returned') {
+        showWheelState('Your spin is used', 'You won a skin, but it went back on the wheel because it wasn’t collected in time or the rules were broken.');
+    } else if (win.state === 'delivered') {
+        showWheelState('You already won', 'Your skin was sent to you. Enjoy it, or swap it on the market.');
+    } else {
+        showWheelState('You won a skin', win.hasTradeLink
+            ? 'It will be sent to the trade URL below. Before you accept the offer, check that it asks for nothing from you.'
+            : 'One last step: enter your trade URL within 14 days, so we can send it to you.', 'wheelClaim');
+        wheelNode('wheelClaimBtn').textContent = win.hasTradeLink ? 'Change trade URL' : 'Save trade URL';
+    }
+    fillPrizeRow(wheelNode('wheelPrize'), win.prize, win.prize.name);
+    wheelNode('wheelPrize').hidden = false;
+}
+
+function showWheel({ prizes, win }) {
+    drawWheel(prizes);
+    const open = copiesOnWheel(prizes) > 0;
+    if (win) {
+        showWin(win);
+    } else if (wheelAdmin) {
+        showWheelState('You run this wheel', open
+            ? 'Admins can’t win. A test spin shows what players see, and gives nothing away.'
+            : 'It’s empty, so players can’t spin yet. Put skins on it on the admin page.', open ? 'wheelSpin' : null);
+        wheelNode('wheelSpinBtn').textContent = 'Test spin';
+        wheelNode('wheelTerms').hidden = true;
+    } else if (!open) {
+        showWheelState('The wheel is empty', getSavedUser()
+            ? 'All skins are gone for now. You keep your free spin, so come back when there are new ones.'
+            : 'There are no skins on it right now. Come back soon: your first spin will be free.');
+    } else if (getSavedUser()) {
+        showWheelState('Your spin is ready', 'You get one, and you can’t lose: every field is a skin.', 'wheelSpin');
+    } else {
+        showWheelState('Win your first skin', 'Sign in with Steam and spin once for free. You can’t lose: every field is a skin.', 'wheelLogin');
+    }
+}
+
+// --- SPINNING ---
+// Turns the wheel until the pointer is on a field of this skin, at a random spot inside the field
+function turnTo(marketName) {
+    const fields = wheelFields.filter(f => f.prize.marketName === marketName);
+    const field = fields[Math.floor(Math.random() * fields.length)];
+    const spot = field.from + (field.to - field.from) * (0.12 + 0.76 * Math.random());
+    const now = ((wheelAngle % 360) + 360) % 360;
+    wheelAngle += 360 * WHEEL_TURNS + (((360 - spot - now) % 360) + 360) % 360;
+    wheelNode('wheelDisc').style.transform = `rotate(${wheelAngle}deg)`;
+
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return new Promise(resolve => setTimeout(() => {
+        wheelNode('wheelFrame').classList.add('stopped');
+        field.node.classList.add('won');
+        resolve();
+    }, still ? 0 : WHEEL_SPIN_MS + 150));
+}
+
+// The admin's test spin: the same chances, but only in the browser
+function testSpin() {
+    let ticket = Math.floor(Math.random() * copiesOnWheel(wheelPrizes));
+    const prize = wheelPrizes.find(p => (ticket -= p.quantity) < 0);
+    return { prizes: wheelPrizes, win: { prize } };
+}
+
+async function spinWheel() {
+    if (wheelSpinning) return;
+    wheelSpinning = true;
+    const button = wheelNode('wheelSpinBtn');
+    const label = button.textContent;
+    button.disabled = true;
+    wheelNode('wheelHub').disabled = true;
+    button.textContent = 'Spinning…';
+    try {
+        const result = wheelAdmin ? testSpin() : await apiRequest('/api/wheel/spin', { method: 'POST' });
+        wheelNode('wheelFrame').classList.remove('stopped');
+        drawWheel(result.prizes); // the skins may have changed since the page was opened
+        // On a phone the button is below the wheel, so bring the wheel into view
+        wheelNode('wheelFrame').scrollIntoView({ block: 'nearest' });
+        await turnTo(result.win.prize.marketName);
+        if (wheelAdmin) {
+            showWheelState('Test spin', 'A player would have won this skin. Nothing was given away.', 'wheelSpin');
+            fillPrizeRow(wheelNode('wheelPrize'), result.win.prize, result.win.prize.name);
+            wheelNode('wheelPrize').hidden = false;
+        } else {
+            showWin(result.win);
+            // The wheel stays as it was for this spin, but the list below is up to date
+            showStock(result.prizes.map(p => (p.marketName === result.win.prize.marketName ? { ...p, quantity: p.quantity - 1 } : p))
+                .filter(p => p.quantity > 0));
+        }
+    } catch (err) {
+        showToast(err.message);
+        await loadWheel(); // for example, the spin was already used in another tab
+    } finally {
+        button.textContent = label;
+        wheelSpinning = false;
+    }
+}
+
+// --- WHERE THE SKIN GOES ---
+function tradeLinkSaved() {
+    if (wheelNode('wheelClaim').hidden) return;
+    wheelNode('wheelText').textContent = 'All set. Your skin will be sent to this trade URL. Before you accept the offer, check that it asks for nothing from you.';
+    wheelNode('wheelClaimBtn').textContent = 'Change trade URL';
+}
+
+async function saveWheelTradeLink(event) {
+    event.preventDefault();
+    const tradeLink = wheelNode('wheelTradeLink').value.trim();
+    const problem = tradeLinkProblem(tradeLink, getSavedUser()?.steamId || 0);
+    if (problem) {
+        showToast(problem);
+        return;
+    }
+    const button = wheelNode('wheelClaimBtn');
+    button.disabled = true;
+    try {
+        const data = await apiRequest('/api/me/trade-link', { method: 'POST', body: JSON.stringify({ tradeLink }) });
+        showToast(data.message);
+        tradeLinkSaved();
+    } catch (err) {
+        showToast(err.message);
+    } finally {
+        button.disabled = false;
+    }
+}
+
+async function loadWheel() {
+    const slow = setTimeout(() => {
+        wheelNode('wheelText').textContent = 'Waking the server. This can take up to a minute.';
+    }, 3500);
+    try {
+        const [data, me] = await Promise.all([apiRequest('/api/wheel'), loadMe()]);
+        wheelAdmin = me?.isAdmin === true;
+        showWheel(data);
+    } catch {
+        showWheelState('Could not load the wheel', 'The server did not answer. Reload the page in a minute to try again.');
+    } finally {
+        clearTimeout(slow);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    drawWheel([]);
+    wheelNode('wheelSpinBtn').addEventListener('click', spinWheel);
+    wheelNode('wheelHub').addEventListener('click', spinWheel);
+    wheelNode('wheelClaim').addEventListener('submit', saveWheelTradeLink);
+    document.addEventListener('tradelinksaved', tradeLinkSaved);
+    loadWheel();
+});
