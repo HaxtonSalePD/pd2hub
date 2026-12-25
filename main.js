@@ -116,7 +116,7 @@ function showToast(message) {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
         toast.classList.remove('show');
-    }, 3000);
+    }, Math.max(3000, String(message).length * 60)); // longer messages stay long enough to be read
 }
 
 // --- STEAM AUTHENTICATION ---
