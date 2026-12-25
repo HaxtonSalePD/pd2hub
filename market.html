@@ -17,6 +17,7 @@
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=26">
     <script src="theme.js"></script>
+    <link rel="stylesheet" href="market.css?v=1">
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -156,6 +157,11 @@
                     <h2>The table’s empty</h2>
                     <p>Nobody has a skin up right now. List one of yours and it will be the first thing visitors see.</p>
                     <button type="button" class="btn" id="emptyListBtn">List your skins</button>
+                </div>
+                <div class="empty" id="listingsDown" hidden>
+                    <h2>Nobody at the counter</h2>
+                    <p>The listings could not be loaded. If the server was asleep, it can take up to a minute to wake up.</p>
+                    <button type="button" class="btn" id="retryListingsBtn">Try again</button>
                 </div>
                 <div class="grid" id="listingsGrid"></div>
                 <div class="load-more">
@@ -319,6 +325,22 @@
         </div>
     </main>
 
+    <!-- The large view of one skin (market-view.js) -->
+    <dialog class="view" id="skinView" aria-labelledby="viewTitle">
+        <div class="view-frame" id="viewFrame">
+            <div class="view-show">
+                <div id="viewShow" class="view-lamp"></div>
+                <div class="view-nav">
+                    <button type="button" class="view-step back" id="viewBack" aria-label="Previous skin"></button>
+                    <p class="view-count" id="viewCount" aria-live="polite"></p>
+                    <button type="button" class="view-step" id="viewNext" aria-label="Next skin" autofocus></button>
+                </div>
+            </div>
+            <div class="view-text" id="viewText"></div>
+            <button type="button" class="view-close" id="viewClose" aria-label="Close">×</button>
+        </div>
+    </dialog>
+
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <footer class="site-foot">
@@ -337,7 +359,8 @@
     </footer>
 
     <script src="main.js?v=18"></script>
-    <script src="market.js?v=13"></script>
+    <script src="market.js?v=14"></script>
+    <script src="market-view.js?v=1"></script>
     <script src="market-sell.js?v=5"></script>
 
 </body>

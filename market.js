@@ -1,6 +1,6 @@
 // --- SKIN MARKET PAGE ---
 // Uses getSavedUser, apiRequest, metalText, metalValueText and showToast from main.js.
-// The "List skins" tab is in market-sell.js.
+// The "List skins" tab is in market-sell.js, and the large view of one skin in market-view.js.
 
 const RARITY_CLASSES = {
     Common: 'common',
@@ -10,6 +10,7 @@ const RARITY_CLASSES = {
     Legendary: 'legendary'
 };
 
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let searchTimer;
 let latestRequestId = 0;
 
@@ -37,11 +38,11 @@ function centsInMetal(cents) {
     return metalText(scrap > 90 ? Math.round(scrap / 9) * 9 : scrap);
 }
 
-// Fills in the metal value on cards priced in dollars. Cards can be there before the rate is.
-function showMetalWorth(cards) {
+// Fills in the metal value of a price in dollars. The price can be there before the rate is.
+function showMetalWorth(places) {
     if (!refinedCents) return;
-    for (const card of cards) {
-        const line = card.querySelector('.listing-metal');
+    for (const place of places) {
+        const line = place.querySelector('.listing-metal');
         if (line) line.textContent = `about ${centsInMetal(Number(line.dataset.cents))} in TF2 metal`;
     }
 }
@@ -57,7 +58,7 @@ async function loadMetalRate() {
         document.getElementById('nowKey').hidden = !rate.keyRefined;
         if (rate.keyRefined) document.querySelector('#nowKey strong').textContent = `${rate.keyRefined}\u00a0ref, ${formatPrice(rate.keyCents)}`;
         document.getElementById('metalNow').hidden = false;
-        showMetalWorth(document.querySelectorAll('.listing-card'));
+        showMetalWorth([document.getElementById('viewText')]);
         updatePriceFields(); // the "List skins" tab shows metal values too
     } catch {
         // Everything else works without it, and the next try follows
@@ -174,12 +175,19 @@ function splitName(itemName) {
     return at < 0 ? { weapon: '', skin: itemName } : { weapon: itemName.slice(0, at), skin: itemName.slice(at + 3) };
 }
 
-// The heading holds the full name for screen readers, set in two sizes
-function skinHeading(listing) {
+// The heading holds the full name for screen readers, set in two sizes. With onOpen, it is a button.
+function skinHeading(listing, onOpen) {
     const { weapon, skin } = splitName(listing.itemName);
     const heading = el('h3', 'skin-title');
-    if (weapon) heading.append(el('span', 'skin-weapon', weapon), el('span', 'sr-only', ' | '));
-    heading.append(el('span', 'skin-name', skin));
+    const name = onOpen ? el('button', 'card-open') : heading;
+    if (weapon) name.append(el('span', 'skin-weapon', weapon), el('span', 'sr-only', ' | '));
+    name.append(el('span', 'skin-name', skin));
+    if (onOpen) {
+        name.type = 'button';
+        name.setAttribute('aria-haspopup', 'dialog');
+        name.addEventListener('click', onOpen);
+        heading.append(name);
+    }
     return heading;
 }
 
@@ -242,56 +250,63 @@ function ownerButtons(listing, panelHost) {
     return [soldBtn, removeBtn];
 }
 
-// Browse: one card per listing
-function createListingCard(listing, currentUser) {
-    const card = newCard('listing-card', listing);
-    const show = skinPicture(listing, 'listing-show');
-    if (listing.rarity) show.append(el('span', 'rarity-tag', listing.rarity));
-    if (listing.quantity > 1) show.append(el('span', 'copies-tag', `${listing.quantity} copies`));
+// How the price compares with the Steam Community Market, or null if Steam's price isn't known.
+// The value of metal is an estimate, so the percentage is one too.
+function steamComparison(listing) {
+    if (!(listing.steamPriceCents > 0)) return null;
+    const diff = listing.steamPriceCents - listing.priceCents;
+    const pct = Math.round(Math.abs(diff) / listing.steamPriceCents * 100);
+    const steamPrice = formatPrice(listing.steamPriceCents);
+    if (pct < 3) return { pct: 0, steamPrice, text: `Close to the Steam price (${steamPrice})`, tone: '' };
+    const shown = diff > 0 ? Math.min(pct, 99) : pct; // nothing here is free, so never "100% below"
+    const inWords = `${shown}% ${diff > 0 ? 'below' : 'above'} the Steam price`;
+    return { pct: shown, steamPrice, inWords, text: `${listing.priceScrap > 0 ? 'About ' : ''}${inWords} (${steamPrice})`,
+        badge: `${diff > 0 ? '−' : '+'}${shown}%`, tone: diff > 0 ? 'good' : 'bad' };
+}
 
+// The labels in the corners of the picture
+function cardTags(listing) {
+    const tags = [];
+    if (listing.rarity) tags.push(el('span', 'rarity-tag', listing.rarity));
+    if (listing.quantity > 1) tags.push(el('span', 'copies-tag', `${listing.quantity} copies`));
+    const steam = steamComparison(listing);
+    if (steam?.badge) {
+        const badge = el('span', `discount-badge ${steam.tone}`);
+        const sign = el('span', null, steam.badge);
+        sign.setAttribute('aria-hidden', 'true');
+        badge.append(sign, el('span', 'sr-only', steam.inWords));
+        tags.push(badge);
+    }
+    return tags;
+}
+
+// The card shows the price and what it is paid in; the large view adds the comparisons in words
+function priceBlock(listing, full = false) {
     const inMetal = listing.priceScrap > 0;
+    const steam = steamComparison(listing);
     const cost = el('div', 'listing-cost');
     const priceLine = el('p', inMetal ? 'listing-price in-metal' : 'listing-price', priceText(listing));
     if (inMetal) cost.append(metalPieces(listing.priceScrap));
+    if (!inMetal && steam?.tone === 'good') {
+        const old = el('s', 'steam-price');
+        old.append(el('span', 'sr-only', 'Steam price '), steam.steamPrice);
+        priceLine.append(' ', old);
+    }
     cost.append(priceLine, el('p', 'listing-price-label', inMetal
         ? `in TF2 metal, ${metalValueText(listing.priceCents)}`
         : 'in skins, at Steam prices'));
+    if (!full) return cost;
     if (!inMetal) {
         const metalLine = el('p', 'listing-metal');
         metalLine.dataset.cents = listing.priceCents;
         cost.append(metalLine);
         showMetalWorth([cost]);
     }
+    if (steam) cost.append(el('p', `steam-compare ${steam.tone}`, steam.text));
+    return cost;
+}
 
-    // Comparison with the Steam Community Market: a corner badge for scanning,
-    // plus the Steam price in words so it can be read without hovering
-    if (typeof listing.steamPriceCents === 'number' && listing.steamPriceCents > 0) {
-        const diff = listing.steamPriceCents - listing.priceCents;
-        const pct = Math.round(Math.abs(diff) / listing.steamPriceCents * 100);
-        if (pct >= 3) {
-            show.append(el('span', `discount-badge ${diff > 0 ? 'good' : 'bad'}`, `${diff > 0 ? '−' : '+'}${pct}%`));
-        }
-        const steamPrice = formatPrice(listing.steamPriceCents);
-        if (pct < 3) {
-            cost.append(el('p', 'steam-compare', `Close to the Steam price (${steamPrice})`));
-        } else if (inMetal) {
-            // The value of metal is an estimate, so the percentage is one too
-            cost.append(el('p', `steam-compare ${diff > 0 ? 'good' : 'bad'}`,
-                `About ${pct}% ${diff > 0 ? 'below' : 'above'} Steam’s ${steamPrice}`));
-        } else if (diff > 0) {
-            const old = el('s', 'steam-price');
-            old.append(el('span', 'sr-only', 'Steam price '), steamPrice);
-            priceLine.append(' ', old);
-            cost.append(el('p', 'steam-compare good', `${pct}% below the Steam price`));
-        } else {
-            cost.append(el('p', 'steam-compare bad', `${pct}% above the Steam price (${steamPrice})`));
-        }
-    }
-
-    card.append(show, skinHeading(listing), el('p', 'listing-condition', conditionText(listing)), cost);
-    if (listing.note) card.append(el('p', 'listing-note', listing.note));
-
-    const foot = el('div', 'listing-foot');
+function sellerLink(listing, currentUser) {
     const seller = el('a', 'listing-seller');
     seller.href = `https://steamcommunity.com/profiles/${encodeURIComponent(listing.sellerSteamId)}`;
     seller.target = '_blank';
@@ -301,31 +316,54 @@ function createListingCard(listing, currentUser) {
         const avatar = el('img');
         avatar.src = listing.sellerAvatar;
         avatar.alt = '';
-        avatar.width = 28;
-        avatar.height = 28;
+        avatar.width = 24;
+        avatar.height = 24;
         seller.append(avatar);
     }
     seller.append(el('span', null, isMine(listing, currentUser) ? 'Your listing' : listing.sellerName));
-    foot.append(seller, el('span', 'listing-date', timeAgo(listing.createdAt)));
-    card.append(foot);
+    return seller;
+}
+
+function tradeButton(listing) {
+    if (!listing.tradeLink?.startsWith('https://steamcommunity.com/tradeoffer/new/')) return null;
+    const button = el('a', 'btn-trade-offer', 'Send trade offer');
+    button.href = listing.tradeLink;
+    button.target = '_blank';
+    button.rel = 'noopener noreferrer';
+    return button;
+}
+
+// The form opens inside `actions`. Without a text, the button is only a flag.
+function reportButton(listing, actions, className, text) {
+    const button = el('button', className, text);
+    button.type = 'button';
+    if (!text) {
+        button.title = 'Report this listing';
+        button.setAttribute('aria-label', `Report ${listing.itemName}`);
+    }
+    button.addEventListener('click', () => openReportPanel(actions, listing.id));
+    return button;
+}
+
+// Browse: one card per listing. Clicking it opens the large view (market-view.js).
+function createListingCard(listing, currentUser) {
+    const card = newCard('listing-card', listing);
+    const show = skinPicture(listing, 'listing-show');
+    show.append(...cardTags(listing));
+    card.append(show, skinHeading(listing, () => openSkinView(listing)), el('p', 'listing-condition', conditionText(listing)), priceBlock(listing));
+    if (listing.note) card.append(el('p', 'listing-note', listing.note));
 
     const actions = el('div', 'listing-actions');
+    const foot = el('div', 'listing-foot');
+    foot.append(sellerLink(listing, currentUser), el('span', 'listing-date', timeAgo(listing.createdAt)));
     if (isMine(listing, currentUser)) {
         actions.append(...ownerButtons(listing, actions));
     } else {
-        if (listing.tradeLink && listing.tradeLink.startsWith('https://steamcommunity.com/tradeoffer/new/')) {
-            const tradeBtn = el('a', 'btn-trade-offer', 'Send trade offer');
-            tradeBtn.href = listing.tradeLink;
-            tradeBtn.target = '_blank';
-            tradeBtn.rel = 'noopener noreferrer';
-            actions.append(tradeBtn);
-        }
-        const reportBtn = el('button', 'btn-report', 'Report this listing');
-        reportBtn.type = 'button';
-        reportBtn.addEventListener('click', () => openReportPanel(actions, listing.id));
-        actions.append(reportBtn);
+        const trade = tradeButton(listing);
+        if (trade) actions.append(trade);
+        foot.append(reportButton(listing, actions, 'btn-flag'));
     }
-    card.append(actions);
+    card.append(foot, actions);
     return card;
 }
 
@@ -384,7 +422,62 @@ function placeholderCards(count) {
 
 const LISTINGS_PAGE_SIZE = 100; // matches the server
 let currentPage = 0;
-let shownCount = 0;
+let shownListings = [];      // what the Browse tab shows, in order
+const cardsById = new Map(); // listing id -> { card, content }
+
+const cardOf = id => cardsById.get(id)?.card;
+
+// The cards for these listings. A card that was already made for the same content is used again,
+// so its picture doesn't have to load twice.
+function cardsFor(listings) {
+    const currentUser = getSavedUser();
+    return listings.map(listing => {
+        const content = JSON.stringify(listing);
+        const known = cardsById.get(listing.id);
+        if (known?.content === content) return known.card;
+        const card = createListingCard(listing, currentUser);
+        cardsById.set(listing.id, { card, content });
+        return card;
+    });
+}
+
+// Puts these cards in the grid. Cards that stay glide to their new place, cards that no longer
+// match fade away, and new ones are dealt.
+const GLIDE = { duration: 450, easing: 'cubic-bezier(0.3, 0, 0.1, 1)', id: 'glide' };
+function glideCards(grid, cards) {
+    const old = [...grid.querySelectorAll('.listing-card:not(.leaving)')];
+    const moving = !reducedMotion.matches && !document.hidden && grid.offsetWidth > 0;
+    // Only what is on the screen, or close to it, has to move
+    const near = box => box.bottom > -200 && box.top < window.innerHeight + 200;
+    const before = new Map(moving ? old.map(card => [card, card.getBoundingClientRect()]) : []);
+    const gridBox = grid.getBoundingClientRect();
+    const staying = new Set(cards);
+    const leaving = [...before].filter(([card, box]) => !staying.has(card) && near(box)).map(([card, box]) => {
+        const ghost = card.cloneNode(true);
+        ghost.classList.add('leaving');
+        ghost.inert = true;
+        Object.assign(ghost.style, { left: `${box.left - gridBox.left}px`, top: `${box.top - gridBox.top}px`, width: `${box.width}px`, height: `${box.height}px` });
+        return ghost;
+    });
+
+    for (const card of old) card.getAnimations().filter(a => a.id === 'glide').forEach(a => a.cancel());
+    for (const card of cards) card.classList.toggle('settled', old.includes(card));
+    dealCards(cards.filter(card => !old.includes(card)));
+    grid.replaceChildren(...cards, ...leaving);
+
+    for (const ghost of leaving) {
+        ghost.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(0.92)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' })
+            .finished.finally(() => ghost.remove());
+    }
+    const places = cards.filter(card => before.has(card)).map(card => [card, before.get(card), card.getBoundingClientRect()]);
+    for (const [card, from, to] of places) {
+        const x = from.left - to.left;
+        // A card from far down the page comes in from just outside the screen
+        const y = Math.max(-window.innerHeight, Math.min(window.innerHeight, from.top - to.top));
+        if ((Math.abs(x) < 1 && Math.abs(y) < 1) || !(near(from) || near(to))) continue;
+        card.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], GLIDE);
+    }
+}
 
 // Browse filters: request parameter -> the control that sets it
 const FILTER_CONTROLS = {
@@ -469,7 +562,9 @@ async function loadListings(append = false) {
         loadMoreBtn.disabled = true;
     } else {
         status.textContent = 'Loading listings. If the server was asleep, this can take up to a minute.';
+        document.getElementById('listingsDown').hidden = true;
         if (grid.children.length === 0) grid.replaceChildren(...placeholderCards(8));
+        else if (shownListings.length > 0) grid.classList.add('waiting');
     }
 
     try {
@@ -477,15 +572,18 @@ async function loadListings(append = false) {
         if (requestId !== latestRequestId) return;
 
         fillGateCase(listings);
-        const currentUser = getSavedUser();
-        const cards = dealCards(listings.map(listing => createListingCard(listing, currentUser)));
         if (append) {
-            grid.append(...cards);
+            // A listing can move to the next page while the visitor is looking at this one
+            const known = new Set(shownListings.map(l => l.id));
+            const added = listings.filter(l => !known.has(l.id));
+            grid.append(...dealCards(cardsFor(added)));
+            shownListings = [...shownListings, ...added];
         } else {
-            grid.replaceChildren(...cards);
+            glideCards(grid, cardsFor(listings));
+            shownListings = listings;
         }
         currentPage = page;
-        shownCount = append ? shownCount + listings.length : listings.length;
+        const shownCount = shownListings.length;
         const more = listings.length === LISTINGS_PAGE_SIZE;
         loadMoreBtn.hidden = !more;
         document.getElementById('listingsEmpty').hidden = shownCount > 0 || filtered;
@@ -501,12 +599,15 @@ async function loadListings(append = false) {
         } else {
             // Cards from before would not match the filters that are set now
             status.textContent = err.message;
+            shownListings = [];
             grid.replaceChildren();
             loadMoreBtn.hidden = true;
             document.getElementById('listingsEmpty').hidden = true;
+            document.getElementById('listingsDown').hidden = false;
         }
     } finally {
         loadMoreBtn.disabled = false;
+        if (requestId === latestRequestId) grid.classList.remove('waiting');
     }
 }
 
@@ -718,7 +819,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     // Press "/" anywhere on the Browse tab to jump into the search box
     document.addEventListener('keydown', e => {
-        if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || document.getElementById('skinView').open) return;
         const active = document.activeElement;
         if (active && (active.tagName === 'INPUT' || active.tagName === 'SELECT' || active.tagName === 'TEXTAREA')) return;
         if (document.getElementById('listings').hidden) return;
@@ -729,6 +830,11 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById(id).addEventListener('change', () => loadListings());
     }
     document.getElementById('clearFiltersBtn').addEventListener('click', clearFilters);
+    document.getElementById('retryListingsBtn').addEventListener('click', () => {
+        loadListings();
+        document.getElementById('searchInput').focus({ preventScroll: true }); // the button is gone now
+        if (!refinedCents) loadMetalRate();
+    });
     const filtersBtn = document.getElementById('filtersBtn');
     filtersBtn.addEventListener('click', () => {
         const panel = document.getElementById('filterPanel');

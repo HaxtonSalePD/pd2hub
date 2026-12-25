@@ -1,0 +1,87 @@
+/* PD2Hub: styles only the skin market needs. Everything shared is in site.css. */
+
+/* --- SHORTER, CALMER CARDS --- */
+.card-placeholder { height: 24rem; }
+.grid { position: relative; transition: opacity 0.2s; }
+.grid.waiting { opacity: 0.55; }
+.listing-show { height: 168px; }
+.skin-title { margin-top: 0.8rem; }
+/* The whole card opens the large view; the button on its name also works with a keyboard */
+.card-open { display: block; width: 100%; padding: 0; background: none; border: 0; text-align: left; line-height: 1.15; cursor: pointer; }
+.card-open::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 3px; }
+.card-open:focus-visible { outline: none; }
+.card-open:focus-visible::after { outline: 3px solid var(--link); outline-offset: 3px; }
+.listing-card :is(.listing-seller, .btn-flag, .listing-actions) { position: relative; z-index: 2; }
+.listing-cost { margin-top: 0.65rem; padding-top: 0.6rem; }
+.listing-note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin-top: 0.6rem; }
+.listing-foot { gap: 0.5rem; padding-top: 0.7rem; font-size: 0.95rem; }
+.listing-seller { margin-right: auto; }
+.listing-actions { margin-top: 0.45rem; }
+.listing-card .btn-trade-offer { padding-block: 0.55rem; }
+/* Reporting is one small flag here, and a line of text in the large view */
+.btn-flag { position: relative; flex: none; width: 2.2rem; height: 2.2rem; margin: -0.4rem -0.7rem -0.4rem -0.3rem; background: none; border: 0; border-radius: 3px; color: var(--muted); opacity: 0.6; cursor: pointer; }
+.btn-flag::before { content: ''; position: absolute; left: 0.75rem; top: 0.6rem; width: 2px; height: 1rem; background: currentColor; }
+.btn-flag::after { content: ''; position: absolute; left: calc(0.75rem + 2px); top: 0.6rem; width: 0.65rem; height: 0.55rem; background: currentColor; clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%); }
+.btn-flag:hover, .btn-flag:focus-visible { color: var(--danger); opacity: 1; }
+
+/* A card that was already there glides to its new place instead of being dealt again (see glideCards) */
+.listing-card.settled { animation: none; }
+.listing-card.leaving { position: absolute; margin: 0; pointer-events: none; animation: none; }
+
+/* --- THE LARGE VIEW OF ONE SKIN --- */
+html:has(.view[open]) { overflow: hidden; scrollbar-gutter: stable; }
+.view { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; padding: 1rem; background: none; border: 0; color: inherit; overflow: hidden; }
+.view[open] { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
+.view::backdrop { background: rgba(10, 9, 13, 0.78); animation: view-dim 0.25s ease-out; }
+@keyframes view-dim { from { opacity: 0; } }
+.view-frame { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1.4fr) minmax(0, 1fr); width: min(100%, 1080px); max-height: 100%; border: calc(var(--wall-w) + 3px) solid var(--wall); background: var(--ground); touch-action: pan-y; }
+.view-show { position: relative; display: grid; place-items: center; min-width: 0; min-height: min(31rem, 70vh); overflow: hidden; border-right: var(--wall-w) solid var(--wall);
+    background-color: var(--well);
+    background-image: radial-gradient(ellipse 80% 75% at 50% 100%, color-mix(in srgb, var(--rarity-color) 62%, transparent), transparent), linear-gradient(var(--paper-line) 1px, transparent 1px), linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
+    background-size: auto, 28px 28px, 28px 28px; }
+.view-lamp { position: absolute; inset: 0; display: grid; place-items: center; perspective: 900px; }
+.view-show .copies-tag { display: none; } /* listed with the details */
+.view-show .listing-img { width: 100%; height: auto; max-height: 100%; scale: 1.25; translate: none; filter: drop-shadow(0 22px 16px rgba(0, 0, 0, 0.5)); transition: transform 0.25s ease-out; }
+.view-show .listing-img.sharp { scale: 1; }
+.view-show .rarity-tag { left: 1rem; top: 1rem; font-size: 1rem; }
+.view-show .discount-badge { right: 1rem; top: 1rem; font-size: 1.35rem; }
+.view-nav { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 0.8rem; }
+.view-step { position: relative; width: 3rem; height: 3rem; border: 2px solid var(--line); border-radius: 3px; background: var(--ground); cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
+.view-step:hover { border-color: var(--action); background: var(--raised); }
+.view-step::before { content: ''; position: absolute; left: 50%; top: 50%; width: 0.8rem; height: 0.8rem; border: solid currentColor; border-width: 3px 3px 0 0; translate: -65% -50%; rotate: 45deg; }
+.view-step.back::before { translate: -35% -50%; rotate: 225deg; }
+.view-count { padding: 0.15rem 0.7rem; border-radius: 3px; background: var(--ground); font-weight: 600; font-variant-numeric: tabular-nums; }
+.view-close { position: absolute; right: 0.6rem; top: 0.6rem; z-index: 3; width: 2.75rem; height: 2.75rem; background: var(--ground); border: 0; border-radius: 3px; font-size: 1.9rem; line-height: 1; color: var(--muted); cursor: pointer; }
+.view-close:hover { color: var(--text); background: var(--raised); }
+.view-text { min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: clamp(1.1rem, 2.6vw, 1.9rem); }
+.view-text .skin-title { margin: 0; padding-right: 2.5rem; }
+.view-text .skin-weapon { font-size: 1rem; }
+.view-text .skin-name { font-size: clamp(2.1rem, 3.6vw, 2.9rem); line-height: 0.95; }
+.view-text .listing-cost { margin-top: 1rem; padding-top: 0.9rem; }
+.view-text .listing-price { font-size: 2.1rem; }
+.view-text .listing-price.in-metal { font-size: 1.6rem; }
+.view-text .listing-note { display: block; margin-top: 1rem; font-size: 1rem; color: var(--text); }
+.view-facts { margin-top: 1rem; border-top: 1px solid var(--line); }
+.view-facts > div { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.42rem 0; border-bottom: 1px solid var(--line); }
+.view-facts dt { color: var(--muted); }
+.view-facts dd { min-width: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.view-text .listing-seller { justify-content: flex-end; margin: 0; color: var(--link); }
+.view-text .listing-actions { margin-top: 1.1rem; }
+.view-text .btn-trade-offer { padding-block: 0.85rem; font-size: 1.15rem; }
+.view-text .form-help { margin-top: 0; text-align: center; text-wrap: balance; }
+.view-text .view-report { margin-top: 0.8rem; }
+
+@media (max-width: 760px) {
+    .view { padding: 0; }
+    .view-frame { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); width: 100%; height: 100%; border-width: 0; }
+    .view-show { min-height: min(17rem, 38vh); border-right: 0; border-bottom: 4px solid var(--rarity-color); }
+    .view-show .rarity-tag { left: 0.7rem; top: 0.7rem; }
+    .view-show .discount-badge { right: 4rem; top: 0.9rem; font-size: 1.15rem; }
+    .view-text { padding-bottom: 2rem; }
+    .view-text .skin-title { padding-right: 0; }
+}
+/* A phone held sideways: both halves next to each other, and lower */
+@media (max-height: 480px) and (min-width: 560px) {
+    .view-frame { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); height: 100%; }
+    .view-show { min-height: 0; }
+}
