@@ -697,7 +697,8 @@ async function loadGiveawayInfo() {
     };
     const request = ++giveawayRequest;
     const slow = setTimeout(() => { if (!giveawayShown) say(SERVER_WAKING); }, SERVER_SLOW_MS);
-    const data = await keepTrying(() => apiRequest('/api/giveaway').finally(() => clearTimeout(slow)), (err, again) => {
+    const load = async () => (request === giveawayRequest ? apiRequest('/api/giveaway').finally(() => clearTimeout(slow)) : null);
+    const data = await keepTrying(load, (err, again) => {
         if (giveawayShown || request !== giveawayRequest) return;
         document.dispatchEvent(new CustomEvent('giveawayinfo', { detail: null }));
         // Never leave a made-up prize on screen when the server can't be reached
@@ -873,6 +874,7 @@ async function handleGiveawaySubmit(event) {
             body: JSON.stringify({ tradeLink: tradeLinkInput.value.trim() })
         });
         entered = true;
+        tradeLinkInput.nextElementSibling.textContent = ''; // a problem from an earlier try
         showToast(data.message || 'Entry received! Good luck.');
         markGiveawayEntered();
         loadGiveawayInfo(); // refresh the "N heisters have entered" line
