@@ -36,6 +36,13 @@ function initNavToggle() {
             const open = navLinks.classList.toggle('active');
             navToggle.setAttribute('aria-expanded', String(open));
         });
+        // An open list inside the menu closes first (see initNavMenu)
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape' || !navLinks.classList.contains('active') || navLinks.querySelector('.nav-menu:not([hidden])')) return;
+            navLinks.classList.remove('active');
+            navToggle.setAttribute('aria-expanded', 'false');
+            navToggle.focus();
+        });
     }
 }
 
@@ -225,8 +232,10 @@ function initSteamLoginLink() {
     for (const button of buttons) button.href = `https://steamcommunity.com/openid/login?${query}`;
 }
 
+let shownLogin = null; // the login token this page was drawn for
 function renderSteamUserBadge() {
     const savedUser = getSavedUser();
+    shownLogin = savedUser?.token || null;
     const authContainer = document.getElementById('navAuthContainer');
     const themeBtn = document.getElementById('themeToggleBtn');
     const usernameInput = document.getElementById('username');
@@ -265,6 +274,11 @@ function renderSteamUserBadge() {
         if (themeBtn) authContainer.appendChild(themeBtn);
     }
 }
+
+// The Back button can bring back a page exactly as it was left, from before a sign-in or a logout
+window.addEventListener('pageshow', event => {
+    if (event.persisted && (getSavedUser()?.token || null) !== shownLogin) window.location.reload();
+});
 
 // Forgets the login on this device, and has the server end it on every other device too
 const LOGOUT_WAIT_MS = 15000; // the free server may have to wake up first
@@ -321,7 +335,31 @@ function clearSkeletonTiles(grid) {
 
 // --- BACKEND REQUESTS ---
 
+// On the free plan the server sleeps while nobody uses it, and then needs up to a minute to start
+const SERVER_SLOW_MS = 3500;
+const SERVER_WAKING = 'Waking the server. This can take up to a minute.';
+const SERVER_AWAY = 'Could not reach the server. Please try again in a minute.';
+const RETRY_WAITS_MS = [8000, 15000, 30000, 60000];
+
+// Loads something a page can't do without. If the server is away, it asks again by itself a few times,
+// but not if the server said no, for example because of too many requests. onFail(error, again) is
+// called after every failed try; `again` says whether another one follows. Returns null after the last.
+async function keepTrying(load, onFail = () => {}) {
+    for (let attempt = 0; ; attempt++) {
+        try {
+            return await load();
+        } catch (err) {
+            const again = (err.status === 0 || err.status >= 500) && attempt < RETRY_WAITS_MS.length;
+            onFail(err, again);
+            if (!again) return null;
+            await new Promise(resolve => setTimeout(resolve, RETRY_WAITS_MS[attempt]));
+        }
+    }
+}
+const failText = (err, again) => (again ? 'The server did not answer. Trying again…' : err.message);
+
 // Calls the backend with the login token attached. Throws an Error with the server's message on failure.
+// Its `status` is the server's answer, or 0 if there was none.
 async function apiRequest(path, options = {}) {
     const user = getSavedUser();
     const headers = { ...(options.headers || {}) };
@@ -333,7 +371,7 @@ async function apiRequest(path, options = {}) {
         response = await fetch(`${BACKEND_URL}${path}`, { ...options, headers });
     } catch (err) {
         console.error(err);
-        throw new Error('Error connecting to backend server.');
+        throw Object.assign(new Error(SERVER_AWAY), { status: 0 });
     }
 
     const data = await response.json().catch(() => ({}));
@@ -342,7 +380,7 @@ async function apiRequest(path, options = {}) {
         if (user || loginExpired) handleExpiredSession();
     }
     if (!response.ok) {
-        throw new Error(data.error || 'Request failed.');
+        throw Object.assign(new Error(data.error || SERVER_AWAY), { status: response.status });
     }
     return data;
 }
@@ -362,7 +400,11 @@ let mePromise = null;
 function loadMe() {
     if (!getSavedUser()) return Promise.resolve(null);
     if (!mePromise) {
-        mePromise = apiRequest('/api/me').catch(() => null);
+        // Without an answer, whoever needs it next asks again
+        mePromise = keepTrying(() => apiRequest('/api/me')).then(me => {
+            if (!me) mePromise = null;
+            return me;
+        });
     }
     return mePromise;
 }
@@ -461,13 +503,14 @@ async function showWheelNotice() {
     // Not on the page of the wheel itself, and not on a friend's invite link: that friend is only
     // counted for people who sign in there
     if (/\/(wheel|admin)(\.html)?$/.test(window.location.pathname) || invitedBy() || !document.getElementById('navLinks')) return;
+    let closed = null;
+    try { closed = localStorage.getItem(WHEEL_NOTICE_KEY); } catch {}
+    if (closed === 'guest' && !getSavedUser()) return;
     let kind = null;
     try {
         if (getSavedUser()) kind = (await loadMe())?.wheel;
         else if ((await apiRequest('/api/wheel')).prizes.length > 0) kind = 'guest';
     } catch {} // the server did not answer: no notice
-    let closed = null;
-    try { closed = localStorage.getItem(WHEEL_NOTICE_KEY); } catch {}
     if (!Object.hasOwn(WHEEL_NOTICES, kind || '') || closed === kind) return;
 
     const [title, text] = WHEEL_NOTICES[kind];
@@ -503,6 +546,7 @@ async function showWheelNotice() {
     // It soon folds up, so it doesn't cover the page. A skin that still needs a trade URL stays readable.
     if (kind === 'claim') return;
     const fold = () => card.classList.add('folded');
+    if (window.matchMedia('(max-width: 640px)').matches) return fold(); // it would lie on buttons there
     setTimeout(fold, WHEEL_NOTICE_OPEN_MS);
     window.addEventListener('scroll', fold, { once: true, passive: true });
 }
@@ -567,8 +611,14 @@ function metalValueText(cents) {
 // Steam has two pictures of most skins: a small one that always works, and one about three
 // times larger. The large one is used where there is one (class "sharp"; it has narrower
 // margins), and the small one takes over if it can't be loaded. Returns null without a picture.
-const isSkinPicture = url => typeof url === 'string' && url.startsWith('https://community.cloudflare.steamstatic.com/economy/image/');
-function skinImage(small, large) {
+// Steam moved these pictures. The old address, which older listings and prizes still have, only sends
+// the browser on to the new one, so the new one is used straight away.
+// `size`, such as 256x128, asks Steam for a smaller copy of the large picture, for places where it is tiny.
+const SKIN_PICTURES = 'https://community.steamstatic.com/economy/image/';
+const OLD_SKIN_PICTURES = 'https://community.cloudflare.steamstatic.com/economy/image/';
+const isSkinPicture = url => typeof url === 'string' && (url.startsWith(SKIN_PICTURES) || url.startsWith(OLD_SKIN_PICTURES));
+const skinAddress = url => url.replace(OLD_SKIN_PICTURES, SKIN_PICTURES);
+function skinImage(small, large, size) {
     if (!isSkinPicture(small)) return null;
     const img = document.createElement('img');
     img.alt = '';
@@ -578,11 +628,11 @@ function skinImage(small, large) {
         img.className = 'sharp';
         img.addEventListener('error', () => {
             img.classList.remove('sharp');
-            img.src = small;
+            img.src = skinAddress(small);
         }, { once: true });
-        img.src = large;
+        img.src = skinAddress(large) + (size ? `/${size}` : '');
     } else {
-        img.src = small;
+        img.src = skinAddress(small);
     }
     return img;
 }
@@ -592,7 +642,7 @@ function skinImage(small, large) {
 const VAULT_PLACES = 6;
 function fillVault(inside, giveaway) {
     const prizes = Array.isArray(giveaway.prizes) ? giveaway.prizes : [{ image: giveaway.prizeImage }];
-    const pictures = prizes.map(p => skinImage(p.image, p.imageLarge)).filter(Boolean);
+    const pictures = prizes.map(p => skinImage(p.image, p.imageLarge, prizes.length > 1 ? '256x128' : undefined)).filter(Boolean);
     const shown = pictures.length > VAULT_PLACES ? pictures.slice(0, VAULT_PLACES - 1) : pictures;
     const items = [...shown];
     if (shown.length < pictures.length) {
@@ -690,9 +740,8 @@ async function loadGiveawayInfo() {
         } else {
             // Single prize (or free text)
             prizeEl.textContent = data.prizeName;
-            if (imgEl && typeof data.prizeImage === 'string'
-                && data.prizeImage.startsWith('https://community.cloudflare.steamstatic.com/economy/image/')) {
-                imgEl.src = data.prizeImage;
+            if (imgEl && isSkinPicture(data.prizeImage)) {
+                imgEl.src = skinAddress(data.prizeImage);
                 imgEl.style.display = 'block';
             }
             const singleSteam = data.prizes?.[0]?.steamPriceCents;

@@ -326,6 +326,7 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 .chip { --chip: var(--action); background: none; border: 2px solid var(--line); border-radius: 3px; padding: 0.4rem 0.95rem; font-weight: 600; cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
 .chip:not([data-rarity=""])::before { content: ''; display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.5rem; background: var(--chip); }
 .chip:hover { border-color: var(--chip); }
+.chip:focus-visible { outline-offset: -3px; } /* outside, the swiped row on phones would cut it off */
 .chip[aria-pressed="true"] { border-color: var(--chip); background: color-mix(in srgb, var(--chip) 24%, transparent); }
 /* Steam's own colours for PAYDAY 2 rarities, the same as on the cards */
 .chip-common { --chip: #2360d8; }
@@ -539,6 +540,8 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; flex: none; accent-color
 #linkState { margin-left: 0.4rem; font-weight: 700; }
 #linkState.good { color: var(--good); }
 #linkState.needed { color: var(--danger); }
+:root[data-theme="light"] #linkState.good { color: #14532b; }
+:root[data-theme="light"] #linkState.needed { color: #8f1d17; }
 .sell .btn-submit { margin-top: 0.6rem; padding-block: 1.05rem; font-size: 1.25rem; }
 .list-result { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.5rem 1.5rem; margin-top: 1.25rem; padding: 1.1rem 1.4rem; border-left: 5px solid var(--good); border-radius: 3px; background: var(--raised); }
 .list-result > :not(h3, button) { grid-column: 1 / -1; margin: 0; }
@@ -755,7 +758,7 @@ body:has(.wheel-notice) .site-foot { padding-bottom: 4.5rem; }
 .calc-room { grid-template-rows: auto 1fr auto; gap: 1.2rem; }
 .calc-live { justify-self: end; display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; font-weight: 600; }
 .calc-live::before { content: ''; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--muted); }
-.calc-live[data-state="live"]::before { background: var(--good); animation: live-pulse 2.4s ease-out infinite; }
+.calc-live[data-state="live"]::before { background: var(--good); animation: live-pulse 2.4s ease-out 3; }
 @keyframes live-pulse { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 65%, transparent); } 70%, to { box-shadow: 0 0 0 0.6rem transparent; } }
 /* The table and its two chairs, seen from above like the drawing at the top of the page */
 .calc-table { position: relative; align-self: stretch; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0.5rem 0.4rem; container-type: inline-size; width: calc(100% - 7rem); min-height: 12rem; padding: 1.1rem 0.8rem; border: 3px solid var(--tone); background: color-mix(in srgb, var(--ground) 82%, var(--tone)); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28); }
@@ -841,12 +844,13 @@ body:has(.wheel-notice) .site-foot { padding-bottom: 4.5rem; }
 .solo .btn { margin-top: 1.75rem; align-self: flex-start; }
 
 /* --- SMALLER SCREENS --- */
+/* In em where the menu folds up, so that it also does for people who set larger text in their browser */
 /* An admin's menu has two more links. Where it gets tight, they stand closer together and the name goes */
-@media (min-width: 961px) and (max-width: 1160px) {
+@media (min-width: 60.0625em) and (max-width: 72.5em) {
     .nav-links:has(> a[href="private.html"]) :is(a, .nav-group > button) { padding-inline: 0.5rem; white-space: nowrap; }
     .nav-links:has(> a[href="private.html"]) + .nav-auth .user-badge span { display: none; }
 }
-@media (max-width: 960px) {
+@media (max-width: 60em) {
     #mineTiles { grid-template-columns: 1fr 1fr; }
     .room-hall, .room-vault { grid-column: 1 / -1; }
     .room-vault { min-height: 0; }
@@ -892,7 +896,7 @@ body:has(.wheel-notice) .site-foot { padding-bottom: 4.5rem; }
     .gate-steps li + li { border-left: 0; border-top: 1px solid var(--line); }
 }
 
-@media (max-width: 960px) {
+@media (max-width: 60em) {
     .topbar .wrap { flex-wrap: wrap; gap: 0 0.6rem; }
     .nav-toggle, .nav-auth { margin-block: 0.6rem; }
     .nav-toggle { display: grid; order: 3; }
@@ -914,6 +918,7 @@ body:has(.wheel-notice) .site-foot { padding-bottom: 4.5rem; }
 
 @media (max-width: 640px) {
     .wrap { width: calc(100% - 2rem); }
+    .page-head { padding-block: 1.6rem 1.25rem; }
     .user-badge span, .room .door, .room-head .drawing { display: none; }
     .room-head .door, .room-head:is(.at-vault, .at-market, .at-trade, .at-crew) .door { right: 1.25rem; }
     .room-vault { column-gap: 1.25rem; }
@@ -979,6 +984,16 @@ body:has(.wheel-notice) .site-foot { padding-bottom: 4.5rem; }
     .nav-auth { gap: 0.4rem; }
     .nav-toggle, .theme-toggle-btn { width: 2.5rem; }
     .steam-login-btn img { width: 112px; }
+}
+
+/* High-contrast mode of Windows: it replaces our colours, so these need another way to be seen */
+@media (forced-colors: active) {
+    .nav-toggle::before, .theme-toggle-btn::before, .btn-flag::before, .btn-flag::after, .switch input[type="checkbox"], .switch input[type="checkbox"]::before { forced-color-adjust: none; }
+    .nav-toggle, .theme-toggle-btn, .btn-flag { color: ButtonText; }
+    .switch input[type="checkbox"] { background: GrayText; }
+    .switch input[type="checkbox"]:checked { background: Highlight; }
+    .market-tab.active, .nav-links .active { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 0.4em; }
+    .chip[aria-pressed="true"], .pay-option:has(:checked) { outline: 3px solid Highlight; }
 }
 
 @media (prefers-reduced-motion: reduce) {
