@@ -85,6 +85,8 @@ function armButton(btn, confirmLabel, action) {
     };
     let armed = false;
     let timer = null;
+    // Holding Enter down presses a button many times, which must not count as the second click
+    btn.addEventListener('keydown', event => { if (event.repeat) event.preventDefault(); });
     btn.addEventListener('click', () => {
         if (!armed) {
             armed = true;
@@ -119,7 +121,7 @@ function toggleInlinePanel(actions, build) {
     input?.addEventListener('keydown', event => {
         if (event.key !== 'Enter') return;
         event.preventDefault();
-        panel.querySelector('.primary').click();
+        if (!event.repeat) panel.querySelector('.primary').click(); // only a new press, not the one that opened this
     });
     input?.focus();
 }
@@ -627,7 +629,8 @@ async function loadListings(append = false) {
             const known = new Set(shownListings.map(l => l.id));
             const added = listings.filter(l => !known.has(l.id));
             grid.append(...dealCards(cardsFor(added)));
-            if (pressed && added.length > 0) cardOf(added[0].id).querySelector('.card-open').focus({ preventScroll: true });
+            // Unless the visitor went on to something else, such as the search box
+            if (pressed && added.length > 0 && [document.body, loadMoreBtn].includes(document.activeElement)) cardOf(added[0].id).querySelector('.card-open').focus({ preventScroll: true });
             shownListings = [...shownListings, ...added];
         } else {
             glideCards(grid, cardsFor(listings));
@@ -657,7 +660,11 @@ async function loadListings(append = false) {
             document.getElementById('listingsDown').hidden = false;
             // Besides the button, the page tries again by itself, unless something else was loaded since
             if ((err.status === 0 || err.status >= 500) && failedLoads < RETRY_WAITS_MS.length) {
-                setTimeout(() => { if (requestId === latestRequestId) loadListings(); }, RETRY_WAITS_MS[failedLoads++]);
+                setTimeout(() => {
+                    if (requestId !== latestRequestId) return;
+                    loadListings();
+                    if (!refinedCents) loadMetalRate();
+                }, RETRY_WAITS_MS[failedLoads++]);
             }
         }
     } finally {
@@ -750,7 +757,8 @@ async function loadMyListings() {
     const request = ++myListingsRequest;
     const slow = setTimeout(() => { if (request === myListingsRequest) status.textContent = SERVER_WAKING; }, SERVER_SLOW_MS);
     // Asked again every time, because the admin can give a promotion while this page is open
-    const load = () => Promise.all([apiRequest('/api/listings/mine'), apiRequest('/api/me').catch(() => null)]).finally(() => clearTimeout(slow));
+    const load = async () => (request !== myListingsRequest ? null
+        : Promise.all([apiRequest('/api/listings/mine'), apiRequest('/api/me').catch(() => null)]).finally(() => clearTimeout(slow)));
     const answers = await keepTrying(load, (err, again) => { if (request === myListingsRequest) status.textContent = failText(err, again); });
     if (!answers || request !== myListingsRequest) return;
     const [listings, me] = answers;
@@ -827,7 +835,7 @@ async function promoteListing(listing) {
         showToast(data.message);
         loadListings();
     });
-    await loadMyListings();
+    loadMyListings(); // not awaited: the form closes now, however long this takes
 }
 
 function renderMyTiles() {
