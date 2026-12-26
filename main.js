@@ -685,145 +685,156 @@ function showWinnerCount(data, prizeCount) {
 }
 
 let countdownTimer = null;
+let giveawayShown = false; // an answer is on the page: a failed refresh must not wipe it out
+let giveawayRequest = 0;   // only the newest one counts
 async function loadGiveawayInfo() {
     const prizeEl = document.getElementById('prizeName');
     if (!prizeEl) return;
-    try {
-        const data = await apiRequest('/api/giveaway');
-        // Runs after the texts below are in place, whichever way this function ends
-        queueMicrotask(() => document.dispatchEvent(new CustomEvent('giveawayinfo', { detail: data })));
-
-        if (data.active === false) {
-            markGiveawayClosed();
-            return;
-        }
-
-        const imgEl = document.getElementById('prizeImage');
-        const metaEl = document.getElementById('prizeMeta');
-        const poolEl = document.getElementById('prizePool');
-
-        if (Array.isArray(data.prizes) && data.prizes.length > 1 && poolEl) {
-            // Several prizes: show the pool as a list
-            const total = data.prizes.reduce((sum, p) => sum + (p.quantity || 1), 0);
-            prizeEl.textContent = data.titleCustom ? data.prizeName : `Prize pool: ${total} items`;
-            poolEl.replaceChildren(...data.prizes.map(p => {
-                const row = document.createElement('div');
-                row.className = 'prize-row';
-                if (typeof p.color === 'string' && /^#[0-9a-f]{6}$/i.test(p.color)) row.style.setProperty('--rarity-color', p.color);
-                const picture = skinImage(p.image, p.imageLarge);
-                if (picture) row.append(picture);
-                const info = document.createElement('div');
-                const name = document.createElement('div');
-                name.textContent = p.quantity > 1 ? `${p.name} ×${p.quantity}` : p.name;
-                name.className = 'inv-name';
-                info.append(name);
-                const parts = [p.condition, p.rarity, p.statBoost ? 'Stat Boost' : null,
-                    p.steamPriceCents > 0 ? `~${centsToUsd(p.steamPriceCents)} on Steam` : null].filter(Boolean);
-                if (parts.length) {
-                    const meta = document.createElement('div');
-                    meta.textContent = parts.join(' · ');
-                    meta.className = 'inv-meta';
-                    info.append(meta);
-                }
-                row.append(info);
-                return row;
-            }));
-            const knownValue = data.prizes.reduce((sum, p) =>
-                sum + (p.steamPriceCents > 0 ? p.steamPriceCents * (p.quantity || 1) : 0), 0);
-            if (knownValue > 0) {
-                const totalRow = document.createElement('div');
-                totalRow.textContent = `Combined Steam value: ~${centsToUsd(knownValue)}`;
-                totalRow.className = 'prize-total';
-                poolEl.append(totalRow);
-            }
-            poolEl.style.display = 'grid';
-        } else {
-            // Single prize (or free text)
-            prizeEl.textContent = data.prizeName;
-            if (imgEl && isSkinPicture(data.prizeImage)) {
-                imgEl.src = skinAddress(data.prizeImage);
-                imgEl.style.display = 'block';
-            }
-            const singleSteam = data.prizes?.[0]?.steamPriceCents;
-            const metaParts = [data.prizeCondition, data.prizeRarity, data.prizeStatBoost ? 'Stat Boost' : null,
-                singleSteam > 0 ? `~${centsToUsd(singleSteam * (data.prizes[0].quantity || 1))} on Steam` : null].filter(Boolean);
-            // Custom title over a single skin: keep the skin's own name visible too
-            if (data.titleCustom && data.prizes?.[0]) {
-                const p = data.prizes[0];
-                metaParts.unshift(p.quantity > 1 ? `${p.name} ×${p.quantity}` : p.name);
-            }
-            if (metaEl && metaParts.length) {
-                metaEl.textContent = metaParts.join(' · ');
-                metaEl.style.display = 'block';
-            }
-        }
-        showWinnerCount(data, (data.prizes || []).reduce((sum, p) => sum + (p.quantity || 1), 0));
-        const lastEl = document.getElementById('lastWinner');
-        if (lastEl && data.lastWinner) {
-            lastEl.replaceChildren();
-            if (isSteamAvatar(data.lastWinner.avatar)) {
-                const av = document.createElement('img');
-                av.src = data.lastWinner.avatar;
-                av.alt = '';
-                av.width = 22;
-                av.height = 22;
-                av.className = 'winner-avatar';
-                lastEl.append(av);
-            }
-            lastEl.append(`Last winner: ${data.lastWinner.username}`
-                + (data.lastWinner.prize ? `, won ${data.lastWinner.prize}` : '')
-                + ` (${new Date(data.lastWinner.drawnAt).toLocaleDateString()})`);
-            lastEl.style.display = 'block';
-        }
-        const endsEl = document.getElementById('giveawayEnds');
-        if (endsEl && data.endsAt) {
-            const renderCountdown = () => {
-                const ms = new Date(data.endsAt).getTime() - Date.now();
-                if (ms <= 0) {
-                    endsEl.textContent = endedRoundText(data);
-                    const tradeInput = document.getElementById('tradelink');
-                    const btn = tradeInput?.closest('form')?.querySelector('button[type="submit"]');
-                    if (tradeInput) tradeInput.disabled = true;
-                    if (btn && !btn.disabled) {
-                        btn.disabled = true;
-                        btn.textContent = 'Round ended';
-                    }
-                    return true;
-                }
-                const d = Math.floor(ms / 86400000);
-                const h = Math.floor(ms / 3600000) % 24;
-                const m = Math.floor(ms / 60000) % 60;
-                endsEl.textContent = `Ends in ${d > 0 ? d + 'd ' : ''}${h}h ${m}m`;
-                return false;
-            };
-            endsEl.style.display = 'block';
-            clearInterval(countdownTimer);
-            if (!renderCountdown()) {
-                countdownTimer = setInterval(() => {
-                    if (!renderCountdown()) return;
-                    clearInterval(countdownTimer);
-                    loadGiveawayInfo(); // the entries may have changed since the page was opened
-                }, 60000);
-            }
-        }
-        const countEl = document.getElementById('giveawayEntryCount');
-        if (countEl) {
-            const ended = data.endsAt && new Date(data.endsAt) <= new Date();
-            const heisters = data.totalEntries === 1 ? '1 heister' : `${data.totalEntries} heisters`;
-            countEl.textContent = ended ? `${heisters} entered.`
-                : data.totalEntries === 0 ? 'Nobody has entered yet. Be the first!'
-                : `${heisters} ${data.totalEntries === 1 ? 'has' : 'have'} entered so far.`;
-            countEl.style.display = ended && data.totalEntries === 0 ? 'none' : 'block';
-        }
-    } catch {
+    const metaEl = document.getElementById('prizeMeta');
+    const say = text => {
+        metaEl.textContent = text;
+        metaEl.style.display = text ? 'block' : 'none';
+    };
+    const request = ++giveawayRequest;
+    const slow = setTimeout(() => { if (!giveawayShown) say(SERVER_WAKING); }, SERVER_SLOW_MS);
+    const data = await keepTrying(() => apiRequest('/api/giveaway').finally(() => clearTimeout(slow)), (err, again) => {
+        if (giveawayShown || request !== giveawayRequest) return;
         document.dispatchEvent(new CustomEvent('giveawayinfo', { detail: null }));
         // Never leave a made-up prize on screen when the server can't be reached
         prizeEl.textContent = 'Could not load the giveaway';
-        const metaEl = document.getElementById('prizeMeta');
-        if (metaEl) {
-            metaEl.textContent = 'The server did not answer. Reload the page in a minute to try again.';
+        say(failText(err, again));
+    });
+    if (!data || request !== giveawayRequest) return;
+    if (!giveawayShown) say('');
+    giveawayShown = true;
+    showGiveaway(data, prizeEl);
+}
+
+function showGiveaway(data, prizeEl) {
+    // Runs after the texts below are in place, whichever way this function ends
+    queueMicrotask(() => document.dispatchEvent(new CustomEvent('giveawayinfo', { detail: data })));
+
+    if (data.active === false) {
+        markGiveawayClosed();
+        return;
+    }
+
+    const imgEl = document.getElementById('prizeImage');
+    const metaEl = document.getElementById('prizeMeta');
+    const poolEl = document.getElementById('prizePool');
+
+    if (Array.isArray(data.prizes) && data.prizes.length > 1 && poolEl) {
+        // Several prizes: show the pool as a list
+        const total = data.prizes.reduce((sum, p) => sum + (p.quantity || 1), 0);
+        prizeEl.textContent = data.titleCustom ? data.prizeName : `Prize pool: ${total} items`;
+        poolEl.replaceChildren(...data.prizes.map(p => {
+            const row = document.createElement('div');
+            row.className = 'prize-row';
+            if (typeof p.color === 'string' && /^#[0-9a-f]{6}$/i.test(p.color)) row.style.setProperty('--rarity-color', p.color);
+            const picture = skinImage(p.image, p.imageLarge);
+            if (picture) row.append(picture);
+            const info = document.createElement('div');
+            const name = document.createElement('div');
+            name.textContent = p.quantity > 1 ? `${p.name} ×${p.quantity}` : p.name;
+            name.className = 'inv-name';
+            info.append(name);
+            const parts = [p.condition, p.rarity, p.statBoost ? 'Stat Boost' : null,
+                p.steamPriceCents > 0 ? `~${centsToUsd(p.steamPriceCents)} on Steam` : null].filter(Boolean);
+            if (parts.length) {
+                const meta = document.createElement('div');
+                meta.textContent = parts.join(' · ');
+                meta.className = 'inv-meta';
+                info.append(meta);
+            }
+            row.append(info);
+            return row;
+        }));
+        const knownValue = data.prizes.reduce((sum, p) =>
+            sum + (p.steamPriceCents > 0 ? p.steamPriceCents * (p.quantity || 1) : 0), 0);
+        if (knownValue > 0) {
+            const totalRow = document.createElement('div');
+            totalRow.textContent = `Combined Steam value: ~${centsToUsd(knownValue)}`;
+            totalRow.className = 'prize-total';
+            poolEl.append(totalRow);
+        }
+        poolEl.style.display = 'grid';
+    } else {
+        // Single prize (or free text)
+        prizeEl.textContent = data.prizeName;
+        if (imgEl && isSkinPicture(data.prizeImage)) {
+            imgEl.src = skinAddress(data.prizeImage);
+            imgEl.style.display = 'block';
+        }
+        const singleSteam = data.prizes?.[0]?.steamPriceCents;
+        const metaParts = [data.prizeCondition, data.prizeRarity, data.prizeStatBoost ? 'Stat Boost' : null,
+            singleSteam > 0 ? `~${centsToUsd(singleSteam * (data.prizes[0].quantity || 1))} on Steam` : null].filter(Boolean);
+        // Custom title over a single skin: keep the skin's own name visible too
+        if (data.titleCustom && data.prizes?.[0]) {
+            const p = data.prizes[0];
+            metaParts.unshift(p.quantity > 1 ? `${p.name} ×${p.quantity}` : p.name);
+        }
+        if (metaEl && metaParts.length) {
+            metaEl.textContent = metaParts.join(' · ');
             metaEl.style.display = 'block';
         }
+    }
+    showWinnerCount(data, (data.prizes || []).reduce((sum, p) => sum + (p.quantity || 1), 0));
+    const lastEl = document.getElementById('lastWinner');
+    if (lastEl && data.lastWinner) {
+        lastEl.replaceChildren();
+        if (isSteamAvatar(data.lastWinner.avatar)) {
+            const av = document.createElement('img');
+            av.src = data.lastWinner.avatar;
+            av.alt = '';
+            av.width = 22;
+            av.height = 22;
+            av.className = 'winner-avatar';
+            lastEl.append(av);
+        }
+        lastEl.append(`Last winner: ${data.lastWinner.username}`
+            + (data.lastWinner.prize ? `, won ${data.lastWinner.prize}` : '')
+            + ` (${new Date(data.lastWinner.drawnAt).toLocaleDateString()})`);
+        lastEl.style.display = 'block';
+    }
+    const endsEl = document.getElementById('giveawayEnds');
+    if (endsEl && data.endsAt) {
+        const renderCountdown = () => {
+            const ms = new Date(data.endsAt).getTime() - Date.now();
+            if (ms <= 0) {
+                endsEl.textContent = endedRoundText(data);
+                const tradeInput = document.getElementById('tradelink');
+                const btn = tradeInput?.closest('form')?.querySelector('button[type="submit"]');
+                if (tradeInput) tradeInput.disabled = true;
+                if (btn && !btn.disabled) {
+                    btn.disabled = true;
+                    btn.textContent = 'Round ended';
+                }
+                return true;
+            }
+            const d = Math.floor(ms / 86400000);
+            const h = Math.floor(ms / 3600000) % 24;
+            const m = Math.floor(ms / 60000) % 60;
+            endsEl.textContent = `Ends in ${d > 0 ? d + 'd ' : ''}${h}h ${m}m`;
+            return false;
+        };
+        endsEl.style.display = 'block';
+        clearInterval(countdownTimer);
+        if (!renderCountdown()) {
+            countdownTimer = setInterval(() => {
+                if (!renderCountdown()) return;
+                clearInterval(countdownTimer);
+                loadGiveawayInfo(); // the entries may have changed since the page was opened
+            }, 60000);
+        }
+    }
+    const countEl = document.getElementById('giveawayEntryCount');
+    if (countEl) {
+        const ended = data.endsAt && new Date(data.endsAt) <= new Date();
+        const heisters = data.totalEntries === 1 ? '1 heister' : `${data.totalEntries} heisters`;
+        countEl.textContent = ended ? `${heisters} entered.`
+            : data.totalEntries === 0 ? 'Nobody has entered yet. Be the first!'
+            : `${heisters} ${data.totalEntries === 1 ? 'has' : 'have'} entered so far.`;
+        countEl.style.display = ended && data.totalEntries === 0 ? 'none' : 'block';
     }
 }
 
@@ -831,7 +842,8 @@ async function loadGiveawayInfo() {
 async function handleGiveawaySubmit(event) {
     event.preventDefault();
 
-    if (!getSavedUser()) {
+    const user = getSavedUser();
+    if (!user) {
         showToast('Please sign in with Steam first to enter.');
         return;
     }
@@ -839,6 +851,17 @@ async function handleGiveawaySubmit(event) {
     const tradeLinkInput = document.getElementById('tradelink');
     const submitBtn = event.target.querySelector('button[type="submit"]');
     if (submitBtn.disabled) return;
+    // The reason stays below the box, because the message at the bottom goes away again
+    const sayProblem = text => {
+        showToast(text);
+        tradeLinkInput.nextElementSibling.textContent = text;
+    };
+    const problem = tradeLinkProblem(tradeLinkInput.value.trim(), user.steamId);
+    if (problem) {
+        sayProblem(problem);
+        tradeLinkInput.focus();
+        return;
+    }
     const originalLabel = submitBtn.textContent;
     submitBtn.disabled = true;
     submitBtn.textContent = 'Entering…';
@@ -854,7 +877,7 @@ async function handleGiveawaySubmit(event) {
         markGiveawayEntered();
         loadGiveawayInfo(); // refresh the "N heisters have entered" line
     } catch (err) {
-        showToast(err.message);
+        sayProblem(err.message);
     } finally {
         if (!entered) {
             submitBtn.disabled = false;

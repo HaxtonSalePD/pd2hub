@@ -6,6 +6,7 @@
 //   Signed out      a sign-in button takes the place of the entry form
 
 let vaultRunning = false;  // is there a round to enter right now?
+let vaultKnown = false;    // did the server say so yet?
 let vaultSeen = false;     // the door opens by itself only once per visit
 let clockTimer = null;
 const LAST_HOUR = 3600;    // seconds
@@ -98,10 +99,12 @@ function showEntryArea(data) {
     login.hidden = !!user || ended;
     text.textContent = data && !vaultRunning
         ? 'Sign in now, and you’re ready the moment the next round starts.'
-        : 'Sign in with Steam and you can enter right away. It’s free.';
+        : data ? 'Sign in with Steam and you can enter right away. It’s free.'
+        : 'Sign in with Steam to enter giveaways. It’s free.';
     document.getElementById('giveawayReady').hidden = !(user && data && !vaultRunning && !ended);
+    document.getElementById('giveawayMeanwhile').hidden = !data || vaultRunning;
     const form = document.getElementById('giveawayForm');
-    if (form.dataset.closed !== '1') form.hidden = !user || ended;
+    if (form.dataset.closed !== '1') form.hidden = !user || !data || ended;
 }
 
 function stampEntered() {
@@ -110,6 +113,8 @@ function stampEntered() {
 
 document.addEventListener('giveawayinfo', e => {
     const data = e.detail; // null when the server could not be reached
+    vaultKnown = !!data;
+    document.getElementById('vaultSays').textContent = '';
     vaultRunning = !!data && data.active !== false && !(data.endsAt && new Date(data.endsAt) <= new Date());
     if (vaultRunning) fillVault(document.getElementById('vaultInside'), data);
     startClock(vaultRunning ? data.endsAt : null);
@@ -140,6 +145,6 @@ document.addEventListener('DOMContentLoaded', () => {
         door.classList.remove('locked');
         void door.offsetWidth;
         door.classList.add('locked');
-        says.textContent = 'Locked tight. The next round opens it.';
+        says.textContent = vaultKnown ? 'Locked tight. The next round opens it.' : 'Still checking the vault…';
     });
 });

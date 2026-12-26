@@ -4,13 +4,16 @@
     <meta charset="UTF-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://pd2hub-backend.onrender.com; img-src 'self' https://community.cloudflare.steamstatic.com https://community.steamstatic.com https://avatars.steamstatic.com; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Skin Giveaway | PD2Hub</title>
+    <title>Free PAYDAY 2 Skin Giveaway | PD2Hub</title>
     <meta name="description" content="Free PAYDAY 2 weapon skin giveaways. Sign in with Steam, add your trade URL, and you’re in the draw.">
     <link rel="canonical" href="https://pd2hub.github.io/giveaway.html">
     <meta property="og:type" content="website">
     <meta property="og:title" content="PAYDAY 2 skin giveaway | PD2Hub">
     <meta property="og:description" content="Sign in with Steam, add your trade URL, and you’re in the draw. Free to enter.">
     <meta property="og:image" content="https://pd2hub.github.io/og-banner.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="PD2Hub, a fan site for PAYDAY 2 players">
     <meta name="twitter:card" content="summary_large_image">
     <meta property="og:url" content="https://pd2hub.github.io/giveaway.html">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -18,7 +21,7 @@
     <link rel="stylesheet" href="site.css?v=27">
     <link rel="stylesheet" href="giveaway.css?v=1">
     <script defer src="main.js?v=21"></script>
-    <script defer src="giveaway.js?v=3"></script>
+    <script defer src="giveaway.js?v=4"></script>
     <script src="theme.js"></script>
 </head>
 <body>
@@ -50,7 +53,7 @@
             <div class="wrap page-head">
                 <div>
                     <h1>Giveaway</h1>
-                    <p>Free loot, fair draws, no strings.</p>
+                    <p>Free to enter. Winners are drawn at random.</p>
                 </div>
                 <svg class="drawing" viewBox="0 0 230 92" aria-hidden="true"><path d="M52 28V2H228V90H52V64M60 28V10H220V82H60V64M52 28H60M52 64H60"/><path d="M52 28H14V20H52M16 28A36 36 0 0 0 52 64M33 28V34M26 34H40"/><path d="M72 10V24H208V10M89 10V24M106 10V24M123 10V24M140 10V24M157 10V24M174 10V24M191 10V24"/><path d="M100 42H172V70H100Z"/><path d="M108 48H124V54H108ZM128 48H144V54H128ZM148 48H164V54H148ZM118 58H134V64H118ZM138 58H154V64H138Z"/></svg>
             </div>
@@ -72,7 +75,7 @@
                     <section aria-live="polite">
                         <h2 id="prizeName">Checking the vault…</h2>
                         <p id="prizeMeta" class="is-off"></p>
-                        <p id="giveawayEnds" class="prize-ends is-off"></p>
+                        <p id="giveawayEnds" class="prize-ends is-off" aria-live="off"></p>
                     </section>
                     <p class="last-hour" id="lastHour" hidden>Last hour</p>
                     <!-- The digits are filled in by giveaway.js; screen readers get the line of text above instead -->
@@ -93,6 +96,7 @@
                         <p class="form-help">You sign in on Steam’s own page. PD2Hub never sees your password.</p>
                     </div>
                     <p id="giveawayReady" class="vault-ready" hidden>You’re signed in, so you’re ready for the next round.</p>
+                    <p id="giveawayMeanwhile" hidden>Meanwhile, every player gets one free spin on the <a href="wheel.html">welcome wheel</a>.</p>
 
                     <form id="giveawayForm">
                         <div class="form-group">
@@ -111,7 +115,7 @@
                 <ol class="gate-steps" aria-label="How it works">
                     <li><strong>Sign in through Steam</strong> Steam only tells us your public profile name, avatar and Steam ID, never your password.</li>
                     <li><strong>Paste your trade URL and enter</strong> One entry per Steam account, which has to be at least 30 days old.</li>
-                    <li><strong id="stepWinner">Winners are drawn at random</strong> <span id="stepPrize">Prizes arrive as a normal Steam trade offer.</span> We will never ask a winner to send items, money or codes first. Anyone who does is a scammer.</li>
+                    <li><strong id="stepWinner">Winners are drawn at random</strong> <span id="stepPrize">Prizes arrive as a normal Steam trade offer.</span> Accept it within 14 days, or a new winner is drawn. We will never ask a winner to send items, money or codes first. Anyone who does is a scammer.</li>
                 </ol>
             </div>
 
