@@ -3,7 +3,7 @@
 // to the backend, which checks it with Steam and returns a login token. The visitor
 // then goes back to the page they started on, where main.js checks the per-tab
 // state value and stores the token (the same path as before).
-// Uses BACKEND_URL from main.js.
+// Uses BACKEND_URL, SERVER_WAKING and SERVER_SLOW_MS from main.js.
 
 const LOGIN_RETURN_PAGES = ['index', 'trade', 'giveaway', 'market', 'admin', 'rules', 'sell-cheap-payday-2-skins', 'invite', 'wheel', 'private'];
 
@@ -33,6 +33,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
     }
 
+    const slow = setTimeout(() => { status.textContent = SERVER_WAKING; }, SERVER_SLOW_MS);
     try {
         const response = await fetch(`${BACKEND_URL}/auth/steam/verify`, {
             method: 'POST',
@@ -45,8 +46,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
         window.location.replace(`${page}.html#token=${encodeURIComponent(data.token)}&state=${encodeURIComponent(state)}`);
     } catch (err) {
-        showProblem(err.message === 'Failed to fetch'
+        // A TypeError means there was no answer; every browser words it differently
+        showProblem(err instanceof TypeError
             ? 'Could not reach the server. It may still be waking up — please try signing in again in a minute.'
             : err.message);
+    } finally {
+        clearTimeout(slow);
     }
 });
