@@ -1,7 +1,7 @@
 // --- INVITE PAGE ---
 // Two views on one page. Someone who opens a friend's link (invite.html?by=<code>) while signed
 // out sees the invitation. Everyone else sees their own invite link and the partner section.
-// Uses apiRequest, getSavedUser, invitedBy and showToast from main.js.
+// Uses apiRequest, keepTrying, getSavedUser, invitedBy and showToast from main.js.
 
 // Invite links start with this address
 const SITE_ADDRESS = 'https://pd2hub.github.io';
@@ -34,16 +34,11 @@ async function loadInvite() {
     document.getElementById('inviteSignedOut').hidden = true;
     document.getElementById('inviteSignedIn').hidden = false;
     const status = document.getElementById('inviteStatus');
-    const slow = setTimeout(() => {
-        status.textContent = 'Waking the server. This can take up to a minute.';
-    }, 3500);
-    try {
-        showInvite(await apiRequest('/api/me/invite'));
-    } catch {
-        status.textContent = 'Could not load your link. Reload the page in a minute to try again.';
-    } finally {
-        clearTimeout(slow);
-    }
+    const slow = setTimeout(() => { status.textContent = SERVER_WAKING; }, SERVER_SLOW_MS);
+    const invite = await keepTrying(() => apiRequest('/api/me/invite').finally(() => clearTimeout(slow)), (err, again) => {
+        status.textContent = failText(err, again);
+    });
+    if (invite) showInvite(invite);
 }
 
 async function createInvite(event) {
