@@ -19,7 +19,7 @@
 .listing-actions { margin-top: 0.45rem; }
 .listing-card .btn-trade-offer { padding-block: 0.55rem; }
 /* Reporting is one small flag here, and a line of text in the large view */
-.btn-flag { position: relative; flex: none; width: 2.2rem; height: 2.2rem; margin: -0.4rem -0.7rem -0.4rem -0.3rem; background: none; border: 0; border-radius: 3px; color: var(--muted); opacity: 0.6; cursor: pointer; }
+.btn-flag { position: relative; flex: none; width: 2.2rem; height: 2.2rem; margin: -0.4rem -0.7rem -0.4rem -0.3rem; background: none; border: 0; border-radius: 3px; color: var(--muted); opacity: 0.7; cursor: pointer; }
 .btn-flag::before { content: ''; position: absolute; left: 0.75rem; top: 0.6rem; width: 2px; height: 1rem; background: currentColor; }
 .btn-flag::after { content: ''; position: absolute; left: calc(0.75rem + 2px); top: 0.6rem; width: 0.65rem; height: 0.55rem; background: currentColor; clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%); }
 .btn-flag:hover, .btn-flag:focus-visible { color: var(--danger); opacity: 1; }
@@ -40,7 +40,8 @@ html:has(.view[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .view[open] { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
 .view::backdrop { background: rgba(10, 9, 13, 0.78); animation: view-dim 0.25s ease-out; }
 @keyframes view-dim { from { opacity: 0; } }
-.view-frame { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1.4fr) minmax(0, 1fr); width: min(100%, 1080px); max-height: 100%; border: calc(var(--wall-w) + 3px) solid var(--wall); background: var(--ground); touch-action: pan-y; }
+.view-frame { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1.4fr) minmax(0, 1fr); width: min(100%, 1080px); max-height: 100%; border: calc(var(--wall-w) + 3px) solid var(--wall); background: var(--ground); touch-action: pan-y pinch-zoom; }
+.view-frame.zoomed { touch-action: auto; }
 .view-show { position: relative; display: grid; place-items: center; min-width: 0; min-height: min(31rem, 70vh); overflow: hidden; border-right: var(--wall-w) solid var(--wall);
     background-color: var(--well);
     background-image: radial-gradient(ellipse 80% 75% at 50% 100%, color-mix(in srgb, var(--rarity-color) 62%, transparent), transparent), linear-gradient(var(--paper-line) 1px, transparent 1px), linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
@@ -76,6 +77,17 @@ html:has(.view[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .view-text .btn-trade-offer { padding-block: 0.85rem; font-size: 1.15rem; }
 .view-text .form-help { margin-top: 0; text-align: center; text-wrap: balance; }
 .view-text .view-report { margin-top: 0.8rem; }
+
+@media (max-width: 640px) {
+    /* The skins should come into view early: what metal is worth is one line that can be swiped, like the rarities */
+    .notice { margin-block: 1.1rem; }
+    .metal-now { display: flex; flex-wrap: nowrap; gap: 0 1.1rem; margin-top: 1rem; padding: 0.4rem 0.7rem; overflow-x: auto; scrollbar-width: none; }
+    .metal-now li { flex: none; }
+    .metal-now-more { margin: 0; padding-block: 0.4rem; }
+    .market-tabs { margin-block: 0.9rem 1.1rem; }
+    .shop-count { margin-top: 0.7rem; }
+    .listing-show { height: 150px; }
+}
 
 @media (max-width: 760px) {
     .view { padding: 0; }

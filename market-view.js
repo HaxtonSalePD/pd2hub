@@ -62,7 +62,8 @@ function renderSkinView(listing) {
     text.scrollTop = 0;
 
     const more = !document.getElementById('loadMoreBtn').hidden;
-    view('viewCount').textContent = `${viewIndex() + 1} of ${shownListings.length}${more ? '+' : ''}`;
+    // Read out when the skin changes, so the name belongs to it
+    view('viewCount').replaceChildren(`${viewIndex() + 1} of ${shownListings.length}${more ? '+' : ''}`, el('span', 'sr-only', `, ${listing.itemName}`));
     // The neighbours are fetched early, so the next step shows its picture at once
     for (const step of [1, -1]) {
         const near = shownListings.at((viewIndex() + step) % shownListings.length);
@@ -123,6 +124,8 @@ async function stepSkinView(direction) {
 }
 
 // --- SWIPES ---
+// Zoomed in with two fingers, a finger moves the picture around instead of going to the next skin
+const zoomedIn = () => window.visualViewport?.scale > 1;
 function initSwipes(frame) {
     let start = null;
     let dragging = false;
@@ -135,7 +138,7 @@ function initSwipes(frame) {
         dragging = false;
     };
     frame.addEventListener('pointerdown', event => {
-        if (event.pointerType === 'mouse' || !event.isPrimary || event.target.closest('input')) return;
+        if (event.pointerType === 'mouse' || !event.isPrimary || event.target.closest('input') || zoomedIn()) return;
         start = { x: event.clientX, y: event.clientY };
     });
     frame.addEventListener('pointermove', event => {
@@ -185,6 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
         history.scrollRestoration = 'auto';
     });
     document.addEventListener('mylistingschange', shut); // sold or removed: the skin is no longer there
+    window.visualViewport?.addEventListener('resize', () => view('viewFrame').classList.toggle('zoomed', zoomedIn()));
     initSwipes(view('viewFrame'));
     initTilt(view('viewShow'));
 });

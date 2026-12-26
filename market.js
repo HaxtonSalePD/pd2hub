@@ -1,5 +1,5 @@
 // --- SKIN MARKET PAGE ---
-// Uses getSavedUser, apiRequest, metalText, metalValueText and showToast from main.js.
+// Uses getSavedUser, apiRequest, keepTrying, metalText, metalValueText and showToast from main.js.
 // The "List skins" tab is in market-sell.js, and the large view of one skin in market-view.js.
 
 const RARITY_CLASSES = {
@@ -78,23 +78,29 @@ function el(tag, className, text) {
 // in-app browsers (Discord, the Steam client) block outright
 function armButton(btn, confirmLabel, action) {
     const label = btn.textContent;
+    const name = btn.getAttribute('aria-label'); // screen readers say this instead of the text
+    const show = text => {
+        btn.textContent = text;
+        if (name) btn.setAttribute('aria-label', text === label ? name : `${text}: ${name}`);
+    };
     let armed = false;
     let timer = null;
     btn.addEventListener('click', () => {
         if (!armed) {
             armed = true;
-            btn.textContent = confirmLabel;
-            timer = setTimeout(() => { armed = false; btn.textContent = label; }, 4000);
+            show(confirmLabel);
+            timer = setTimeout(() => { armed = false; show(label); }, 4000);
             return;
         }
         clearTimeout(timer);
         armed = false;
-        btn.textContent = label;
+        show(label);
         action();
     });
 }
 
-// A small form that opens inside a card's action area (replaces prompt())
+// A small form that opens inside a card's action area (replaces prompt()). Enter presses its main
+// button, and when it closes, the keyboard is back on the button that opened it.
 function toggleInlinePanel(actions, build) {
     const existing = actions.querySelector('.inline-panel');
     if (existing) {
@@ -102,9 +108,20 @@ function toggleInlinePanel(actions, build) {
         return;
     }
     const panel = el('div', 'inline-panel');
-    build(panel, () => panel.remove());
+    const opener = document.activeElement;
+    build(panel, () => {
+        const inside = panel.contains(document.activeElement);
+        panel.remove();
+        if (inside) opener?.focus({ preventScroll: true });
+    });
     actions.append(panel);
-    panel.querySelector('input')?.focus();
+    const input = panel.querySelector('input');
+    input?.addEventListener('keydown', event => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        panel.querySelector('.primary').click();
+    });
+    input?.focus();
 }
 
 function openSoldPanel(actions, listing) {
@@ -452,6 +469,7 @@ function placeholderCards(count) {
 
 const LISTINGS_PAGE_SIZE = 100; // matches the server
 let currentPage = 0;
+let failedLoads = 0;         // in a row; after a few, the page stops asking by itself
 let shownListings = [];      // what the Browse tab shows, in order
 const cardsById = new Map(); // listing id -> { card, content }
 
@@ -588,6 +606,7 @@ async function loadListings(append = false) {
 
     // Ignore older responses if the user keeps typing
     const requestId = ++latestRequestId;
+    const pressed = document.activeElement === loadMoreBtn;
     if (append) {
         loadMoreBtn.disabled = true;
     } else {
@@ -601,12 +620,14 @@ async function loadListings(append = false) {
         const listings = await apiRequest(`/api/listings?${params}`);
         if (requestId !== latestRequestId) return;
 
+        failedLoads = 0;
         fillGateCase(listings);
         if (append) {
             // A listing can move to the next page while the visitor is looking at this one
             const known = new Set(shownListings.map(l => l.id));
             const added = listings.filter(l => !known.has(l.id));
             grid.append(...dealCards(cardsFor(added)));
+            if (pressed && added.length > 0) cardOf(added[0].id).querySelector('.card-open').focus({ preventScroll: true });
             shownListings = [...shownListings, ...added];
         } else {
             glideCards(grid, cardsFor(listings));
@@ -634,6 +655,10 @@ async function loadListings(append = false) {
             loadMoreBtn.hidden = true;
             document.getElementById('listingsEmpty').hidden = true;
             document.getElementById('listingsDown').hidden = false;
+            // Besides the button, the page tries again by itself, unless something else was loaded since
+            if ((err.status === 0 || err.status >= 500) && failedLoads < RETRY_WAITS_MS.length) {
+                setTimeout(() => { if (requestId === latestRequestId) loadListings(); }, RETRY_WAITS_MS[failedLoads++]);
+            }
         }
     } finally {
         loadMoreBtn.disabled = false;
@@ -668,6 +693,7 @@ async function reportListing(listingId, reason) {
 const TABS = ['browse', 'sell', 'mine'];
 const tabSection = tab => document.getElementById(document.getElementById(`tab-${tab}`).getAttribute('aria-controls'));
 let myListingsLoaded = false;
+let myListingsRequest = 0; // only the newest answer counts
 
 // The market opens on Browse. Exceptions: an address like market.html#sell, and coming
 // back from a sign-in that was started on another tab.
@@ -721,42 +747,65 @@ async function loadMyListings() {
         return;
     }
     status.textContent = 'Fetching your listings…';
+    const request = ++myListingsRequest;
+    const slow = setTimeout(() => { if (request === myListingsRequest) status.textContent = SERVER_WAKING; }, SERVER_SLOW_MS);
+    // Asked again every time, because the admin can give a promotion while this page is open
+    const load = () => Promise.all([apiRequest('/api/listings/mine'), apiRequest('/api/me').catch(() => null)]).finally(() => clearTimeout(slow));
+    const answers = await keepTrying(load, (err, again) => { if (request === myListingsRequest) status.textContent = failText(err, again); });
+    if (!answers || request !== myListingsRequest) return;
+    const [listings, me] = answers;
+    myListingsLoaded = true;
+    myListings = listings;
+    promotionsLeft = me?.promotions || 0;
+    maxListings = me?.maxListings || null;
+    renderPromotions();
+    renderMyTiles();
+    renderMyRows();
+    const removeAllBox = document.getElementById('removeAllBox');
+    removeAllBox.hidden = listings.length === 0;
+    removeAllBox.querySelector('.inline-panel')?.remove(); // its numbers may be out of date
+    document.getElementById('mineTop').hidden = listings.length === 0;
+    document.getElementById('mineEmpty').hidden = listings.length > 0;
+}
+
+// What a seller does with a listing is sent once, however often the button is pressed while the
+// server is still busy with it. `what` is a listing's id, or "all".
+const changing = new Set();
+async function changeListing(what, send) {
+    if (changing.has(what)) {
+        showToast('Still working on it. If the server was asleep, this can take up to a minute.');
+        return;
+    }
+    changing.add(what);
+    const slow = setTimeout(showToast, SERVER_SLOW_MS, SERVER_WAKING);
     try {
-        // Asked again every time, because the admin can give a promotion while this page is open
-        const [listings, me] = await Promise.all([apiRequest('/api/listings/mine'), apiRequest('/api/me').catch(() => null)]);
-        myListingsLoaded = true;
-        myListings = listings;
-        promotionsLeft = me?.promotions || 0;
-        maxListings = me?.maxListings || null;
-        renderPromotions();
-        renderMyTiles();
-        renderMyRows();
-        const removeAllBox = document.getElementById('removeAllBox');
-        removeAllBox.hidden = listings.length === 0;
-        removeAllBox.querySelector('.inline-panel')?.remove(); // its numbers may be out of date
-        document.getElementById('mineTop').hidden = listings.length === 0;
-        document.getElementById('mineEmpty').hidden = listings.length > 0;
+        return await send();
     } catch (err) {
-        status.textContent = err.message;
+        showToast(err.message);
+        // Somebody else, or another tab, was faster: show how things are now
+        if (err.status === 404 || err.status === 409) refreshListings();
+    } finally {
+        clearTimeout(slow);
+        changing.delete(what);
     }
 }
 
-async function markSold(listing, quantity) {
-    try {
+function refreshListings() {
+    loadListings();
+    announceListingsChange();
+    if (!document.getElementById('mylistings').hidden) loadMyListings();
+}
+
+// `of` lets the server notice when the same sale arrives twice
+function markSold(listing, quantity) {
+    return changeListing(listing.id, async () => {
         const data = await apiRequest(`/api/listings/${encodeURIComponent(listing.id)}/sold`, {
             method: 'POST',
-            body: JSON.stringify({ quantity })
+            body: JSON.stringify({ quantity, of: listing.quantity || 1 })
         });
         showToast(data.message);
-        myListingsLoaded = false;
-        loadListings();
-        announceListingsChange();
-        if (!document.getElementById('mylistings').hidden) {
-            loadMyListings();
-        }
-    } catch (err) {
-        showToast(err.message);
-    }
+        refreshListings();
+    });
 }
 
 let myListings = [];
@@ -773,13 +822,11 @@ function renderPromotions() {
 }
 
 async function promoteListing(listing) {
-    try {
+    await changeListing(listing.id, async () => {
         const data = await apiRequest(`/api/listings/${encodeURIComponent(listing.id)}/promote`, { method: 'POST' });
         showToast(data.message);
         loadListings();
-    } catch (err) {
-        showToast(err.message);
-    }
+    });
     await loadMyListings();
 }
 
@@ -798,7 +845,7 @@ function renderMyTiles() {
         tile('Active listings', myListings.length.toLocaleString('en-US')
             + (maxListings && maxListings < 1e6 ? ` of ${maxListings.toLocaleString('en-US')}` : '')),
         tile('Copies on the market', copies.toLocaleString('en-US')),
-        tile('Asking in total, about', formatPrice(asking)),
+        tile('Asking in total, about', metalValueText(asking).replace('about ', '')), // cheap metal needs a third decimal
         tile('First one expires', first === 0 ? 'Today' : `In ${first} day${first === 1 ? '' : 's'}`)
     );
 }
@@ -827,7 +874,7 @@ function openRemoveAllPanel() {
         confirmBtn.addEventListener('click', () => {
             confirmBtn.disabled = true;
             close();
-            sendRemoval('/api/listings/mine');
+            sendRemoval('all', '/api/listings/mine');
         });
         const cancelBtn = el('button', 'btn-small-inline', 'Cancel');
         cancelBtn.type = 'button';
@@ -840,22 +887,15 @@ function openRemoveAllPanel() {
 }
 
 function removeListing(listingId) {
-    return sendRemoval(`/api/listings/${encodeURIComponent(listingId)}`);
+    return sendRemoval(listingId, `/api/listings/${encodeURIComponent(listingId)}`);
 }
 
-async function sendRemoval(path) {
-    try {
+function sendRemoval(what, path) {
+    return changeListing(what, async () => {
         const data = await apiRequest(path, { method: 'DELETE' });
         showToast(data.message || 'Listing removed.');
-        myListingsLoaded = false;
-        loadListings();
-        announceListingsChange();
-        if (!document.getElementById('mylistings').hidden) {
-            loadMyListings();
-        }
-    } catch (err) {
-        showToast(err.message);
-    }
+        refreshListings();
+    });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -922,13 +962,22 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     try { localStorage.removeItem('pd2_market_tab'); } catch {} // the last tab is no longer remembered
-    switchTab(initialTab());
+    const tabs = document.querySelector('.market-tabs');
+    const firstTab = initialTab();
+    switchTab(firstTab);
+    // On a phone, the forms would open far below the first screen
+    if (firstTab !== 'browse' && window.matchMedia('(max-width: 640px)').matches) tabs.scrollIntoView({ behavior: 'instant' });
     // The Market list in the menu links to a tab, also when this page is already open
     window.addEventListener('hashchange', () => {
         const tab = window.location.hash.replace('#', '');
         if (!TABS.includes(tab)) return;
         switchTab(tab);
-        document.querySelector('.market-tabs').scrollIntoView();
+        tabs.scrollIntoView();
+    });
+    // The same entry again doesn't change the address, but the visitor still wants to go there
+    document.getElementById('navLinks').addEventListener('click', event => {
+        const hash = event.target.closest('a[href^="market.html#"]')?.hash;
+        if (hash && hash === window.location.hash) tabs.scrollIntoView();
     });
     loadListings();
     loadMetalRate();

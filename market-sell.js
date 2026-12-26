@@ -1,6 +1,6 @@
 // --- "LIST SKINS" TAB (market page) ---
 // The seller picks one or more skins from their Steam inventory and sets one price for all.
-// Uses getSavedUser, apiRequest, loadMe, tradeLinkProblem, metalText, metalValueText, showToast and
+// Uses getSavedUser, apiRequest, prefillTradeLink, tradeLinkProblem, metalText, metalValueText, showToast and
 // the skeleton tiles from main.js, and el, formatPrice, refinedCents, centsInMetal,
 // announceListingsChange and loadListings from market.js, which also calls initSellTab,
 // openSellTab and updatePriceFields.
@@ -20,6 +20,7 @@ let priceRequest = 0;            // only the newest answer counts
 let listingBusy = false;
 
 const byId = id => document.getElementById(id);
+const publicHint = [...byId('importHint').childNodes].map(node => node.cloneNode(true)); // "must be set to public", with its link
 const plural = (n, one, many) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
 const skinCount = n => plural(n, 'skin', 'skins');
 const copyCount = n => plural(n, 'copy', 'copies');
@@ -53,7 +54,10 @@ async function importInventory() {
     const hint = byId('importHint');
     const grid = byId('inventoryGrid');
     const request = ++inventoryRequest;
-    hint.textContent = 'Opening your stash… (this can take a few seconds)';
+    hint.textContent = 'Loading your Steam inventory…';
+    const slow = setTimeout(() => {
+        if (request === inventoryRequest) hint.textContent = 'Still loading your Steam inventory. If the server was asleep, this can take up to a minute.';
+    }, SERVER_SLOW_MS);
     showStash(true);
     showSkeletonTiles(grid);
     try {
@@ -72,8 +76,16 @@ async function importInventory() {
         if (request !== inventoryRequest) return;
         // The server says what went wrong: a private inventory, or Steam being busy
         hint.textContent = `${err.message} To try again, switch “Show my skins” off and on.`;
+        if (/set to public/.test(err.message)) {
+            const settings = el('a', null, 'Open your Steam privacy settings');
+            settings.href = 'https://steamcommunity.com/my/edit/settings';
+            settings.target = '_blank';
+            settings.rel = 'noopener noreferrer';
+            hint.append(' ', settings);
+        }
         showToast(err.message);
     } finally {
+        clearTimeout(slow);
         if (request === inventoryRequest) clearSkeletonTiles(grid);
     }
 }
@@ -90,7 +102,7 @@ function drawTiles() {
         const tile = el('div', 'inv-tile');
         tile.setAttribute('role', 'option');
         tile.dataset.skin = skin.marketName;
-        tile.tabIndex = 0;
+        tile.tabIndex = -1;
         if (/^#[0-9a-f]{6}$/i.test(skin.color || '')) tile.style.setProperty('--rarity-color', skin.color);
         const picture = el('div', 'tile-picture');
         const img = skinImage(skin.image, skin.imageLarge);
@@ -114,8 +126,21 @@ function drawTiles() {
         tile.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
         return tile;
     }));
+    if (grid.firstElementChild) grid.firstElementChild.tabIndex = 0;
     grid.style.display = 'grid';
     renderPicks();
+}
+
+// Tab goes to one skin and then on to the price; the arrow keys move between the skins
+function moveInStash(event) {
+    const tiles = [...byId('inventoryGrid').querySelectorAll('[data-skin]')];
+    const at = tiles.indexOf(document.activeElement);
+    if (at < 0) return;
+    const columns = tiles.filter(tile => tile.offsetTop === tiles[0].offsetTop).length;
+    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, ArrowDown: at + columns, ArrowUp: at - columns, Home: 0, End: tiles.length - 1 }[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    tiles[to]?.focus();
 }
 
 // The toggle decides whether the user's skins are loaded and shown at all.
@@ -137,7 +162,7 @@ function onSkinsToggle() {
     byId('inventoryGrid').style.display = 'none';
     byId('invFilter').style.display = 'none';
     byId('priceStatus').textContent = '';
-    byId('importHint').textContent = 'Your Steam inventory must be set to public.';
+    byId('importHint').replaceChildren(...publicHint.map(node => node.cloneNode(true)));
     showStash(false);
     renderPicks();
 }
@@ -229,7 +254,7 @@ function unpickSkin(name) {
     picked.delete(name);
 }
 
-const pickedCopies = pick => pick.qty ? Number(pick.qty.value) || 0 : 1;
+const pickedCopies = pick => pick.qty ? Math.max(Number(pick.qty.value) || 0, 0) : 1;
 
 // After the inventory was read again: drop what is gone, and never offer more copies than are left
 function keepValidPicks() {
@@ -243,7 +268,7 @@ function keepValidPicks() {
 
 // What the seller asks for, in cents, as far as it is known
 function askedCents() {
-    if (!paysInMetal()) return Math.round(Number(byId('itemPrice').value) * 100) || null;
+    if (!paysInMetal()) return Math.max(Math.round(Number(byId('itemPrice').value) * 100), 0) || null;
     return refinedCents ? askedScrap() * refinedCents / 9 : null;
 }
 
@@ -277,7 +302,7 @@ function renderPicks() {
     byId('pickedTitle').textContent = picks.length === 0 ? 'Nothing selected yet' : `${skinCount(picks.length)}, ${copyCount(copies)}`;
     byId('askTotal').textContent = askTotalText(copies);
     byId('copyActions').hidden = !picks.some(pick => pick.qty);
-    byId('listBtn').textContent = picks.length === 0 ? 'List skins' : `List ${skinCount(picks.length)} (${copyCount(copies)})`;
+    byId('listBtn').textContent = listingBusy ? 'Listing…' : picks.length === 0 ? 'List skins' : `List ${skinCount(picks.length)} (${copyCount(copies)})`;
 
     // Only speaks up when something needs attention
     const notices = [];
@@ -419,6 +444,8 @@ async function handleListingSubmit(event) {
     }
 
     listingBusy = true;
+    byId('listBtn').textContent = 'Listing…';
+    const slow = setTimeout(showToast, SERVER_SLOW_MS, SERVER_WAKING);
     byId('listBtn').disabled = true;
     byId('listResult').hidden = true;
     try {
@@ -444,8 +471,10 @@ async function handleListingSubmit(event) {
     } catch (err) {
         showToast(err.message);
     } finally {
+        clearTimeout(slow);
         listingBusy = false;
         byId('listBtn').disabled = false;
+        renderPicks(); // puts the button's text back
     }
 }
 
@@ -471,6 +500,13 @@ function initSellTab() {
     });
     byId('seeListingsBtn').addEventListener('click', () => byId('tab-mine').click());
     byId('invFilter').addEventListener('input', drawTiles);
+    byId('inventoryGrid').addEventListener('keydown', moveInStash);
+    byId('inventoryGrid').addEventListener('focusin', event => {
+        const focused = event.target.closest('[data-skin]');
+        if (!focused) return;
+        for (const tile of byId('inventoryGrid').querySelectorAll('[tabindex="0"]')) tile.tabIndex = -1;
+        focused.tabIndex = 0;
+    });
     byId('invFilter').addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); }); // would submit the form
     byId('pickAllBtn').addEventListener('click', () => pickMany(shownSkins()));
     byId('pickCheapBtn').addEventListener('click', () => pickMany(shownSkins().filter(isCheap)));
@@ -501,5 +537,5 @@ function initSellTab() {
 function openSellTab() {
     if (!getSavedUser()) return;
     if (byId('showSkinsToggle').checked && !inventoryLoaded) importInventory();
-    loadMe().then(checkOldLinks); // the saved trade URL is filled in by then
+    prefillTradeLink().then(checkOldLinks);
 }

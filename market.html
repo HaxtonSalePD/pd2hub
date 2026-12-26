@@ -4,23 +4,26 @@
     <meta charset="UTF-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://pd2hub-backend.onrender.com; img-src 'self' https://community.cloudflare.steamstatic.com https://community.steamstatic.com https://avatars.steamstatic.com; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Skin Market | PD2Hub</title>
+    <title>PAYDAY 2 Skin Market | PD2Hub</title>
     <meta name="description" content="List your PAYDAY 2 skins and browse community listings. Skins trade for skins of similar Steam Market value, or for TF2 metal, through normal Steam trade offers.">
     <link rel="canonical" href="https://pd2hub.github.io/market.html">
     <meta property="og:type" content="website">
     <meta property="og:title" content="PAYDAY 2 skin market | PD2Hub">
     <meta property="og:description" content="List your skins and browse community listings. Skins trade for skins or TF2 metal through normal Steam trade offers, never for money.">
     <meta property="og:image" content="https://pd2hub.github.io/og-banner.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="PD2Hub, a fan site for PAYDAY 2 players">
     <meta name="twitter:card" content="summary_large_image">
     <meta property="og:url" content="https://pd2hub.github.io/market.html">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=27">
-    <link rel="stylesheet" href="market.css?v=2">
+    <link rel="stylesheet" href="market.css?v=3">
     <script defer src="main.js?v=21"></script>
-    <script defer src="market.js?v=16"></script>
-    <script defer src="market-view.js?v=2"></script>
-    <script defer src="market-sell.js?v=5"></script>
+    <script defer src="market.js?v=17"></script>
+    <script defer src="market-view.js?v=3"></script>
+    <script defer src="market-sell.js?v=6"></script>
     <script src="theme.js"></script>
 </head>
 <body>
@@ -64,13 +67,13 @@
             <details class="notice" id="marketNotice">
                 <summary><strong>Skins for skins or TF2 metal, never for money.</strong> Anyone asking for cash or gift codes is a scammer. <span>How trading here works</span></summary>
                 <p>
-                    Each listing shows what the seller wants in return. For most, that is other skins, measured in
-                    Steam Community Market value. To buy, send the seller a Steam trade offer with skins worth about that much.
+                    Each listing shows what the seller wants in return: other skins, or metal from Team Fortress 2 (TF2).
+                    For skins, send the seller a Steam trade offer with skins worth about that much on the Steam Community Market.
                     PD2Hub does not hold items, so check the seller’s profile and read every item in a trade offer
                     carefully before you accept it.
                 </p>
                 <p>
-                    Some sellers ask for metal from Team Fortress 2 (TF2) instead, so a skin can cost less than a cent.
+                    With metal, a skin can cost less than a cent.
                     3 scrap make 1 reclaimed, and 3 reclaimed make 1 refined. In the trade offer, switch to your
                     Team Fortress 2 inventory and add exactly the metal shown. If yours is too big, break it down in TF2 first.
                     The dollar value next to a metal price is only an estimate; the
@@ -79,17 +82,17 @@
                 <p>
                     Every listing is checked against the seller’s public Steam inventory when it’s created and
                     re-checked afterwards. That covers the item, not whether the seller is honest. Items the seller no longer owns come off the market automatically.
-                    Item name, condition, rarity and picture come straight from Steam; sellers only set the asking value, the number of copies and a note.
+                    Item name, condition, rarity and picture come straight from Steam; sellers only set the price, the number of copies and a note.
                     Listings expire after 30 days. A listing marked “Promoted” comes first while the market is sorted by newest;
                     players win promotions on the <a href="wheel.html">welcome wheel</a> or get them from the site admin, and nobody can buy one. Full rules: <a href="rules.html#market-rules">house rules</a>.
                 </p>
             </details>
 
             <ul class="metal-now" id="metalNow" aria-label="What TF2 metal is worth right now">
-                <li id="nowScrap"><img class="metal metal-scrap" src="https://community.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEbZQsUYhTkhzJWhsPZAfOeD-VOn4phtsdQ32ZtxFYoN7PkYmVmIgeaUKNaX_Rjpwy8UHMz6pcxAIfnovUWJ1t9nYFqYw/192fx192f" width="192" height="128" alt=""><span>1 scrap</span> <strong>…</strong></li>
-                <li id="nowReclaimed"><img class="metal metal-reclaimed" src="https://community.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEbZQsUYhTkhzJWhsO0Mv6NGucF1YJlscMEgDdvxVYsMLPkMmFjI1OSUvMHDPBp9lu0CnVluZQxA9Gwp-hIOVK4sMMNWF4/192fx192f" width="192" height="128" alt=""><span>1 reclaimed</span> <strong>…</strong></li>
-                <li id="nowRefined"><img class="metal metal-refined" src="https://community.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEbZQsUYhTkhzJWhsO1Mv6NGucF1Ygzt8ZQijJukFMiMrbhYDEwI1yRVKNfD6xorQ3qW3Jr6546DNPuou9IOVK4p4kWJaA/192fx192f" width="192" height="128" alt=""><span>1 refined</span> <strong>…</strong></li>
-                <li id="nowKey"><img class="metal metal-key" src="https://community.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEAaR4uURrwvz0N252yVaDVWrRTno9m4ccG2GNqxlQoZrC2aG9hcVGUWflbX_drrVu5UGki5sAij6tOtQ/192fx192f" width="192" height="128" alt=""><span>1 key</span> <strong>…</strong></li>
+                <li id="nowScrap"><img class="metal metal-scrap" src="https://community.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEbZQsUYhTkhzJWhsPZAfOeD-VOn4phtsdQ32ZtxFYoN7PkYmVmIgeaUKNaX_Rjpwy8UHMz6pcxAIfnovUWJ1t9nYFqYw/128fx128f" width="192" height="128" alt=""><span>1 scrap</span> <strong>…</strong></li>
+                <li id="nowReclaimed"><img class="metal metal-reclaimed" src="https://community.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEbZQsUYhTkhzJWhsO0Mv6NGucF1YJlscMEgDdvxVYsMLPkMmFjI1OSUvMHDPBp9lu0CnVluZQxA9Gwp-hIOVK4sMMNWF4/128fx128f" width="192" height="128" alt=""><span>1 reclaimed</span> <strong>…</strong></li>
+                <li id="nowRefined"><img class="metal metal-refined" src="https://community.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEbZQsUYhTkhzJWhsO1Mv6NGucF1Ygzt8ZQijJukFMiMrbhYDEwI1yRVKNfD6xorQ3qW3Jr6546DNPuou9IOVK4p4kWJaA/128fx128f" width="192" height="128" alt=""><span>1 refined</span> <strong>…</strong></li>
+                <li id="nowKey"><img class="metal metal-key" src="https://community.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEAaR4uURrwvz0N252yVaDVWrRTno9m4ccG2GNqxlQoZrC2aG9hcVGUWflbX_drrVu5UGki5sAij6tOtQ/128fx128f" width="192" height="128" alt=""><span>1 key</span> <strong>…</strong></li>
                 <li class="metal-now-more"><a href="trade.html#metal">Metal calculator</a></li>
             </ul>
 
@@ -100,6 +103,7 @@
             </div>
 
             <section id="listings" role="tabpanel" aria-labelledby="tab-browse">
+                <h2 class="sr-only">Listings</h2>
                 <div class="shop-bar">
                     <input type="search" id="searchInput" placeholder="Search skins" aria-label="Search skins" maxlength="60">
                     <select id="sortSelect" aria-label="Sort listings">
@@ -121,14 +125,14 @@
                 </div>
                 <div class="toolbar" id="filterPanel" hidden>
                     <div class="price-range" role="group" aria-label="Filter by price">
-                        <input type="number" id="minPrice" placeholder="Min $" aria-label="Lowest price in dollars" min="0.01" max="5000" step="0.01">
+                        <input type="number" id="minPrice" placeholder="Min $" aria-label="Lowest price in dollars" inputmode="decimal" min="0.01" max="5000" step="0.01">
                         <span aria-hidden="true">–</span>
-                        <input type="number" id="maxPrice" placeholder="Max $" aria-label="Highest price in dollars" min="0.01" max="5000" step="0.01">
+                        <input type="number" id="maxPrice" placeholder="Max $" aria-label="Highest price in dollars" inputmode="decimal" min="0.01" max="5000" step="0.01">
                     </div>
                     <select id="payFilter" aria-label="Filter by what the seller wants">
                         <option value="">Any payment</option>
-                        <option value="skins">Paid in skins</option>
-                        <option value="metal">Paid in TF2 metal</option>
+                        <option value="skins">For skins</option>
+                        <option value="metal">For TF2 metal</option>
                     </select>
                     <select id="conditionFilter" aria-label="Filter by condition">
                         <option value="">Any condition</option>
@@ -147,10 +151,10 @@
                     </select>
                     <select id="discountFilter" aria-label="Filter by discount from the Steam price">
                         <option value="">Any discount</option>
-                        <option value="10">10% off or more</option>
-                        <option value="25">25% off or more</option>
-                        <option value="50">50% off or more</option>
-                        <option value="75">75% off or more</option>
+                        <option value="10">10%+ off</option>
+                        <option value="25">25%+ off</option>
+                        <option value="50">50%+ off</option>
+                        <option value="75">75%+ off</option>
                     </select>
                 </div>
 
@@ -215,7 +219,7 @@
                             <button type="button" class="btn-small-inline" id="retryPricesBtn" hidden>Look up missing Steam prices again</button>
                         </div>
                         <div class="inv-grid is-off" id="inventoryGrid" role="listbox" aria-multiselectable="true" aria-label="Your PAYDAY 2 items"></div>
-                        <p class="form-help" id="importHint">Your Steam inventory must be set to public.</p>
+                        <p class="form-help" id="importHint">Your Steam inventory must be set to <a href="https://steamcommunity.com/my/edit/settings" target="_blank" rel="noopener noreferrer">public</a>.</p>
                         <p class="form-help" id="priceStatus"></p>
                     </div>
 
@@ -250,17 +254,17 @@
                         <div id="itemMetal" role="group" aria-label="Price for each copy in TF2 metal" hidden>
                             <div class="calc-tiles">
                                 <label class="calc-tile">
-                                    <img class="metal metal-refined" src="https://community.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEbZQsUYhTkhzJWhsO1Mv6NGucF1Ygzt8ZQijJukFMiMrbhYDEwI1yRVKNfD6xorQ3qW3Jr6546DNPuou9IOVK4p4kWJaA/192fx192f" width="192" height="128" alt="">
+                                    <img class="metal metal-refined" src="https://community.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEbZQsUYhTkhzJWhsO1Mv6NGucF1Ygzt8ZQijJukFMiMrbhYDEwI1yRVKNfD6xorQ3qW3Jr6546DNPuou9IOVK4p4kWJaA/192fx192f" loading="lazy" width="192" height="128" alt="">
                                     <input type="number" id="itemRefined" placeholder="0" min="0" max="1000" step="1" inputmode="numeric">
                                     <span>Refined</span>
                                 </label>
                                 <label class="calc-tile">
-                                    <img class="metal metal-reclaimed" src="https://community.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEbZQsUYhTkhzJWhsO0Mv6NGucF1YJlscMEgDdvxVYsMLPkMmFjI1OSUvMHDPBp9lu0CnVluZQxA9Gwp-hIOVK4sMMNWF4/192fx192f" width="192" height="128" alt="">
+                                    <img class="metal metal-reclaimed" src="https://community.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEbZQsUYhTkhzJWhsO0Mv6NGucF1YJlscMEgDdvxVYsMLPkMmFjI1OSUvMHDPBp9lu0CnVluZQxA9Gwp-hIOVK4sMMNWF4/192fx192f" loading="lazy" width="192" height="128" alt="">
                                     <input type="number" id="itemReclaimed" placeholder="0" min="0" max="3000" step="1" inputmode="numeric">
                                     <span>Reclaimed</span>
                                 </label>
                                 <label class="calc-tile">
-                                    <img class="metal metal-scrap" src="https://community.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEbZQsUYhTkhzJWhsPZAfOeD-VOn4phtsdQ32ZtxFYoN7PkYmVmIgeaUKNaX_Rjpwy8UHMz6pcxAIfnovUWJ1t9nYFqYw/192fx192f" width="192" height="128" alt="">
+                                    <img class="metal metal-scrap" src="https://community.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEbZQsUYhTkhzJWhsPZAfOeD-VOn4phtsdQ32ZtxFYoN7PkYmVmIgeaUKNaX_Rjpwy8UHMz6pcxAIfnovUWJ1t9nYFqYw/192fx192f" loading="lazy" width="192" height="128" alt="">
                                     <input type="number" id="itemScrap" placeholder="0" min="0" max="9000" step="1" inputmode="numeric">
                                     <span>Scrap</span>
                                 </label>
@@ -298,6 +302,7 @@
             </section>
 
             <section id="mylistings" role="tabpanel" aria-labelledby="tab-mine" hidden>
+                <h2 class="sr-only">My listings</h2>
                 <div class="gate gate-small" hidden>
                     <div class="gate-text">
                         <h2>Sign in to see your listings</h2>
