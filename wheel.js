@@ -385,7 +385,7 @@ async function spinWheel() {
         showToast(err.message);
         await loadWheel(); // for example, the spin was already used in another tab
         // Some reasons take longer to read than the message at the bottom stays, such as a Steam account that is too new
-        if (wheelData && !wheelData.win) wheelNode('wheelText').textContent = err.message;
+        if (wheelData && !wheelData.win && err.status !== 0) wheelNode('wheelText').textContent = err.message;
     } finally {
         button.textContent = label;
         wheelSpinning = false;
@@ -429,7 +429,12 @@ async function saveWheelTradeLink(event) {
 
 async function loadWheel() {
     const slow = setTimeout(() => { wheelNode('wheelText').textContent = SERVER_WAKING; }, SERVER_SLOW_MS);
-    const load = () => Promise.all([apiRequest('/api/wheel'), loadMe()]).finally(() => clearTimeout(slow));
+    const load = async () => {
+        const account = loadMe();
+        const data = await apiRequest('/api/wheel').finally(() => clearTimeout(slow));
+        // The wheel doesn't wait long for the account, which only tells whether this is the admin
+        return [data, await Promise.race([account, new Promise(resolve => setTimeout(resolve, SERVER_SLOW_MS, null))])];
+    };
     const answers = await keepTrying(load, (err, again) => showWheelState('Could not load the wheel', failText(err, again)));
     if (!answers) return;
     const [data, me] = answers;
