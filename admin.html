@@ -10,7 +10,7 @@
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=26">
     <script src="theme.js"></script>
-    <link rel="stylesheet" href="admin.css?v=3">
+    <link rel="stylesheet" href="admin.css?v=4">
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -160,7 +160,7 @@
                 <section class="section">
                     <h2>Start a new giveaway</h2>
                     <div class="panel">
-                        <button type="button" class="btn btn-quiet" id="pickPrizeBtn">Pick skins from my inventory</button>
+                        <button type="button" class="btn btn-quiet" id="pickPrizeBtn">Pick skins from the inventory</button>
                         <p class="draw-help" id="prizePickHint">Picking a skin shows its picture and colors on the giveaway page. Or just type a prize name below.</p>
                         <div class="inv-grid is-off" id="prizeGrid"></div>
                         <div id="prizePoolList"></div>
@@ -198,7 +198,7 @@
                     <h2>Welcome wheel</h2>
                     <div class="panel">
                         <p class="current-prize" id="wheelStatus"></p>
-                        <button type="button" class="btn btn-quiet" id="pickWheelBtn">Pick skins from my inventory</button>
+                        <button type="button" class="btn btn-quiet" id="pickWheelBtn">Pick skins from the inventory</button>
                         <p class="draw-help" id="wheelPickHint">Pick the skins new players can win. Every copy has the same chance, so 5 copies of a skin are won five times as often as 1.</p>
                         <div class="inv-grid is-off" id="wheelGrid"></div>
                         <form id="wheelAdvantage" class="wheel-advantage">
@@ -242,6 +242,38 @@
                             to the wheel. The player doesn’t get a new spin.
                         </p>
                         <div id="wheelDone"></div>
+                    </div>
+                </section>
+            </div>
+
+            <div id="botPanel" class="admin-grid" hidden>
+                <section class="section">
+                    <h2>Prize bot</h2>
+                    <div class="panel">
+                        <p class="current-prize" id="botStatus" role="status"></p>
+                        <p class="winner-meta" id="botSeen"></p>
+                        <p class="winner-meta warn" id="botProblem" hidden></p>
+                        <div class="field">
+                            <button type="button" class="btn-submit" id="botSwitch">Switch the bot on</button>
+                        </div>
+                        <p class="draw-help">
+                            The bot is a second Steam account that sends won skins by itself. It checks for new ones
+                            every 20 minutes while its computer is on. Skins for the wheel and for giveaways
+                            come out of its inventory. To fill it, send it skins from your own account
+                            as a gift: it takes them in by itself. <a id="botProfile" target="_blank" rel="noopener noreferrer">Open the bot’s Steam profile</a>
+                        </p>
+                        <p class="draw-help">
+                            Steam ends an offer after 14 days. The bot never sends a skin a second time by itself, so
+                            you decide what happens with an offer that ran out or was declined.
+                        </p>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h2>Skins the bot sends</h2>
+                    <div class="panel">
+                        <div id="botOpen"></div>
+                        <div id="botDone"></div>
                     </div>
                 </section>
             </div>
@@ -295,8 +327,9 @@
     </footer>
 
     <script src="main.js?v=20"></script>
-    <script src="admin.js?v=12"></script>
-    <script src="admin-wheel.js?v=3"></script>
+    <script src="admin.js?v=13"></script>
+    <script src="admin-wheel.js?v=4"></script>
+    <script src="admin-bot.js?v=1"></script>
     <script src="admin-advantages.js?v=2"></script>
     <script src="admin-traffic.js?v=9"></script>
 

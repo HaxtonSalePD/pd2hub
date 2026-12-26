@@ -11,6 +11,9 @@
     .wheel-advantage label:first-child { grid-column: 1 / -1; }
 }
 
+/* --- PRIZE BOT: what went wrong --- */
+.winner-meta.warn { color: var(--danger); }
+
 /* --- ADVANTAGES: one player, with a box for each advantage --- */
 #playerResults:not(:empty) { margin-top: 1.2rem; }
 .player-gifts { flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 0.75rem; }

@@ -10,6 +10,21 @@ function el(tag, className, text) {
     return node;
 }
 
+// How far the prize bot is with a skin
+const BOT_STATES = {
+    waiting: 'The bot sends this skin in one of its next rounds',
+    sending: 'The bot is sending this skin',
+    sent: 'The bot’s offer is out',
+    held: 'Accepted, but Steam still holds the trade back',
+    delivered: 'Delivered by the bot',
+    declined: 'The player declined the bot’s offer',
+    expired: 'The bot’s offer ran out',
+    withdrawn: 'The bot has no offer out',
+    failed: 'The bot could not send this skin'
+};
+// In these states the bot looks after the skin, so sending it by hand too would give it away twice
+const botHasIt = state => ['waiting', 'sending', 'sent', 'held', 'delivered'].includes(state);
+
 // `canRedraw` is only for winners of the current round
 function createWinnerRow(winner, isLatest, canRedraw) {
     const row = el('div', isLatest ? 'winner-row latest' : 'winner-row');
@@ -40,9 +55,10 @@ function createWinnerRow(winner, isLatest, canRedraw) {
     const drawnAt = new Date(winner.drawnAt).toLocaleString();
     info.append(el('p', 'winner-meta', (winner.prize ? `Won ${winner.prize}. ` : '')
         + `Drawn ${drawnAt} from ${winner.eligibleEntries} eligible entries`));
+    if (!winner.replaced && BOT_STATES[winner.bot]) info.append(el('p', 'winner-meta', `${BOT_STATES[winner.bot]}.`));
     row.append(info);
 
-    if (!winner.replaced && winner.tradeLink && winner.tradeLink.startsWith('https://steamcommunity.com/tradeoffer/new/')) {
+    if (!winner.replaced && !botHasIt(winner.bot) && winner.tradeLink && winner.tradeLink.startsWith('https://steamcommunity.com/tradeoffer/new/')) {
         const tradeBtn = el('a', 'btn-trade-offer', 'Send prize');
         tradeBtn.href = winner.tradeLink;
         tradeBtn.target = '_blank';
@@ -168,6 +184,7 @@ async function loadGiveawayAdmin() {
         renderAdminData(data);
         loadReports();
         loadWheelAdmin();
+        loadBot();
         loadAdvantages();
         loadTraffic();
         loadSignIns();
@@ -177,6 +194,7 @@ async function loadGiveawayAdmin() {
         document.getElementById('trafficPanel').hidden = true;
         document.getElementById('signInPanel').hidden = true;
         document.getElementById('wheelPanel').hidden = true;
+        document.getElementById('botPanel').hidden = true;
         document.getElementById('advantagesPanel').hidden = true;
     }
 }
@@ -259,8 +277,8 @@ async function dismissReports(listingId) {
 }
 
 // --- SKIN PICKER ---
-// Collects skins from the admin's own inventory: for a new giveaway, and for the welcome wheel
-// (admin-wheel.js).
+// Collects skins to give away: for a new giveaway, and for the welcome wheel (admin-wheel.js). They
+// come from the admin's own inventory, or from the prize bot's if there is one.
 //   grid, hint, list   ids of the inventory, the line above it and the list of picked skins
 //   listTitle          the line above the picked skins
 //   hintText           what the line above the inventory says, given the number of picked skins
@@ -282,6 +300,7 @@ const poolEntryText = ({ item, quantity }) => (item.advantage
 function createSkinPicker({ grid, hint, list, listTitle, hintText, failText, canAddMore = false, onChange = () => {} }) {
     const picker = { pool: [], saved: [], render, load }; // pool: [{ item, quantity }]
     let invItems = null; // null until the inventory is loaded
+    let whose = '';
 
     const copiesOf = (skins, item) => skins.find(entry => isSameSkin(entry.item, item))?.quantity || 0;
 
@@ -289,7 +308,7 @@ function createSkinPicker({ grid, hint, list, listTitle, hintText, failText, can
         renderPool();
         if (invItems) {
             renderGrid();
-            document.getElementById(hint).textContent = hintText(picker.pool.length, invItems.length);
+            document.getElementById(hint).textContent = whose + hintText(picker.pool.length, invItems.length);
         }
         onChange();
     }
@@ -375,11 +394,14 @@ function createSkinPicker({ grid, hint, list, listTitle, hintText, failText, can
         line.textContent = 'Opening your stash… (this can take a few seconds)';
         showSkeletonTiles(box);
         try {
-            const data = await apiRequest('/api/inventory');
+            const data = await apiRequest('/api/admin/prize-inventory');
             if (data.items.length === 0 && picker.saved.length === 0) {
-                line.textContent = 'No tradable PAYDAY 2 items found in your inventory.';
+                line.textContent = data.fromBot
+                    ? 'The prize bot has no free skins. Send it some from your own account; it takes them in by itself.'
+                    : 'No tradable PAYDAY 2 items found in your inventory.';
                 return;
             }
+            whose = data.fromBot ? 'These are the prize bot’s skins. ' : '';
             invItems = data.items;
             render();
         } catch (err) {

@@ -126,7 +126,10 @@ function createWheelWinRow(win) {
     }
 
     const actions = el('div', 'report-actions');
-    if (win.tradeLink?.startsWith('https://steamcommunity.com/tradeoffer/new/')) {
+    if (BOT_STATES[win.bot]) info.append(el('p', 'winner-meta', `${BOT_STATES[win.bot]}.`));
+    if (botHasIt(win.bot)) {
+        // Nothing to send here. While an offer is out, the prize bot panel has the buttons for it.
+    } else if (win.tradeLink?.startsWith('https://steamcommunity.com/tradeoffer/new/')) {
         const send = el('a', 'btn-trade-offer', 'Send prize');
         send.href = win.tradeLink;
         send.target = '_blank';
@@ -143,9 +146,9 @@ function createWheelWinRow(win) {
         button.addEventListener('click', () => settleWin(win, state, button));
         return button;
     };
-    if (win.tradeLink) actions.append(settle('Delivered', 'The player accepted the trade', 'delivered'));
-    actions.append(settle('Put back', 'Returns the skin to the wheel', 'returned'));
-    row.append(actions);
+    if (win.tradeLink && !botHasIt(win.bot)) actions.append(settle('Delivered', 'The player accepted the trade', 'delivered'));
+    if (!botHasIt(win.bot) || win.bot === 'waiting') actions.append(settle('Put back', 'Returns the skin to the wheel', 'returned'));
+    if (actions.childElementCount > 0) row.append(actions);
     return row;
 }
 
@@ -162,6 +165,7 @@ async function settleWin(win, state, button) {
     try {
         renderWheelAdmin(await apiRequest(`/api/admin/wheel/wins/${encodeURIComponent(win.steamId)}`, { method: 'POST', body: JSON.stringify({ state }) }), true);
         showToast(state === 'delivered' ? 'Marked as delivered.' : 'The skin is back on the wheel.');
+        loadBot();
     } catch (err) {
         showToast(err.message);
         button.disabled = false;
