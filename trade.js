@@ -3,7 +3,7 @@
 // page, the guide to 3-cent skins and the giveaway rules. Nothing is saved or sent anywhere.
 // Uses skinImage from main.js, and the metal pictures of the calculator on this page.
 
-const STEAM_PICTURES = 'https://community.cloudflare.steamstatic.com/economy/image/';
+const STEAM_PICTURES = 'https://community.steamstatic.com/economy/image/';
 const OFFER_SKINS = {
     car: { name: 'CAR-4 RIFLE | Safe Crasher', color: '#ff0000',
         small: 'Zdz9M__DRyWWgV4v0jFnggjSkxovIQ9CTRks-oaa8c6n-7f-xFJOFPXgbqfQS-JxYiMCUgkpXIloKkXHC8BiZXVl49Dt5aDxMlGMTMFuVLOaYBREqyzMOwPo-g',
