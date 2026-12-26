@@ -431,16 +431,19 @@ function initTradeLinkSaving() {
     }
 }
 
-// Admins get an extra nav link; everyone else never sees it
+// Admins get extra nav links; everyone else never sees them. The server knows the name of the second one.
 async function renderAdminNavLink() {
     const me = await loadMe();
     const navLinks = document.getElementById('navLinks');
     if (!me?.isAdmin || !navLinks || navLinks.querySelector('a[href="admin.html"]')) return;
-    const a = document.createElement('a');
-    a.href = 'admin.html';
-    a.textContent = 'Admin';
-    if (window.location.pathname.endsWith('admin.html')) a.className = 'active';
-    navLinks.append(a);
+    for (const [page, name] of [['admin.html', 'Admin'], ['private.html', me.privatePage]]) {
+        if (!name) continue;
+        const a = document.createElement('a');
+        a.href = page;
+        a.textContent = name;
+        if (window.location.pathname.endsWith(page)) a.className = 'active';
+        navLinks.append(a);
+    }
 }
 
 // --- WELCOME WHEEL NOTICE ---

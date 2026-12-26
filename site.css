@@ -841,6 +841,11 @@ body:has(.wheel-notice) .site-foot { padding-bottom: 4.5rem; }
 .solo .btn { margin-top: 1.75rem; align-self: flex-start; }
 
 /* --- SMALLER SCREENS --- */
+/* An admin's menu has two more links. Where it gets tight, they stand closer together and the name goes */
+@media (min-width: 961px) and (max-width: 1160px) {
+    .nav-links:has(> a[href="private.html"]) :is(a, .nav-group > button) { padding-inline: 0.5rem; white-space: nowrap; }
+    .nav-links:has(> a[href="private.html"]) + .nav-auth .user-badge span { display: none; }
+}
 @media (max-width: 960px) {
     #mineTiles { grid-template-columns: 1fr 1fr; }
     .room-hall, .room-vault { grid-column: 1 / -1; }
