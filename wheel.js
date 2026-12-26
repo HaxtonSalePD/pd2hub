@@ -1,5 +1,5 @@
 // --- THE WELCOME WHEEL ---
-// Uses apiRequest, getSavedUser, loadMe, showToast, skinImage, isSkinPicture and tradeLinkProblem
+// Uses apiRequest, keepTrying, getSavedUser, loadMe, skinAddress, showToast, skinImage, isSkinPicture and tradeLinkProblem
 // from main.js. The server decides what a spin wins; this page only turns the wheel to that prize.
 // A prize is a skin, or an advantage: extra listings or promotions for the market.
 //   Signed out     a sign-in button
@@ -126,10 +126,10 @@ function drawField({ prize, from, to }, index) {
         const { width, distance } = skinPlace(size, isPistol);
         const middle = 200 - distance;
         const picture = svgNode('image', { // Steam's small pictures are square, the large ones twice as wide as high
-            href: large ? prize.imageLarge : prize.image, width, height: width, x: 200 - width / 2, y: middle - width / 2,
+            href: skinAddress(large ? prize.imageLarge : prize.image), width, height: width, x: 200 - width / 2, y: middle - width / 2,
             transform: `rotate(${(from + size / 2).toFixed(2)} 200 200) rotate(${isPistol ? -90 : 90} 200 ${middle})`
         });
-        if (large) picture.addEventListener('error', () => picture.setAttribute('href', prize.image), { once: true });
+        if (large) picture.addEventListener('error', () => picture.setAttribute('href', skinAddress(prize.image)), { once: true });
         group.append(picture);
     }
     return group;
@@ -238,7 +238,7 @@ function showWin(win) {
         showWheelState('You already won', 'Your skin was sent to you. Enjoy it, or swap it on the market.');
     } else {
         showWheelState('You won a skin', win.hasTradeLink
-            ? 'It will be sent to the trade URL below. Before you accept the offer, check that it asks for nothing from you.'
+            ? 'We will send it to the trade URL below. This can take a few days. Accept the offer within 14 days, or the skin goes back on the wheel. Check first that it asks for nothing from you.'
             : 'One last step: enter your trade URL within 14 days, so we can send it to you.', 'wheelClaim');
         wheelNode('wheelClaimBtn').textContent = win.hasTradeLink ? 'Change trade URL' : 'Save trade URL';
     }
@@ -399,7 +399,7 @@ function tradeLinkSaved() {
         showWheel({ ...wheelData, hasTradeLink: true });
         return;
     }
-    wheelNode('wheelText').textContent = 'All set. Your skin will be sent to this trade URL. Before you accept the offer, check that it asks for nothing from you.';
+    wheelNode('wheelText').textContent = 'All set. We will send your skin to this trade URL. Accept the offer within 14 days, or the skin goes back on the wheel. Check first that it asks for nothing from you.';
     wheelNode('wheelClaimBtn').textContent = 'Change trade URL';
 }
 
@@ -409,6 +409,9 @@ async function saveWheelTradeLink(event) {
     const problem = tradeLinkProblem(tradeLink, getSavedUser()?.steamId || 0);
     if (problem) {
         showToast(problem);
+        // The message goes away again, so the reason also stays below the box
+        wheelNode('wheelTradeLink').nextElementSibling.textContent = problem;
+        wheelNode('wheelTradeLink').focus();
         return;
     }
     const button = wheelNode('wheelClaimBtn');
@@ -425,18 +428,13 @@ async function saveWheelTradeLink(event) {
 }
 
 async function loadWheel() {
-    const slow = setTimeout(() => {
-        wheelNode('wheelText').textContent = 'Waking the server. This can take up to a minute.';
-    }, 3500);
-    try {
-        const [data, me] = await Promise.all([apiRequest('/api/wheel'), loadMe()]);
-        wheelAdmin = me?.isAdmin === true;
-        showWheel(data);
-    } catch {
-        showWheelState('Could not load the wheel', 'The server did not answer. Reload the page in a minute to try again.');
-    } finally {
-        clearTimeout(slow);
-    }
+    const slow = setTimeout(() => { wheelNode('wheelText').textContent = SERVER_WAKING; }, SERVER_SLOW_MS);
+    const load = () => Promise.all([apiRequest('/api/wheel'), loadMe()]).finally(() => clearTimeout(slow));
+    const answers = await keepTrying(load, (err, again) => showWheelState('Could not load the wheel', failText(err, again)));
+    if (!answers) return;
+    const [data, me] = answers;
+    wheelAdmin = me?.isAdmin === true;
+    showWheel(data);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
