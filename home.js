@@ -1,26 +1,19 @@
 // --- HOME PAGE ---
 // The floor plan (live rooms, doors, the torch) and, below it, two sections to try things out in.
-// Uses apiRequest, fillVault, skinImage and isSkinPicture from main.js.
+// Uses apiRequest, keepTrying, fillVault, skinImage and isSkinPicture from main.js.
 
-const ROOM_WAIT_MS = 3500;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const canPoint = window.matchMedia('(hover: hover) and (pointer: fine)');
 const home = id => document.getElementById(id);
 
 // Shows a "waking up" line if the free server has not answered yet
-async function fillRoom(id, request, render) {
+async function fillRoom(id, path, render) {
     const line = document.getElementById(id);
-    const slow = setTimeout(() => {
-        line.textContent = 'Waking the server. This can take up to a minute.';
-    }, ROOM_WAIT_MS);
-    try {
-        const data = await request;
-        clearTimeout(slow);
-        render(line, data);
-    } catch {
-        clearTimeout(slow);
-        line.textContent = 'Could not reach the server. Try again in a minute.';
-    }
+    const slow = setTimeout(() => { line.textContent = SERVER_WAKING; }, SERVER_SLOW_MS);
+    const data = await keepTrying(() => apiRequest(path).finally(() => clearTimeout(slow)), (err, again) => {
+        line.textContent = failText(err, again);
+    });
+    if (data) render(line, data);
 }
 
 // The vault shows what can be won: it is open while the mouse points at the room (or the
@@ -96,8 +89,10 @@ function paintRarity(node, listing) {
     if (/^#[0-9a-f]{6}$/i.test(listing.rarityColor || '')) node.style.setProperty('--rarity-color', listing.rarityColor);
 }
 
-function thumbImage(listing) {
-    const img = skinImage(listing.imageUrl, listing.imageLargeUrl);
+// The skins in the market room are small, those in the safe and on the cards are not
+const THUMB_SIZE = '256x128';
+function thumbImage(listing, size) {
+    const img = skinImage(listing.imageUrl, listing.imageLargeUrl, size);
     img.loading = 'eager'; // loaded before it is shown, so it never pops in half-drawn
     return img;
 }
@@ -111,7 +106,7 @@ function showThumbs() {
         const thumb = document.createElement('div');
         thumb.className = 'thumb';
         paintRarity(thumb, listing);
-        thumb.append(thumbImage(listing));
+        thumb.append(thumbImage(listing, THUMB_SIZE));
         return thumb;
     }));
     box.hidden = false;
@@ -134,7 +129,7 @@ function keepThumbsMoving(box, skins) {
         const thumb = places[place];
         const listing = skins[next];
         next = (next + 1) % skins.length;
-        const img = thumbImage(listing);
+        const img = thumbImage(listing, THUMB_SIZE);
         try { await img.decode(); } catch { return; } // no picture: keep the old one
         const old = thumb.firstElementChild;
         thumb.append(img);
@@ -297,7 +292,7 @@ function initWear() {
 }
 
 const WEIGHED = {
-    weapon: ['Meta base-game weapon', 'Niche DLC weapon'],
+    weapon: ['Popular base-game weapon', 'Rarely used DLC weapon'],
     collection: ['Rare legacy collection', 'Other collections']
 };
 function initScale() {
@@ -402,8 +397,8 @@ function initFees() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    fillRoom('roomGiveaway', apiRequest('/api/giveaway'), renderGiveawayRoom);
-    fillRoom('roomMarket', apiRequest('/api/listings?sort=newest'), renderMarketRoom);
+    fillRoom('roomGiveaway', '/api/giveaway', renderGiveawayRoom);
+    fillRoom('roomMarket', '/api/listings?sort=newest', renderMarketRoom);
     initDoors();
     initTorch();
     initExplorer();

@@ -5,7 +5,7 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://pd2hub-backend.onrender.com; img-src 'self' https://community.cloudflare.steamstatic.com https://community.steamstatic.com https://avatars.steamstatic.com; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PD2Hub | Skins and giveaways for PAYDAY 2</title>
-    <meta name="description" content="Unofficial PAYDAY 2 fan hub: a skin market, free giveaways and trading advice.">
+    <meta name="description" content="A free fan site for PAYDAY 2 players: swap skins with others, join giveaways, and see what your skins are really worth.">
     <link rel="canonical" href="https://pd2hub.github.io/">
     <!-- The name Google shows above search results; without it Google writes "GitHub" -->
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "PD2Hub", "alternateName": "PD2 Hub", "url": "https://pd2hub.github.io/"}</script>
@@ -14,14 +14,17 @@
     <meta property="og:title" content="PD2Hub: the PAYDAY 2 crew’s unofficial hideout">
     <meta property="og:description" content="A skin market, free giveaways and trading advice.">
     <meta property="og:image" content="https://pd2hub.github.io/og-banner.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="PD2Hub, a fan site for PAYDAY 2 players">
     <meta name="twitter:card" content="summary_large_image">
-    <meta property="og:url" content="https://pd2hub.github.io/index.html">
+    <meta property="og:url" content="https://pd2hub.github.io/">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=27">
-    <link rel="stylesheet" href="home.css?v=1">
+    <link rel="stylesheet" href="home.css?v=2">
     <script defer src="main.js?v=21"></script>
-    <script defer src="home.js?v=5"></script>
+    <script defer src="home.js?v=6"></script>
     <script src="theme.js"></script>
 </head>
 <body>
@@ -59,8 +62,9 @@
                         <svg class="floor-coffee" viewBox="0 0 60 44"><circle cx="22" cy="22" r="18"/><circle cx="22" cy="22" r="13"/><path d="M39 16H48Q54 16 54 22T48 28H39M15 22Q18 17 22 22T29 22"/></svg>
                     </div></div></div>
                     <h1>Your crew’s unofficial hideout</h1>
-                    <p>Find out what your PAYDAY 2 skins are really worth, and swap them with other players. Grab a coffee, the van leaves in five.</p>
-                    <div><a class="btn" href="market.html">Browse the skin market</a></div>
+                    <p>A free fan site for PAYDAY 2 players: swap skins, join giveaways and see what your skins are worth. Grab a coffee, the van leaves in five.</p>
+                    <div class="hall-links"><a class="btn" href="market.html">Browse the skin market</a> <a class="btn btn-quiet" href="wheel.html">Spin the welcome wheel</a></div>
+                    <p class="hall-trust">No money, no ads. You sign in on Steam’s own page, so we never see your password.</p>
                 </div>
                 <a class="room room-vault" href="giveaway.html">
                     <span class="vault-door" id="homeVault" aria-hidden="true">
@@ -146,7 +150,7 @@
                             <svg class="drawing scale-stand" viewBox="0 0 260 120"><path d="M130 22V108M96 114H164M108 108H152V114M124 16H136V22H124Z"/></svg>
                             <svg class="drawing scale-beam" viewBox="0 0 260 120"><path d="M30 22H230M30 22L8 74M30 22L52 74M230 22L208 74M230 22L252 74"/><path d="M4 74H56Q50 90 30 90T4 74ZM204 74H256Q250 90 230 90T204 74Z"/></svg>
                         </div>
-                        <p class="scale-sides"><span id="scaleHeavy">Meta base-game weapon</span> <span class="scale-more">worth more than</span> <span id="scaleLight">Niche DLC weapon</span></p>
+                        <p class="scale-sides"><span id="scaleHeavy">Popular base-game weapon</span> <span class="scale-more">worth more than</span> <span id="scaleLight">Rarely used DLC weapon</span></p>
                         <div class="chips scale-chips" role="group" aria-label="What to weigh">
                             <button type="button" class="chip" data-rarity="" data-weigh="weapon" aria-pressed="true">Weapon</button>
                             <button type="button" class="chip" data-rarity="" data-weigh="collection" aria-pressed="false">Collection</button>
@@ -154,14 +158,14 @@
                     </div>
                     <div class="explorer-text">
                         <h3>Weapon and collection set the value</h3>
-                        <p>Skins for flexible, meta base-game weapons like the CAR-4 are worth more than skins for niche DLC weapons. Rare legacy collections, like the Completely OVERKILL Pack (COP) Legendaries, command top prices.</p>
+                        <p>Skins for popular weapons from the base game, such as the CAR-4, are worth more than skins for rarely used weapons from paid add-ons (DLC). Skins from rare old collections, such as the Legendary ones from the Completely OVERKILL Pack (COP), cost the most.</p>
                     </div>
                 </div>
             </div>
         </section>
 
         <section class="wrap section page-end" id="trading">
-            <h2>Getting more for them</h2>
+            <h2>Get more for your skins</h2>
             <div class="gate fees">
                 <div class="gate-text">
                     <h3 class="fees-title">What Steam leaves you</h3>
