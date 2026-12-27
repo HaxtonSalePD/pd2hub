@@ -410,6 +410,7 @@ async function checkOldLinks() {
 
 async function updateOldLinks() {
     const button = byId('relinkBtn');
+    const giveBack = holdFocus(button);
     button.disabled = true;
     try {
         const data = await apiRequest('/api/me/trade-link', {
@@ -423,6 +424,7 @@ async function updateOldLinks() {
         showToast(err.message);
     } finally {
         button.disabled = false;
+        giveBack(button);
     }
 }
 
@@ -446,6 +448,7 @@ async function handleListingSubmit(event) {
     listingBusy = true;
     byId('listBtn').textContent = 'Listing…';
     const slow = setTimeout(showToast, SERVER_SLOW_MS, SERVER_WAKING);
+    const giveBack = holdFocus(byId('listingForm'));
     byId('listBtn').disabled = true;
     byId('listResult').hidden = true;
     try {
@@ -475,6 +478,7 @@ async function handleListingSubmit(event) {
         listingBusy = false;
         byId('listBtn').disabled = false;
         renderPicks(); // puts the button's text back
+        giveBack(byId('listBtn'));
     }
 }
 

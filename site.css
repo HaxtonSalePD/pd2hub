@@ -95,6 +95,7 @@ h2 { font-size: clamp(1.9rem, 3.4vw, 2.5rem); line-height: 1; }
 h3 { font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
 
 :focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+.focus-stop:focus { outline: none; } /* a heading or a whole part of the page, see focusOn in main.js */
 
 .wrap { width: min(100% - 2.5rem, 1160px); margin-inline: auto; }
 .muted { color: var(--muted); }

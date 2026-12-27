@@ -359,6 +359,7 @@ async function spinWheel() {
     wheelSpinning = true;
     const button = wheelNode('wheelSpinBtn');
     const label = button.textContent;
+    const giveBack = holdFocus(wheelNode('wheelSpin'));
     button.disabled = true;
     wheelNode('wheelHub').disabled = true;
     button.textContent = 'Spinning…';
@@ -389,6 +390,7 @@ async function spinWheel() {
     } finally {
         button.textContent = label;
         wheelSpinning = false;
+        giveBack(wheelNode('wheelSpin').hidden || button.disabled ? wheelNode('wheelTitle') : button);
     }
 }
 
@@ -415,6 +417,7 @@ async function saveWheelTradeLink(event) {
         return;
     }
     const button = wheelNode('wheelClaimBtn');
+    const giveBack = holdFocus(wheelNode('wheelClaim'));
     button.disabled = true;
     try {
         const data = await apiRequest('/api/me/trade-link', { method: 'POST', body: JSON.stringify({ tradeLink }) });
@@ -424,6 +427,7 @@ async function saveWheelTradeLink(event) {
         showToast(err.message);
     } finally {
         button.disabled = false;
+        giveBack(wheelNode('wheelClaim').hidden ? wheelNode('wheelSpinBtn') : button); // the wheel can be spun now
     }
 }
 

@@ -43,6 +43,7 @@ async function loadInvite() {
 
 async function createInvite(event) {
     const button = event.currentTarget;
+    const giveBack = holdFocus(button);
     button.disabled = true;
     try {
         showInvite(await apiRequest('/api/me/invite', { method: 'POST' }));
@@ -51,6 +52,7 @@ async function createInvite(event) {
         showToast(err.message);
     } finally {
         button.disabled = false;
+        if (!button.hidden) giveBack(button);
     }
 }
 

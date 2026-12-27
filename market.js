@@ -112,7 +112,8 @@ function toggleInlinePanel(actions, build) {
     const panel = el('div', 'inline-panel');
     const opener = document.activeElement;
     build(panel, () => {
-        const inside = panel.contains(document.activeElement);
+        // A button in it that is switched off by now has already lost the keyboard
+        const inside = panel.contains(document.activeElement) || document.activeElement === document.body;
         panel.remove();
         if (inside) opener?.focus({ preventScroll: true });
     });
@@ -173,9 +174,13 @@ function openReportPanel(actions, listingId) {
                 input.focus();
                 return;
             }
+            const giveBack = holdFocus(panel);
             sendBtn.disabled = true;
             if (await reportListing(listingId, input.value)) close();
-            else sendBtn.disabled = false; // what was typed is still there to send again
+            else {
+                sendBtn.disabled = false; // what was typed is still there to send again
+                giveBack(sendBtn);
+            }
         });
         const cancelBtn = el('button', 'btn-small-inline', 'Cancel');
         cancelBtn.type = 'button';
@@ -496,6 +501,8 @@ function cardsFor(listings) {
 const GLIDE = { duration: 450, easing: 'cubic-bezier(0.3, 0, 0.1, 1)', id: 'glide' };
 function glideCards(grid, cards) {
     const old = [...grid.querySelectorAll('.listing-card:not(.leaving)')];
+    const heldBy = old.findIndex(card => card.contains(document.activeElement)); // the card the keyboard is on
+    const held = heldBy < 0 ? null : document.activeElement;
     const moving = !reducedMotion.matches && !document.hidden && grid.offsetWidth > 0;
     // Only what is on the screen, or close to it, has to move
     const near = box => box.bottom > -200 && box.top < window.innerHeight + 200;
@@ -514,6 +521,8 @@ function glideCards(grid, cards) {
     for (const card of cards) card.classList.toggle('settled', old.includes(card));
     dealCards(cards.filter(card => !old.includes(card)));
     grid.replaceChildren(...cards, ...leaving);
+    // Without its card, the keyboard goes to the one that is in that place now
+    if (held) (held.isConnected ? held : cards[Math.min(heldBy, cards.length - 1)]?.querySelector('.card-open'))?.focus({ preventScroll: true });
 
     for (const ghost of leaving) {
         ghost.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(0.92)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' })
@@ -766,6 +775,7 @@ async function loadMyListings() {
     myListings = listings;
     promotionsLeft = me?.promotions || 0;
     maxListings = me?.maxListings || null;
+    const giveBack = holdFocus(document.getElementById('mylistings'));
     renderPromotions();
     renderMyTiles();
     renderMyRows();
@@ -774,6 +784,7 @@ async function loadMyListings() {
     removeAllBox.querySelector('.inline-panel')?.remove(); // its numbers may be out of date
     document.getElementById('mineTop').hidden = listings.length === 0;
     document.getElementById('mineEmpty').hidden = listings.length > 0;
+    if (listings.length === 0) giveBack(document.getElementById('mineEmptyBtn'));
 }
 
 // What a seller does with a listing is sent once, however often the button is pressed while the
@@ -865,7 +876,12 @@ function renderMyRows() {
     if (filter.hidden) filter.value = '';
     const term = filter.value.trim().toLowerCase();
     const shown = myListings.filter(l => `${l.itemName} ${l.condition || ''} ${l.note || ''}`.toLowerCase().includes(term));
-    document.getElementById('myListingsGrid').replaceChildren(...dealCards(shown.map(createMyRow)));
+    const grid = document.getElementById('myListingsGrid');
+    // The rows are made anew: the keyboard stays on the same button in the same place
+    const heldBy = [...grid.children].findIndex(row => row.contains(document.activeElement));
+    const held = document.activeElement?.classList.contains('btn-remove') ? '.btn-remove' : '.btn-trade-offer';
+    grid.replaceChildren(...dealCards(shown.map(createMyRow)));
+    if (heldBy >= 0) grid.children[Math.min(heldBy, shown.length - 1)]?.querySelector(held).focus({ preventScroll: true });
     document.getElementById('myListingsStatus').textContent = myListings.length === 0 ? 'You have nothing listed right now.'
         : term === '' ? '' : `${shown.length} of ${myListings.length} listings`;
 }
