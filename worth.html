@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://pd2hub-backend.onrender.com; img-src 'self' https://community.cloudflare.steamstatic.com https://community.steamstatic.com https://avatars.steamstatic.com; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What Is My PAYDAY 2 Inventory Worth? | PD2Hub</title>
+    <meta name="description" content="Sign in with Steam and see what all your PAYDAY 2 skins are worth together, what Steam’s fees would take, and which ones to swap instead of selling. Free.">
+    <link rel="canonical" href="https://pd2hub.github.io/worth.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="What is your PAYDAY 2 inventory worth?">
+    <meta property="og:description" content="Sign in with Steam and see what all your PAYDAY 2 skins are worth together, what Steam’s fees would take, and which ones to swap instead of selling. Free.">
+    <meta property="og:image" content="https://pd2hub.github.io/og-banner.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="PD2Hub, a fan site for PAYDAY 2 players">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta property="og:url" content="https://pd2hub.github.io/worth.html">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="site.css?v=28">
+    <link rel="stylesheet" href="skin.css?v=2">
+    <script defer src="main.js?v=24"></script>
+    <script defer src="inventory.js?v=1"></script>
+    <script defer src="worth.js?v=1"></script>
+    <script src="theme.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="topbar">
+        <div class="wrap">
+            <a class="brand" href="index.html" aria-label="PD2Hub home">PD2<b>HUB</b></a>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Menu"></button>
+            <nav class="nav-links" id="navLinks" aria-label="Main">
+                <a href="index.html">Home</a>
+                <a href="market.html" class="active">Market</a>
+                <a href="trade.html">Trading</a>
+                <a href="giveaway.html">Rewards</a>
+                <a href="invite.html">Invite</a>
+                <a href="rules.html">Rules</a>
+            </nav>
+            <div class="nav-auth" id="navAuthContainer">
+                <a href="#" class="steam-login-btn" id="steamAuthBtn">
+                    <img src="https://community.steamstatic.com/public/images/signinthroughsteam/sits_01.png" width="180" height="35" alt="Sign in through Steam">
+                </a>
+                <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Switch theme"></button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main">
+        <div class="room-head at-market">
+            <div class="wrap page-head">
+                <div>
+                    <p class="crumb"><a href="market.html">Market</a></p>
+                    <h1>What are my skins worth?</h1>
+                    <p>The Steam price of every PAYDAY 2 skin you own, added up.</p>
+                </div>
+            </div>
+            <div class="wall"><span class="door door-bottom"></span></div>
+        </div>
+
+        <div class="wrap section page-end">
+            <div class="gate" id="worthLogin" hidden>
+                <div class="gate-text">
+                    <h2>Sign in to see it</h2>
+                    <p>We read your public Steam inventory, look up the prices and add them up. It’s free, and nothing of it is saved.</p>
+                    <a href="#" class="btn steam-login-btn">Sign in through Steam</a>
+                    <p class="form-help">You sign in on Steam’s own page. PD2Hub never sees your password.</p>
+                </div>
+                <div class="gate-room" aria-hidden="true">
+                    <svg class="drawing" viewBox="0 0 64 48" aria-hidden="true"><path d="M32 6V42M22 42H42M10 14L54 8M10 14L3 28H17ZM54 8L47 22H61Z"/></svg>
+                </div>
+                <ol class="gate-steps">
+                    <li><strong>Sign in</strong> with your Steam account.</li>
+                    <li><strong>Wait a moment.</strong> Steam only answers about 20 price questions a minute.</li>
+                    <li><strong>See the total,</strong> and which skins are better swapped than sold.</li>
+                </ol>
+            </div>
+
+            <div id="worthMine" hidden>
+                <p class="pick-notice" id="worthStatus" role="status"></p>
+                <div class="empty" id="worthEmpty" hidden>
+                    <h2>No skins found</h2>
+                    <p>There are no tradable PAYDAY 2 skins in your Steam inventory. Skins drop from the card picks after a heist, about once a day.</p>
+                    <a class="btn" href="market.html">Browse the skin market</a>
+                </div>
+                <div id="worthResult" hidden>
+                    <div class="stat-tiles worth-tiles" id="worthTiles"></div>
+                    <section class="section" id="worthCheapBox" hidden>
+                        <h2>Better swapped than sold</h2>
+                        <p class="lead" id="worthCheap"></p>
+                        <div class="skin-links"><a class="btn" href="market.html#sell">List them on the market</a> <a class="btn btn-quiet" href="sell-cheap-payday-2-skins.html">Read the guide</a></div>
+                    </section>
+                    <section class="section" id="worthBestBox" hidden>
+                        <h2>Worth the most</h2>
+                        <div class="skin-tiles" id="worthBest"></div>
+                    </section>
+                    <section class="section">
+                        <h2>All of them</h2>
+                        <input type="search" class="worth-filter" id="worthFilter" placeholder="Find one of your skins" aria-label="Find one of your skins" maxlength="60">
+                        <table class="worth-table">
+                            <thead><tr><th scope="col">Skin</th><th scope="col">Copies</th><th scope="col">Steam price</th><th scope="col">Together</th></tr></thead>
+                            <tbody id="worthRows"></tbody>
+                        </table>
+                        <p class="form-help" id="worthNone" hidden>None of your skins matches that.</p>
+                        <button type="button" class="btn btn-quiet" id="worthAll" hidden></button>
+                    </section>
+                </div>
+            </div>
+
+            <section class="section">
+                <h2>How it is worked out</h2>
+                <dl class="notes">
+                    <div><dt>The price of a skin</dt><dd>is the lowest one on the Steam Community Market right now, for exactly your condition and with or without Stat Boost. Prices are at most 6 hours old.</dd></div>
+                    <div><dt>If you sold it all there</dt><dd>is what reaches you after Steam’s 5% and the publisher’s 10%, each at least $0.01 for every copy. It is an estimate: many copies of one skin don’t all sell at the same price.</dd></div>
+                    <div><dt>What is left out</dt><dd>Skins that can’t be traded, skins that nobody is selling on Steam right now, and other games.</dd></div>
+                    <div><dt>If nothing shows up</dt><dd>your Steam inventory is probably private. Set it to public in your <a href="https://steamcommunity.com/my/edit/settings" target="_blank" rel="noopener noreferrer">Steam privacy settings</a>.</dd></div>
+                </dl>
+            </section>
+        </div>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <footer class="site-foot">
+        <div class="wrap">
+            <nav aria-label="Footer">
+                <a href="index.html">Home</a>
+                <a href="market.html">Market</a>
+                <a href="skins.html">Skin prices</a>
+                <a href="wanted.html">Wanted list</a>
+                <a href="trade.html">Trading</a>
+                <a href="giveaway.html">Rewards</a>
+                <a href="wheel.html">Welcome wheel</a>
+                <a href="invite.html">Invite and partners</a>
+                <a href="rules.html">Rules</a>
+                <a href="rules.html#contact">Contact</a>
+            </nav>
+            <p>Built by a fan, for the crew. PAYDAY 2 is a registered trademark of Starbreeze Studios AB. All assets belong to their respective owners.</p>
+        </div>
+    </footer>
+</body>
+</html>
