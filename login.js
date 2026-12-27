@@ -5,11 +5,12 @@
 // state value and stores the token (the same path as before).
 // Uses BACKEND_URL, SERVER_WAKING and SERVER_SLOW_MS from main.js.
 
-const LOGIN_RETURN_PAGES = ['index', 'trade', 'giveaway', 'market', 'admin', 'rules', 'sell-cheap-payday-2-skins', 'invite', 'wheel', 'private'];
+const LOGIN_RETURN_PAGES = ['index', 'skins', 'worth', 'offer', 'wanted', 'trade', 'giveaway', 'market', 'admin', 'rules', 'sell-cheap-payday-2-skins', 'invite', 'wheel', 'private'];
 
 document.addEventListener('DOMContentLoaded', async () => {
     const params = new URLSearchParams(window.location.search);
-    const page = LOGIN_RETURN_PAGES.includes(params.get('page')) ? params.get('page') : 'index';
+    const wanted = params.get('page') || '';
+    const page = LOGIN_RETURN_PAGES.includes(wanted) || /^skins\/[a-z0-9-]{1,80}$/.test(wanted) ? wanted : 'index';
     const state = params.get('state') || '';
     const invite = /^[a-z0-9]{8}$/.test(params.get('invite') || '') ? params.get('invite') : '';
     const openid = {};

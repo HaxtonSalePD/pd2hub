@@ -52,6 +52,9 @@ const MARKET_MENU = [
     ['market.html#browse', 'Browse skins'],
     ['market.html#sell', 'List your skins'],
     ['market.html#mine', 'My listings'],
+    ['wanted.html', 'Wanted list'],
+    ['skins.html', 'Skin prices'],
+    ['worth.html', 'What are my skins worth?'],
     ['rules.html#market-rules', 'Market rules']
 ];
 const TRADING_MENU = [
@@ -131,7 +134,7 @@ function holdFocus(box) {
     const had = box.contains(document.activeElement);
     return target => {
         const now = document.activeElement;
-        const lost = !now || now === document.body || now.disabled || now.closest('[hidden]');
+        const lost = !now || now === document.body || now.disabled || (now.checkVisibility ? !now.checkVisibility() : now.closest('[hidden]'));
         if (had && lost) focusOn(target);
     };
 }
@@ -239,8 +242,9 @@ function invitedBy() {
 function initSteamLoginLink() {
     const buttons = document.querySelectorAll('.steam-login-btn');
     if (buttons.length === 0) return;
-    const page = window.location.pathname.split('/').pop().replace('.html', '') || 'index';
-    const siteBase = window.location.origin + window.location.pathname.replace(/[^/]*$/, '');
+    // baseURI, because the skin pages lie in a folder of their own
+    const siteBase = new URL('.', document.baseURI).href;
+    const page = window.location.href.split(/[?#]/)[0].slice(siteBase.length).replace('.html', '') || 'index';
     const invite = invitedBy();
     const returnTo = `${siteBase}login.html?page=${encodeURIComponent(invite ? 'market' : page)}&state=${getLoginState()}`
         + (invite ? `&invite=${invite}` : '');
@@ -434,7 +438,7 @@ function loadMe() {
 
 // Steam never exposes the trade token through any API, so it must be pasted once.
 // After that, the server remembers it and we fill it in automatically.
-const TRADE_LINK_FIELDS = ['tradelink', 'sellerTradeLink', 'wheelTradeLink'];
+const TRADE_LINK_FIELDS = ['tradelink', 'sellerTradeLink', 'wheelTradeLink', 'wantedTradeLink'];
 const tradeLinkInputs = () => TRADE_LINK_FIELDS.map(id => document.getElementById(id)).filter(Boolean);
 let savedTradeLink = null;
 
@@ -614,6 +618,21 @@ async function renderGiveawayEntryState() {
 
 function centsToUsd(cents) {
     return '$' + (cents / 100).toFixed(2);
+}
+
+// --- STEAM'S FEES ---
+// Steam adds 5% and the publisher adds 10% on top of what the seller gets, each rounded down but at
+// least one cent (the rule from sell-cheap-payday-2-skins.html). All amounts are whole cents.
+const steamFee = kept => Math.max(1, Math.floor(kept / 20));
+const publisherFee = kept => Math.max(1, Math.floor(kept / 10));
+
+// The most a seller can keep when the buyer pays this much. A few prices can't be split exactly;
+// the cent that is left over goes to Steam.
+function splitPrice(paid) {
+    let kept = Math.ceil(paid / 1.15) + 2;
+    while (kept > 0 && kept + steamFee(kept) + publisherFee(kept) > paid) kept--;
+    const publisher = publisherFee(kept);
+    return { kept, publisher, steam: paid - kept - publisher };
 }
 
 // --- TF2 METAL ---
@@ -947,7 +966,8 @@ function takeLinkMark() {
 function countPageView() {
     const marked = takeLinkMark();
     const file = window.location.pathname.split('/').pop().replace('.html', '') || 'index';
-    const page = { index: 'home', market: 'market', giveaway: 'giveaway', trade: 'trade', rules: 'rules', 'sell-cheap-payday-2-skins': 'guide', invite: 'invite', wheel: 'wheel' }[file];
+    const page = /\/skins(\/|\.html$|$)/.test(window.location.pathname) ? 'skin' // all of them together
+        : { index: 'home', market: 'market', giveaway: 'giveaway', trade: 'trade', rules: 'rules', 'sell-cheap-payday-2-skins': 'guide', invite: 'invite', wheel: 'wheel', worth: 'worth', offer: 'offer', wanted: 'wanted' }[file];
     const opened = performance.getEntriesByType('navigation')[0]?.type;
     if (!page || opened === 'reload' || navigator.webdriver) return;
 

@@ -313,21 +313,9 @@ function initScale() {
 }
 
 // --- THE FEE CALCULATOR ---
-// Steam adds 5% and the publisher adds 10% on top of what the seller gets, each rounded down but at
-// least one cent (the rule from sell-cheap-payday-2-skins.html). All amounts are whole cents.
+// Uses splitPrice from main.js. All amounts are whole cents.
 const STEAM_MINIMUM = 3; // nobody can sell for less
 const BULK = 100;        // copies in the example below the result
-const steamFee = kept => Math.max(1, Math.floor(kept / 20));
-const publisherFee = kept => Math.max(1, Math.floor(kept / 10));
-
-// The most a seller can keep when the buyer pays this much. A few prices can't be split exactly;
-// the cent that is left over goes to Steam.
-function splitPrice(paid) {
-    let kept = Math.ceil(paid / 1.15) + 2;
-    while (kept > 0 && kept + steamFee(kept) + publisherFee(kept) > paid) kept--;
-    const publisher = publisherFee(kept);
-    return { kept, publisher, steam: paid - kept - publisher };
-}
 
 const usd = cents => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 
