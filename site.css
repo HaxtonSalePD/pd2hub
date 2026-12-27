@@ -986,6 +986,41 @@ body:has(.wheel-notice) .site-foot { padding-bottom: 4.5rem; }
     .steam-login-btn img { width: 112px; }
 }
 
+/* A phone with large text set in the browser. In em, so nobody else gets this: at normal size, even the
+   narrowest phone is 20em wide. Big words get smaller or break, and things go below each other. */
+@media (max-width: 18em) {
+    .wrap { width: calc(100% - 1.5rem); }
+    h1 { font-size: min(2.6rem, 13.5vw); overflow-wrap: anywhere; }
+    h2, h3, .gate-text h2, .calc .gate-text h2, .fees-title { font-size: min(1.9rem, 11vw); overflow-wrap: anywhere; }
+    .room-hall, .solo .room, .solo .plan .room, .gate-text, .room { padding: 1rem 0.75rem; }
+    /* The top bar stays on one line, because it always covers a part of the screen */
+    .topbar .wrap { gap: 0 8px; min-height: 0; }
+    .topbar .brand { font-size: 7.5vw; }
+    .nav-toggle, .nav-auth { margin-block: 8px; }
+    .nav-auth { gap: 8px; }
+    .nav-toggle, .theme-toggle-btn { width: 44px; height: 44px; }
+    .nav-toggle::before { width: 18px; height: 13px; }
+    .theme-toggle-btn::before { width: 18px; height: 18px; }
+    .steam-login-btn img { width: 30vw; }
+    .user-badge button { padding: 8px 4px; font-size: 18px; }
+    .btn, .btn-submit, .btn-import, .btn-small, .btn-small-inline, .btn-remove, .places .btn { min-width: 0; max-width: 100%; padding-inline: 0.6rem; overflow-wrap: anywhere; }
+    p, li, dd, dt, td, th, strong, a { overflow-wrap: anywhere; }
+    th, td { padding-right: 0.5rem; font-size: 0.8rem; }
+    .chips { margin-inline: -0.75rem; padding-inline: 0.75rem; }
+    .clock { grid-template-columns: 1fr 1fr; }
+    .clock b { font-size: min(2.7rem, 15vw); }
+    .calc-rates, .calc-tiles, .stat-tiles, #mineTiles, .toolbar, .shop-bar { grid-template-columns: minmax(0, 1fr); }
+    .calc-rate { border-left: 0; border-top: 1px solid var(--line); }
+    .copy-row { grid-template-columns: minmax(0, 1fr); }
+    .fee-facts > div, .fee-facts > div + div { padding-left: 0.75rem; }
+    .fee-facts .drawing { position: static; margin-bottom: 0.7rem; }
+    .wheel-notice { max-width: calc(100vw - 1.5rem); font-size: 18px; }
+    .wheel-notice-link { min-height: 44px; font-size: 18px; }
+    .wheel-notice-link svg { width: 27px; height: 27px; }
+    .wheel-notice-close { width: 34px; font-size: 22px; }
+    .toast { max-width: calc(100vw - 2.5rem); }
+}
+
 /* High-contrast mode of Windows: it replaces our colours, so these need another way to be seen */
 @media (forced-colors: active) {
     .nav-toggle::before, .theme-toggle-btn::before, .btn-flag::before, .btn-flag::after, .switch input[type="checkbox"], .switch input[type="checkbox"]::before { forced-color-adjust: none; }
