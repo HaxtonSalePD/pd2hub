@@ -1,0 +1,42 @@
+name: Update the skin pages
+
+# Once a week: adds a page for every new skin on the market, and asks Steam for the current prices.
+# The website copies this repository by itself within about 15 minutes.
+
+on:
+  schedule:
+    - cron: '20 4 * * 1' # Mondays at 04:20 UTC
+  workflow_dispatch: # "Run workflow" button
+
+permissions:
+  contents: write
+
+concurrency:
+  group: skin-pages
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: New skins and current Steam prices
+        run: node .github/skins/prices.mjs 55
+      - name: Make the pages
+        run: node .github/skins/build.mjs
+      - name: Check them
+        run: |
+          for f in skins/*.js; do node --check "$f"; done
+          if grep -nE '<script>|on(click|submit|change|input|keydown|load)=' skins.html skins/*.html; then exit 1; fi
+      - name: Save what changed
+        run: |
+          git add .github/skins/skins.json skins skins.html sitemap.xml
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Skin pages: weekly update of skins and Steam prices"
+          git pull --rebase origin main
+          git push

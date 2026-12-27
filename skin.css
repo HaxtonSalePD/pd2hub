@@ -1,0 +1,107 @@
+/* PD2Hub: styles for the pages about single skins (skins.html, skins/, worth.html, offer.html). Everything shared is in site.css. */
+/* Steam's own colours for the rarities, the same as on the market */
+:is(.skin-lamp, .skin-tile).rarity-common { --rarity-color: #2360d8; }
+:is(.skin-lamp, .skin-tile).rarity-uncommon { --rarity-color: #9900ff; }
+:is(.skin-lamp, .skin-tile).rarity-rare { --rarity-color: #ff00ff; }
+:is(.skin-lamp, .skin-tile).rarity-epic { --rarity-color: #ff0000; }
+:is(.skin-lamp, .skin-tile).rarity-legendary { --rarity-color: #ffaa00; }
+
+h1 .skin-weapon { display: block; margin-bottom: 0.3rem; color: var(--text); font: 600 1.15rem/1.2 'Barlow', 'Segoe UI', sans-serif; letter-spacing: 0; }
+.skin-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.5rem 3rem; align-items: start; margin-top: 2.25rem; }
+.skin-top table { margin-top: 0.6rem; }
+.skin-top :is(th, td) { padding-block: 0.6rem; font-variant-numeric: tabular-nums; }
+.skin-lamp { position: relative; display: grid; place-items: center; overflow: hidden; border: var(--wall-w) solid var(--wall); border-bottom-color: var(--rarity-color);
+    background: var(--well) radial-gradient(ellipse 80% 80% at 50% 100%, color-mix(in srgb, var(--rarity-color) 58%, transparent), transparent); }
+.skin-lamp img { display: block; width: 100%; height: auto; padding: 1.5rem 0.5rem; filter: drop-shadow(0 16px 12px rgba(0, 0, 0, 0.5)); }
+.skin-links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.3rem; }
+.skin-note { margin-top: 1.5rem; }
+.skin-group { margin-top: 2.2rem; }
+.skin-group h2 { font-size: clamp(1.4rem, 2.6vw, 1.8rem); }
+.skin-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr)); gap: 1rem; margin-top: 0.9rem; }
+.skin-tile { display: flex; flex-direction: column; padding: 0 0.8rem 0.8rem; border-radius: 3px; background: var(--raised); color: var(--text); text-decoration: none; transition: box-shadow 0.2s; }
+.skin-tile:hover { box-shadow: 0 0 0 2px var(--rarity-color); }
+.skin-tile img { width: calc(100% + 1.6rem); max-width: none; height: auto; margin: 0 -0.8rem 0.6rem; padding: 0.5rem; border-bottom: 3px solid var(--rarity-color); border-radius: 3px 3px 0 0;
+    background: var(--well) radial-gradient(ellipse 75% 85% at 50% 100%, color-mix(in srgb, var(--rarity-color) 50%, transparent), transparent); }
+.skin-tile strong { line-height: 1.25; overflow-wrap: anywhere; }
+.skin-tile span { color: var(--muted); font-size: 0.88rem; line-height: 1.35; }
+@media (max-width: 760px) {
+    .skin-top { grid-template-columns: minmax(0, 1fr); margin-top: 1.5rem; }
+    .skin-tiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); gap: 0.7rem; }
+}
+
+/* --- WHAT IS MY INVENTORY WORTH --- */
+.worth-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+.worth-filter { max-width: 26rem; margin: 0.6rem 0 0.4rem; }
+.worth-table :is(td, thead th:not(:first-child)) { text-align: right; font-variant-numeric: tabular-nums; }
+.worth-table :is(th, td) { padding-block: 0.6rem; }
+.worth-table tbody th { overflow-wrap: anywhere; }
+.worth-table :is(th, td):last-child { padding-right: 0; }
+.worth-kind { display: block; color: var(--muted); font-size: 0.88rem; font-weight: 400; }
+#worthAll { margin-top: 1rem; }
+@media (max-width: 640px) {
+    .worth-table { font-size: 0.93rem; }
+    .worth-table :is(th, td) { padding-right: 0.6rem; }
+    .worth-tiles .stat-value { font-size: 1.6rem; }
+}
+
+/* --- PAY WITH MY SKINS --- */
+.offer-listing { display: grid; grid-template-columns: minmax(9rem, 20rem) minmax(0, 1fr); gap: 1.5rem; align-items: center; margin-bottom: 2rem; }
+.offer-listing .skin-lamp img { width: 100%; padding: 0.8rem 0.3rem; }
+.offer-metal { margin: 0.9rem 0 0; }
+.offer-login { max-width: 40rem; }
+.offer-login p + p { margin-top: 0.4rem; }
+.offer-login .btn { margin-top: 1rem; }
+#offerWork { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 2rem 3rem; align-items: start; }
+.offer-sums { position: sticky; top: 5.5rem; padding: 1.4rem; border: var(--wall-w) solid var(--wall); }
+.offer-sums p { margin-top: 0.5rem; }
+.offer-copies { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-weight: 600; }
+.offer-copies input:not([type="checkbox"]) { width: 5rem; }
+.offer-meter { height: 14px; margin-top: 0.7rem; border-radius: 3px; background: var(--well); overflow: hidden; }
+.offer-meter div { height: 100%; width: 0; background: var(--action); transition: width 0.25s; }
+.offer-meter.enough div { background: var(--good); }
+.offer-picked { margin-top: 0.6rem; list-style: none; font-size: 0.95rem; }
+.offer-picked li { padding: 0.25rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+#offerNext { margin-top: 1.3rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+.offer-steps { margin: 0.5rem 0 1rem 1.2rem; color: var(--muted); }
+.offer-steps li { padding: 0.15rem 0; }
+.offer-tile { cursor: default; }
+.offer-tile .stepper { align-self: flex-start; align-items: center; margin-top: 0.6rem; }
+.offer-tile .stepper button { width: 2.6rem; min-height: 2.6rem; }
+.offer-tile .stepper button:disabled { opacity: 0.35; cursor: default; }
+.offer-tile output { min-width: 1.8rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.offer-tile.chosen { box-shadow: 0 0 0 2px var(--action); }
+@media (max-width: 860px) {
+    #offerWork { grid-template-columns: minmax(0, 1fr); }
+    .offer-sums { position: static; padding: 1.1rem; }
+}
+@media (max-width: 480px) { .offer-listing { grid-template-columns: minmax(0, 1fr); } }
+
+/* --- WANTED LIST --- */
+.wanted-login { max-width: 40rem; }
+.wanted-login .btn { margin-top: 1rem; }
+.wanted-box summary { cursor: pointer; font-weight: 700; font-size: 1.15rem; color: var(--link); }
+.wanted-box form { margin-top: 1.3rem; }
+.wanted-fields { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 0 1.2rem; }
+.wanted-box .pay-with { min-width: 0; margin-bottom: 1rem; }
+@media (max-width: 18em) { /* large text set in the browser, see site.css */
+    .wanted-metal { grid-template-columns: minmax(0, 1fr); }
+    .wanted-box .pay-option { min-width: 0; }
+}
+.wanted-amount { max-width: 18rem; }
+.wanted-metal { display: grid; grid-template-columns: repeat(3, minmax(0, 8rem)); gap: 0.8rem; margin-bottom: 1.3rem; font-weight: 700; }
+.wanted-problem { color: var(--danger); font-weight: 600; }
+.wanted-problem:not(:empty) { margin-bottom: 0.8rem; }
+.wanted-section { margin-top: 2.5rem; }
+.wanted-list { margin-bottom: 1.2rem; }
+.wanted-list h3 { overflow-wrap: anywhere; }
+.wanted-list .wanted-gives { color: var(--text); }
+.wanted-list .listing-note { margin-top: 0.5rem; }
+.wanted-from { font-size: 0.92rem; overflow-wrap: anywhere; }
+.wanted-actions { display: flex; flex-flow: column; align-items: center; gap: 0.2rem; }
+.wanted-actions .btn { min-width: 9rem; }
+.wanted-report { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem; }
+.wanted-report label { flex: 1 1 100%; max-width: 32rem; font-size: 0.95rem; }
+@media (max-width: 640px) {
+    .wanted-fields { grid-template-columns: minmax(0, 1fr); }
+    .wanted-actions { flex-flow: row wrap; gap: 0.3rem 0.8rem; }
+}

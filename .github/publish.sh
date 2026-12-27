@@ -18,6 +18,15 @@ site=https://pd2hub.github.io
 [ "$(git branch --show-current)" = main ] || { echo "Not on the main branch; nothing published."; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "There are uncommitted changes; commit them first."; exit 1; }
 
+# The weekly update of the skin pages commits by itself (.github/workflows/skin-pages.yml)
+git pull -q --rebase origin main
+# The skin pages take the top bar, the footer and the version numbers from market.html
+node .github/skins/build.mjs
+if [ -n "$(git status --porcelain)" ]; then
+    git add skins skins.html sitemap.xml
+    git commit -q -m "Skin pages: made again for the changes on the other pages"
+fi
+
 git push -q origin main
 echo "Pushed $(git log -1 --format='%h %s')"
 
@@ -36,7 +45,7 @@ esac
 expected=$(mktemp -d)
 trap 'rm -rf "$expected"' EXIT
 files=$(git ls-files -- '*.html' '*.js' '*.css')
-for f in $files; do git show "HEAD:$f" > "$expected/$f"; done
+for f in $files; do mkdir -p "$expected/$(dirname "$f")"; git show "HEAD:$f" > "$expected/$f"; done
 matches() {
     printf '%s\n' $files | xargs -P 8 -I{} sh -c 'curl -s --max-time 10 "$2/$3?v=$4" | cmp -s - "$1/$3"' _ "$expected" "$site" {} "$RANDOM$SECONDS"
 }

@@ -19,6 +19,13 @@ function viewFact(name, value) {
     return row;
 }
 
+// SKIN_PAGES comes from skins/list.js. New skins get their page within a week.
+function skinPageLink(name) {
+    const link = el('a', null, 'In every condition');
+    link.href = `skins/${SKIN_PAGES[name]}.html`;
+    return link;
+}
+
 function renderSkinView(listing) {
     const user = getSavedUser();
     const frame = view('viewFrame');
@@ -43,7 +50,8 @@ function renderSkinView(listing) {
         viewFact('Seller', sellerLink(listing, user)),
         viewFact('Listed', timeAgo(listing.createdAt)),
         listing.promotedUntil && viewFact('Promoted', promotedText(listing)),
-        viewFact('Listing ends', left === 0 ? 'Today' : `In ${left} day${left === 1 ? '' : 's'}`)
+        viewFact('Listing ends', left === 0 ? 'Today' : `In ${left} day${left === 1 ? '' : 's'}`),
+        typeof SKIN_PAGES === 'object' && Object.hasOwn(SKIN_PAGES, listing.itemName) && viewFact('Steam prices', skinPageLink(listing.itemName))
     ].filter(Boolean));
 
     const heading = skinHeading(listing);
@@ -53,7 +61,11 @@ function renderSkinView(listing) {
         actions.append(...ownerButtons(listing, actions));
     } else {
         const trade = tradeButton(listing);
-        if (trade) actions.append(trade, el('p', 'form-help', 'Read every item in a trade offer before you accept it.'));
+        if (trade) {
+            const pay = el('a', 'btn-import', 'Pay with my skins');
+            pay.href = `offer.html?listing=${encodeURIComponent(listing.id)}`;
+            actions.append(trade, pay, el('p', 'form-help', 'Read every item in a trade offer before you accept it.'));
+        }
     }
     const report = el('div', 'listing-actions view-report');
     if (!isMine(listing, user)) report.append(reportButton(listing, report, 'btn-report', 'Report this listing'));
