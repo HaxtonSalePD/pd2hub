@@ -19,7 +19,7 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=28">
-    <script defer src="main.js?v=23"></script>
+    <script defer src="main.js?v=24"></script>
     <script src="theme.js"></script>
 </head>
 <body>
@@ -72,7 +72,7 @@
             <h2>The short version</h2>
                 <ul>
                     <li>PD2Hub is a <strong>free fan project</strong> run by one person. No ads, no tracking cookies, no money.</li>
-                    <li>We store the minimum Steam gives us: your <strong>public profile</strong>, plus your <strong>trade URL</strong> and the skins you list. Never your password.</li>
+                    <li>We store the minimum Steam gives us: your <strong>public profile</strong>, plus your <strong>trade URL</strong> and the skins you list or look for. Never your password.</li>
                     <li>The giveaway is <strong>free to enter</strong>, one entry per account, winners drawn at random.</li>
                     <li>The <strong>welcome wheel</strong> gives every account one free spin, and every spin wins a prize.</li>
                     <li>On the market, <strong>skins trade for skins or TF2 metal through Steam</strong>. Anyone asking you for money or codes is a scammer — report them.</li>
@@ -103,7 +103,7 @@
                     </tr>
                     <tr>
                         <th scope="row">Your Steam trade URL</th>
-                        <td data-label="Why">So buyers can send you offers, and winners can receive prizes. <strong>If you list a skin, everyone who visits the market can see it</strong>, signed in or not. Saved as soon as you enter it while signed in, so you don't have to paste it every time.</td>
+                        <td data-label="Why">So buyers can send you offers, and winners can receive prizes. <strong>If you list a skin or post on the wanted list, everyone who visits the market can see it</strong>, signed in or not. Saved as soon as you enter it while signed in, so you don't have to paste it every time.</td>
                         <td data-label="Kept until">You ask for removal</td>
                     </tr>
                     <tr>
@@ -120,6 +120,11 @@
                         <th scope="row">Market listings</th>
                         <td data-label="Why">Showing your offer to other players: the skin’s name, condition and picture, your price and note, and your Steam profile</td>
                         <td data-label="Kept until">You remove them or mark them as sold, the item leaves your inventory, or 30 days pass</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Your posts on the wanted list</th>
+                        <td data-label="Why">Showing other players which skin you look for: its name and condition, what you give for it, your note, and your Steam profile</td>
+                        <td data-label="Kept until">You remove them, or 30 days pass</td>
                     </tr>
                     <tr>
                         <th scope="row">Extra listings or promotions you won or got from the site admin, with your SteamID, public name and avatar</th>
@@ -167,7 +172,7 @@
                 <h3>Why we are allowed to</h3>
                 <p>
                     The EU’s privacy law (the GDPR) asks every site to name its legal reason. For your profile,
-                    trade URL, listings, giveaway entries, wheel spin and invite link, it is that you asked for a service that can’t work
+                    trade URL, listings, wanted posts, giveaway entries, wheel spin and invite link, it is that you asked for a service that can’t work
                     without them (Article 6(1)(b)). For reports, server records, login codes, visitor counts, the daily limit for wheel spins, the list of
                     sign-ins, who invited whom, extra listings and promotions, backups and the list of past winners, it is our legitimate interest in a safe, working and fair site
                     (Article 6(1)(f)).
@@ -189,7 +194,7 @@
                 <h3>What we never see, store or control</h3>
                 <ul>
                     <li><strong>Your Steam password.</strong> Signing in happens entirely on Steam's own page. Steam only tells us who you are.</li>
-                    <li><strong>Your items themselves.</strong> We read your public inventory to verify listings and save only the skins you list, but the site can never move, hold or trade anything. Every trade is a normal Steam trade offer between two players.</li>
+                    <li><strong>Your items themselves.</strong> We read your public inventory to verify listings, and to show you what your skins are worth if you ask for it. We save only the skins you list, and the site can never move, hold or trade anything. Every trade is a normal Steam trade offer between two players.</li>
                     <li><strong>Payment details.</strong> No money changes hands on this site.</li>
                 </ul>
 
@@ -244,7 +249,7 @@
                 <p>
                     Email <a href="mailto:pd2hub@gmail.com">pd2hub@gmail.com</a> with a link to your Steam profile, or message the site admin on Steam
                     (<a href="https://steamcommunity.com/profiles/76561198251865874" target="_blank" rel="noopener noreferrer">Haxton Sale</a>),
-                    and everything stored about your account — entries, listings, trade URL, sign-ins, invites, your wheel spin, extra listings and promotions, the lot — gets deleted.
+                    and everything stored about your account — entries, listings, wanted posts, trade URL, sign-ins, invites, your wheel spin, extra listings and promotions, the lot — gets deleted.
                     There is no waiting period beyond the time it takes to read the message.
                 </p>
                 <p>
@@ -316,8 +321,9 @@
                     <li><strong>PD2Hub never holds items.</strong> Trades happen directly between players through Steam trade offers. Read every trade offer carefully before accepting.</li>
                     <li><strong>Listings expire after 30 days</strong>, and each player can have at most 100 at a time. Players can win room for more on the <a href="#wheel-rules">welcome wheel</a> or get it from the site admin.</li>
                     <li><strong>Promoted listings come first.</strong> Players win promotions on the welcome wheel or get them from the site admin. The player uses one on a listing, which then comes before the others for 7 days and is marked “Promoted”. This only applies while the market is sorted by newest. The promotion ends early if the listing does. <strong>Nobody can buy a promotion or extra listings</strong>, and neither says anything about how honest a seller is.</li>
-                    <li><strong>See something shady?</strong> Use the report button on the listing. You don’t need to sign in. Reports go to the site admin, who reviews them.</li>
-                    <li><strong>What gets removed.</strong> The admin can remove any listing that breaks these rules or the law, such as scams, requests for money, or insulting or illegal notes. The site itself only removes listings that expire, are marked as sold, or whose item is gone.</li>
+                    <li><strong>The <a href="wanted.html">wanted list</a> follows the same rules.</strong> You can look for up to 10 skins at a time, and a post stays for 30 days. The site can’t check whether somebody really has what they offer.</li>
+                    <li><strong>See something shady?</strong> Use the report button on the listing or post. You don’t need to sign in. Reports go to the site admin, who reviews them.</li>
+                    <li><strong>What gets removed.</strong> The admin can remove any listing or post that breaks these rules or the law, such as scams, requests for money, or insulting or illegal notes. The site itself only removes listings that expire, are marked as sold, or whose item is gone.</li>
                     <li><strong>Think a removal was wrong?</strong> Email <a href="mailto:pd2hub@gmail.com">pd2hub@gmail.com</a> or message the admin on Steam, and ask for the reason or a second look.</li>
                 </ul>
         </section>
@@ -340,7 +346,7 @@
                     Team Fortress 2 are trademarks and/or registered trademarks of Valve Corporation in the U.S.
                     and/or other countries. This site is affiliated with neither company, and neither endorses it.
                 </p>
-                <p>Last updated: 25 December 2026.</p>
+                <p>Last updated: 27 December 2026.</p>
         </section>
 
         <section class="section" id="contact">
@@ -363,6 +369,8 @@
             <nav aria-label="Footer">
                 <a href="index.html">Home</a>
                 <a href="market.html">Market</a>
+                <a href="skins.html">Skin prices</a>
+                <a href="wanted.html">Wanted list</a>
                 <a href="trade.html">Trading</a>
                 <a href="giveaway.html">Rewards</a>
                 <a href="wheel.html">Welcome wheel</a>
