@@ -691,6 +691,13 @@ function endedRoundText(data) {
     return `This round has ended. ${several ? 'Winners' : 'Winner'} incoming!`;
 }
 
+// A round that ended without a single entry has no winners to wait for. Until the admin starts the next
+// one, visitors see it like no round at all.
+function withoutEmptyRound(data) {
+    const nobodyCame = data.endsAt && new Date(data.endsAt) <= new Date() && data.totalEntries === 0;
+    return nobodyCame ? { ...data, active: false, endsAt: null, prizes: null } : data;
+}
+
 // Says how many people win, next to the prize and in the "How it works" steps
 function showWinnerCount(data, prizeCount) {
     const several = data.winnerCount > 1;
@@ -733,7 +740,7 @@ async function loadGiveawayInfo() {
     if (!data || request !== giveawayRequest) return;
     if (!giveawayShown) say('');
     giveawayShown = true;
-    showGiveaway(data, prizeEl);
+    showGiveaway(withoutEmptyRound(data), prizeEl);
 }
 
 function showGiveaway(data, prizeEl) {

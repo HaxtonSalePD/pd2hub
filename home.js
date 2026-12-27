@@ -1,6 +1,6 @@
 // --- HOME PAGE ---
 // The floor plan (live rooms, doors, the torch) and, below it, two sections to try things out in.
-// Uses apiRequest, keepTrying, fillVault, skinImage and isSkinPicture from main.js.
+// Uses apiRequest, keepTrying, withoutEmptyRound, fillVault, skinImage and isSkinPicture from main.js.
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const canPoint = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -39,7 +39,8 @@ function openHomeVault(giveaway) {
     }, { threshold: 0.6 }).observe(vault);
 }
 
-function renderGiveawayRoom(line, data) {
+function renderGiveawayRoom(line, answer) {
+    const data = withoutEmptyRound(answer);
     if (data.active === false) {
         line.textContent = 'No round running right now. The next one will show up here.';
         return;
