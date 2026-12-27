@@ -16,11 +16,12 @@
     <meta property="og:image:alt" content="PD2Hub, a fan site for PAYDAY 2 players">
     <meta name="twitter:card" content="summary_large_image">
     <meta property="og:url" content="https://pd2hub.github.io/giveaway.html">
+    <link rel="alternate" type="application/rss+xml" title="PD2Hub giveaways" href="https://pd2hub-backend.onrender.com/giveaway.rss">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=28">
     <link rel="stylesheet" href="giveaway.css?v=1">
-    <script defer src="main.js?v=23"></script>
+    <script defer src="main.js?v=24"></script>
     <script defer src="giveaway.js?v=4"></script>
     <script src="theme.js"></script>
 </head>
@@ -119,6 +120,16 @@
                 </ol>
             </div>
 
+            <section class="section" id="remind">
+                <h2>Know when a round starts</h2>
+                <p class="lead">Your calendar can look for new rounds by itself, about once a day. You don’t have to leave an email address, and we save nothing about you.</p>
+                <ul class="places">
+                    <li><div><strong>Google Calendar</strong><p>Also the easiest way on Android phones.</p></div><a class="btn btn-quiet" href="https://calendar.google.com/calendar/r?cid=webcal%3A%2F%2Fpd2hub-backend.onrender.com%2Fgiveaway.ics" target="_blank" rel="noopener noreferrer">Add the calendar</a></li>
+                    <li><div><strong>Apple Calendar or Outlook</strong><p>Your device asks whether you want to subscribe.</p></div><a class="btn btn-quiet" href="webcal://pd2hub-backend.onrender.com/giveaway.ics">Add the calendar</a></li>
+                    <li><div><strong>RSS</strong><p>For feed readers, and for bots that post news on a Discord server.</p></div><a class="btn btn-quiet" href="https://pd2hub-backend.onrender.com/giveaway.rss">Open the feed</a></li>
+                </ul>
+            </section>
+
             <section class="section" id="loot" hidden>
                 <h2>In the vault</h2>
                 <div id="prizePool" class="prize-pool is-off"></div>
@@ -133,6 +144,8 @@
             <nav aria-label="Footer">
                 <a href="index.html">Home</a>
                 <a href="market.html">Market</a>
+                <a href="skins.html">Skin prices</a>
+                <a href="wanted.html">Wanted list</a>
                 <a href="trade.html">Trading</a>
                 <a href="giveaway.html">Rewards</a>
                 <a href="wheel.html">Welcome wheel</a>
