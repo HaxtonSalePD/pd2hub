@@ -650,8 +650,6 @@ async function loadListings(append = false) {
         const more = listings.length === LISTINGS_PAGE_SIZE;
         loadMoreBtn.hidden = !more;
         document.getElementById('listingsEmpty').hidden = shownCount > 0 || filtered;
-        document.getElementById('wantedHint').hidden = shownCount > 0 || !params.has('search');
-        document.getElementById('wantedHintLink').href = `wanted.html?skin=${encodeURIComponent(params.get('search') || '')}`;
         status.textContent = shownCount === 0
             ? (filtered ? 'No listings match. Try fewer filters.' : '')
             : `${shownCount}${more ? '+' : ''} listing${shownCount === 1 ? '' : 's'}`;
@@ -668,7 +666,6 @@ async function loadListings(append = false) {
             grid.replaceChildren();
             loadMoreBtn.hidden = true;
             document.getElementById('listingsEmpty').hidden = true;
-            document.getElementById('wantedHint').hidden = true;
             document.getElementById('listingsDown').hidden = false;
             // Besides the button, the page tries again by itself, unless something else was loaded since
             if ((err.status === 0 || err.status >= 500) && failedLoads < RETRY_WAITS_MS.length) {

@@ -52,7 +52,6 @@ const MARKET_MENU = [
     ['market.html#browse', 'Browse skins'],
     ['market.html#sell', 'List your skins'],
     ['market.html#mine', 'My listings'],
-    ['wanted.html', 'Wanted list'],
     ['skins.html', 'Skin prices'],
     ['worth.html', 'What are my skins worth?'],
     ['rules.html#market-rules', 'Market rules']
@@ -438,7 +437,7 @@ function loadMe() {
 
 // Steam never exposes the trade token through any API, so it must be pasted once.
 // After that, the server remembers it and we fill it in automatically.
-const TRADE_LINK_FIELDS = ['tradelink', 'sellerTradeLink', 'wheelTradeLink', 'wantedTradeLink'];
+const TRADE_LINK_FIELDS = ['tradelink', 'sellerTradeLink', 'wheelTradeLink'];
 const tradeLinkInputs = () => TRADE_LINK_FIELDS.map(id => document.getElementById(id)).filter(Boolean);
 let savedTradeLink = null;
 
@@ -967,7 +966,7 @@ function countPageView() {
     const marked = takeLinkMark();
     const file = window.location.pathname.split('/').pop().replace('.html', '') || 'index';
     const page = /\/skins(\/|\.html$|$)/.test(window.location.pathname) ? 'skin' // all of them together
-        : { index: 'home', market: 'market', giveaway: 'giveaway', trade: 'trade', rules: 'rules', 'sell-cheap-payday-2-skins': 'guide', invite: 'invite', wheel: 'wheel', worth: 'worth', offer: 'offer', wanted: 'wanted' }[file];
+        : { index: 'home', market: 'market', giveaway: 'giveaway', trade: 'trade', rules: 'rules', 'sell-cheap-payday-2-skins': 'guide', invite: 'invite', wheel: 'wheel', worth: 'worth', offer: 'offer' }[file];
     const opened = performance.getEntriesByType('navigation')[0]?.type;
     if (!page || opened === 'reload' || navigator.webdriver) return;
 
