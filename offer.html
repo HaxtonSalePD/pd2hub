@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://pd2hub-backend.onrender.com; img-src 'self' https://community.cloudflare.steamstatic.com https://community.steamstatic.com https://avatars.steamstatic.com; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pay with Your Skins | PD2Hub</title>
+    <meta name="description" content="Pick your own PAYDAY 2 skins until they match the price of a listing. The site adds up the Steam prices.">
+    <meta name="robots" content="noindex">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Pay with your PAYDAY 2 skins">
+    <meta property="og:description" content="Pick your own PAYDAY 2 skins until they match the price of a listing. The site adds up the Steam prices.">
+    <meta property="og:image" content="https://pd2hub.github.io/og-banner.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="PD2Hub, a fan site for PAYDAY 2 players">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta property="og:url" content="https://pd2hub.github.io/offer.html">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="site.css?v=28">
+    <link rel="stylesheet" href="skin.css?v=2">
+    <script defer src="main.js?v=24"></script>
+    <script defer src="inventory.js?v=1"></script>
+    <script defer src="offer.js?v=1"></script>
+    <script src="theme.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="topbar">
+        <div class="wrap">
+            <a class="brand" href="index.html" aria-label="PD2Hub home">PD2<b>HUB</b></a>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Menu"></button>
+            <nav class="nav-links" id="navLinks" aria-label="Main">
+                <a href="index.html">Home</a>
+                <a href="market.html" class="active">Market</a>
+                <a href="trade.html">Trading</a>
+                <a href="giveaway.html">Rewards</a>
+                <a href="invite.html">Invite</a>
+                <a href="rules.html">Rules</a>
+            </nav>
+            <div class="nav-auth" id="navAuthContainer">
+                <a href="#" class="steam-login-btn" id="steamAuthBtn">
+                    <img src="https://community.steamstatic.com/public/images/signinthroughsteam/sits_01.png" width="180" height="35" alt="Sign in through Steam">
+                </a>
+                <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Switch theme"></button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main">
+        <div class="room-head at-market">
+            <div class="wrap page-head">
+                <div>
+                    <p class="crumb"><a href="market.html">Market</a></p>
+                    <h1>Pay with my skins</h1>
+                    <p>Pick your own skins until they match the price. The offer itself is made on Steam.</p>
+                </div>
+            </div>
+            <div class="wall"><span class="door door-bottom"></span></div>
+        </div>
+
+        <div class="wrap section page-end">
+            <p class="listings-status" id="offerStatus" role="status">Looking up the listing…</p>
+            <div class="skin-links" id="offerMissing" hidden><a class="btn" href="market.html">Browse the skin market</a></div>
+
+            <div class="offer-listing" id="offerListing" hidden>
+                <div class="skin-lamp" id="offerLamp"></div>
+                <div>
+                    <h2 id="offerTitle"></h2>
+                    <p class="muted" id="offerWeapon"></p>
+                    <p class="muted" id="offerSeller"></p>
+                    <p class="listing-note" id="offerNote" hidden></p>
+                    <p class="pick-notice offer-metal" id="offerMetal" hidden>This seller asks for metal from Team Fortress 2. You can still offer skins, but they may say no. How much metal it is, you see below.</p>
+                </div>
+            </div>
+
+            <div class="panel offer-login" id="offerLogin" hidden>
+                <p id="offerAskedOut"></p>
+                <p>Sign in, and the site shows which of your skins match that.</p>
+                <a href="#" class="btn steam-login-btn">Sign in through Steam</a>
+                <p class="form-help">You sign in on Steam’s own page. PD2Hub never sees your password.</p>
+            </div>
+
+            <div id="offerWork" hidden>
+                <div class="offer-sums">
+                    <label class="offer-copies" id="offerCopiesBox">How many do you want? <input type="number" id="offerCopies" value="1" min="1" step="1" inputmode="numeric" autocomplete="off"> <span id="offerCopiesOf"></span></label>
+                    <p>The seller asks for <strong id="offerAsked"></strong>.</p>
+                    <p>Your offer: <strong id="offerHave">$0.00</strong></p>
+                    <div class="offer-meter" id="offerMeter" aria-hidden="true"><div id="offerBar"></div></div>
+                    <p id="offerSays" role="status"></p>
+                    <ul class="offer-picked" id="offerPicked"></ul>
+                    <div class="skin-links"><button type="button" class="btn btn-quiet" id="offerSuggest" disabled>Suggest a mix</button> <button type="button" class="btn btn-quiet" id="offerClear" hidden>Start over</button></div>
+                    <div id="offerNext" hidden>
+                        <h3>Then on Steam</h3>
+                        <ol class="offer-steps">
+                            <li><button type="button" class="link-button" id="offerCopy">Copy your list</button>, so you have it at hand.</li>
+                            <li>Open the trade offer and put your skins from the list in.</li>
+                            <li>Pick the seller’s skin on their side. Read every item again before you send it.</li>
+                        </ol>
+                        <a class="btn" id="offerSteam" href="#" target="_blank" rel="noopener noreferrer">Open the trade offer</a>
+                    </div>
+                </div>
+                <section>
+                    <h2>Your skins</h2>
+                    <p class="form-help" id="offerInventory" role="status"></p>
+                    <input type="search" class="worth-filter" id="offerFilter" placeholder="Find one of your skins" aria-label="Find one of your skins" maxlength="60" hidden>
+                    <div class="skin-tiles" id="offerTiles"></div>
+                    <p class="form-help" id="offerMore" hidden></p>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <footer class="site-foot">
+        <div class="wrap">
+            <nav aria-label="Footer">
+                <a href="index.html">Home</a>
+                <a href="market.html">Market</a>
+                <a href="skins.html">Skin prices</a>
+                <a href="wanted.html">Wanted list</a>
+                <a href="trade.html">Trading</a>
+                <a href="giveaway.html">Rewards</a>
+                <a href="wheel.html">Welcome wheel</a>
+                <a href="invite.html">Invite and partners</a>
+                <a href="rules.html">Rules</a>
+                <a href="rules.html#contact">Contact</a>
+            </nav>
+            <p>Built by a fan, for the crew. PAYDAY 2 is a registered trademark of Starbreeze Studios AB. All assets belong to their respective owners.</p>
+        </div>
+    </footer>
+</body>
+</html>
