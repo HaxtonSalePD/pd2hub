@@ -86,7 +86,53 @@ html:has(.view[open]) { overflow: hidden; scrollbar-gutter: stable; }
     .metal-now-more { margin: 0; padding-block: 0.4rem; }
     .market-tabs { margin-block: 0.9rem 1.1rem; }
     .shop-count { margin-top: 0.7rem; }
-    .listing-show { height: 150px; }
+
+    /* Cards are rows here, like in "My listings", so two or three fit on the screen: the picture on the
+       left, everything else next to it. The large view still shows the skin big and the whole note. */
+    .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0.8rem; }
+    .card-placeholder { height: 14.5rem; }
+    .listing-card { display: grid; grid-template-columns: clamp(6.75rem, 32%, 9rem) minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto 1fr auto; padding: 0 0.75rem 0.75rem 0; }
+    .listing-card > * { grid-column: 2 / -1; margin-left: 0.8rem; }
+    /* Not "relative", so the labels are placed on the whole card and the discount can sit at its right edge */
+    .listing-card .listing-show { grid-area: 1 / 1 / -1 / 2; position: static; height: auto; min-height: 0; margin: 0 0 -0.75rem; border-bottom: 0; border-right: 4px solid var(--rarity-color); border-radius: 3px 0 0 3px;
+        background: var(--well) radial-gradient(ellipse 95% 70% at 50% 100%, color-mix(in srgb, var(--rarity-color) 55%, transparent), transparent); }
+    .listing-card .listing-img { height: 100%; min-height: 9rem; translate: none; }
+    .listing-card .listing-img.sharp { scale: 1.04; }
+    .listing-card :is(.rarity-tag, .copies-tag, .promoted-tag) { left: 0.4rem; right: auto; padding: 0.05rem 0.4rem; font-size: 0.8rem; }
+    .listing-card .rarity-tag { top: 0.4rem; }
+    .listing-card .copies-tag { bottom: 0.4rem; }
+    .listing-card .promoted-tag { bottom: 2.05rem; }
+    .listing-card .discount-badge { right: 0.5rem; top: 0.6rem; padding: 0 0.3rem; background: none; font-size: 0.95rem; line-height: 1.2; }
+    .listing-card .skin-title { margin-top: 0.65rem; }
+    .listing-card .skin-weapon, .listing-card .skin-name:first-child { padding-right: 3rem; font-size: 0.8rem; }
+    .listing-card:has(.discount-badge.bad) :is(.skin-weapon, .skin-name:first-child) { padding-right: 4rem; } /* only these can have four digits, such as +1340% */
+    .listing-card .skin-name { font-size: 1.5rem; }
+    .listing-card .listing-condition { margin-top: 0.15rem; font-size: 0.9rem; }
+    .listing-card .listing-cost { margin-top: 0.35rem; padding-top: 0; border-top: 0; }
+    .listing-card .listing-price { font-size: 1.3rem; }
+    .listing-card .listing-price.in-metal { font-size: 1.1rem; }
+    .listing-card .metal-pieces .metal { width: 38px; }
+    .listing-card .listing-note { -webkit-line-clamp: 1; line-clamp: 1; margin-top: 0.3rem; padding-left: 0.5rem; font-size: 0.88rem; }
+    /* The seller and the date on one line, then the button with the flag next to it */
+    .listing-card .listing-foot { display: contents; }
+    .listing-card .listing-seller { grid-area: 5 / 2; align-self: end; margin: 0.35rem 0.5rem 0 0.8rem; font-size: 0.9rem; }
+    .listing-card .listing-seller img { width: 20px; height: 20px; }
+    .listing-card .listing-date { grid-area: 5 / 3; align-self: end; font-size: 0.85rem; }
+    .listing-card .listing-actions { grid-area: 6 / 2 / 7 / -1; margin-top: 0.35rem; }
+    .listing-card:has(.btn-flag) .listing-actions { margin-right: 1.9rem; }
+    .listing-card .btn-flag { grid-area: 6 / 3; justify-self: end; margin: 0.65rem -0.6rem 0 0; }
+    .listing-card .listing-actions:has(.btn-remove) { grid-template-columns: 1fr auto; }
+    .listing-card .listing-actions > :is(a, button) { padding-inline: 0.4rem; }
+    .listing-card .inline-panel button { flex: 1 1 auto; padding-inline: 0.6rem; white-space: nowrap; }
+    .listing-card .inline-panel { grid-column: 1 / -1; }
+    .listing-card:has(.btn-flag) .inline-panel { margin-right: -1.9rem; } /* below the flag, so there is room */
+}
+
+@media (max-width: 359px) {
+    .listing-card { grid-template-columns: 5.6rem minmax(0, 1fr) auto; }
+    .listing-card :is(.rarity-tag, .copies-tag, .promoted-tag) { left: 0.25rem; padding-inline: 0.25rem; font-size: 0.75rem; }
+    .listing-card .metal-pieces { display: none; }
+    .listing-card .listing-actions:has(.btn-remove) { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 760px) {
