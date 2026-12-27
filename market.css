@@ -152,3 +152,5 @@ html:has(.view[open]) { overflow: hidden; scrollbar-gutter: stable; }
     .view-frame { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); height: 100%; }
     .view-show { min-height: 0; }
 }
+
+.wanted-hint { margin-bottom: 1.2rem; }

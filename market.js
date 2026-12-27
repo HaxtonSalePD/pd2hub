@@ -650,6 +650,8 @@ async function loadListings(append = false) {
         const more = listings.length === LISTINGS_PAGE_SIZE;
         loadMoreBtn.hidden = !more;
         document.getElementById('listingsEmpty').hidden = shownCount > 0 || filtered;
+        document.getElementById('wantedHint').hidden = shownCount > 0 || !params.has('search');
+        document.getElementById('wantedHintLink').href = `wanted.html?skin=${encodeURIComponent(params.get('search') || '')}`;
         status.textContent = shownCount === 0
             ? (filtered ? 'No listings match. Try fewer filters.' : '')
             : `${shownCount}${more ? '+' : ''} listing${shownCount === 1 ? '' : 's'}`;
@@ -666,6 +668,7 @@ async function loadListings(append = false) {
             grid.replaceChildren();
             loadMoreBtn.hidden = true;
             document.getElementById('listingsEmpty').hidden = true;
+            document.getElementById('wantedHint').hidden = true;
             document.getElementById('listingsDown').hidden = false;
             // Besides the button, the page tries again by itself, unless something else was loaded since
             if ((err.status === 0 || err.status >= 500) && failedLoads < RETRY_WAITS_MS.length) {
@@ -986,6 +989,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     try { localStorage.removeItem('pd2_market_tab'); } catch {} // the last tab is no longer remembered
+    // A link like market.html?search=Gold%20Vein, for example from a skin's own page
+    const wanted = new URLSearchParams(window.location.search).get('search');
+    if (wanted) document.getElementById('searchInput').value = wanted.slice(0, 60);
     const tabs = document.querySelector('.market-tabs');
     const firstTab = initialTab();
     switchTab(firstTab);

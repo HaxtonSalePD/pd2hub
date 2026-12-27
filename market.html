@@ -19,10 +19,11 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/stick-no-bills.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css?v=28">
-    <link rel="stylesheet" href="market.css?v=5">
-    <script defer src="main.js?v=23"></script>
-    <script defer src="market.js?v=19"></script>
-    <script defer src="market-view.js?v=3"></script>
+    <link rel="stylesheet" href="market.css?v=6">
+    <script defer src="main.js?v=24"></script>
+    <script defer src="skins/list.js"></script>
+    <script defer src="market.js?v=20"></script>
+    <script defer src="market-view.js?v=4"></script>
     <script defer src="market-sell.js?v=7"></script>
     <script src="theme.js"></script>
 </head>
@@ -162,6 +163,7 @@
                     <p class="listings-status" id="listingsStatus" aria-live="polite"></p>
                     <button type="button" class="link-button" id="clearFiltersBtn" hidden>Clear filters</button>
                 </div>
+                <p class="wanted-hint" id="wantedHint" hidden>Nobody has it up right now? <a id="wantedHintLink" href="wanted.html">Put it on the wanted list</a>, and others see that you’re looking for it.</p>
                 <div class="empty" id="listingsEmpty" hidden>
                     <h2>The table’s empty</h2>
                     <p>Nobody has a skin up right now. List one of yours and it will be the first thing visitors see.</p>
@@ -359,6 +361,8 @@
             <nav aria-label="Footer">
                 <a href="index.html">Home</a>
                 <a href="market.html">Market</a>
+                <a href="skins.html">Skin prices</a>
+                <a href="wanted.html">Wanted list</a>
                 <a href="trade.html">Trading</a>
                 <a href="giveaway.html">Rewards</a>
                 <a href="wheel.html">Welcome wheel</a>
