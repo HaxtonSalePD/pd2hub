@@ -19,13 +19,6 @@ function viewFact(name, value) {
     return row;
 }
 
-// SKIN_PAGES comes from skins/list.js. New skins get their page within a week.
-function skinPageLink(name) {
-    const link = el('a', null, 'In every condition');
-    link.href = `skins/${SKIN_PAGES[name]}.html`;
-    return link;
-}
-
 function renderSkinView(listing) {
     const user = getSavedUser();
     const frame = view('viewFrame');
@@ -50,8 +43,7 @@ function renderSkinView(listing) {
         viewFact('Seller', sellerLink(listing, user)),
         viewFact('Listed', timeAgo(listing.createdAt)),
         listing.promotedUntil && viewFact('Promoted', promotedText(listing)),
-        viewFact('Listing ends', left === 0 ? 'Today' : `In ${left} day${left === 1 ? '' : 's'}`),
-        typeof SKIN_PAGES === 'object' && Object.hasOwn(SKIN_PAGES, listing.itemName) && viewFact('Steam prices', skinPageLink(listing.itemName))
+        viewFact('Listing ends', left === 0 ? 'Today' : `In ${left} day${left === 1 ? '' : 's'}`)
     ].filter(Boolean));
 
     const heading = skinHeading(listing);

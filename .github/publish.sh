@@ -18,15 +18,6 @@ site=https://pd2hub.github.io
 [ "$(git branch --show-current)" = main ] || { echo "Not on the main branch; nothing published."; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "There are uncommitted changes; commit them first."; exit 1; }
 
-# The weekly update of the skin pages commits by itself (.github/workflows/skin-pages.yml)
-git pull -q --rebase origin main
-# The skin pages take the top bar, the footer and the version numbers from market.html
-node .github/skins/build.mjs
-if [ -n "$(git status --porcelain)" ]; then
-    git add skins skins.html sitemap.xml
-    git commit -q -m "Skin pages: made again for the changes on the other pages"
-fi
-
 git push -q origin main
 echo "Pushed $(git log -1 --format='%h %s')"
 

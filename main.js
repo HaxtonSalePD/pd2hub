@@ -52,7 +52,6 @@ const MARKET_MENU = [
     ['market.html#browse', 'Browse skins'],
     ['market.html#sell', 'List your skins'],
     ['market.html#mine', 'My listings'],
-    ['skins.html', 'Skin prices'],
     ['worth.html', 'What are my skins worth?'],
     ['rules.html#market-rules', 'Market rules']
 ];
@@ -965,8 +964,7 @@ function takeLinkMark() {
 function countPageView() {
     const marked = takeLinkMark();
     const file = window.location.pathname.split('/').pop().replace('.html', '') || 'index';
-    const page = /\/skins(\/|\.html$|$)/.test(window.location.pathname) ? 'skin' // all of them together
-        : { index: 'home', market: 'market', giveaway: 'giveaway', trade: 'trade', rules: 'rules', 'sell-cheap-payday-2-skins': 'guide', invite: 'invite', wheel: 'wheel', worth: 'worth', offer: 'offer' }[file];
+    const page = { index: 'home', market: 'market', giveaway: 'giveaway', trade: 'trade', rules: 'rules', 'sell-cheap-payday-2-skins': 'guide', invite: 'invite', wheel: 'wheel', worth: 'worth', offer: 'offer' }[file];
     const opened = performance.getEntriesByType('navigation')[0]?.type;
     if (!page || opened === 'reload' || navigator.webdriver) return;
 
